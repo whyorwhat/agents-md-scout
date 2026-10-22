@@ -18,6 +18,11 @@ selecting the access-token option and paste the token.
 ### 2. Login at GitHub
 Create an access token on public repositories on GitHub and paste it in the `.env` file.
 
+### 3. Clone locally the repos
+```
+python3 repos/clone_repos.py
+```
+
 ## Set up SWE-Bench Verified
 ```
 cd ~/
