@@ -16,7 +16,7 @@ REPOS = [
 
 def main():
     shallow = "--shallow" in sys.argv[1:]
-    dest_root = Path.cwd()
+    dest_root = Path(__file__).resolve().parent
     dest_root.mkdir(exist_ok=True)
 
     failed = []
