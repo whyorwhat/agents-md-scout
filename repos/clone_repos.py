@@ -9,8 +9,25 @@ import subprocess
 import sys
 from pathlib import Path
 
+# These repos have been selected according to docs/REPO_SELECTION.md
 REPOS = [
-    # "OWNER/REPO"
+    # Python
+    "django/django",
+    "sympy/sympy",
+    "sphinx-doc/sphinx",
+    # Go
+    "caddyserver/caddy",
+    "prometheus/prometheus",
+    "gin-gonic/gin",
+    "gohugoio/hugo",
+    "hashicorp/terraform",
+    # C / C++
+    "redis/redis",
+    "jqlang/jq",
+    "micropython/micropython",
+    "valkey-io/valkey",
+    "fmtlib/fmt",
+    "nlohmann/json",
 ]
 
 

@@ -37,9 +37,11 @@ repetition of the README), and which file features are linked to solving issues?
 ## Methodology
 - **Benchmarks**. Multi-SWE-bench for all three languages: Python (its SWE-bench
 Verified tasks) and the two languages with the lowest solved rates on its leaderboard.
-We select 50 issues per languages (150 total), spread across repositories and with the
-same mix of benchmark’s difficulty. A small trial of 10 issues per language will check the
-no-file solved rate: a language close to 0% will be replaced by another one.
+We select around 50 issues per languages (150 total), spread across repositories and with the
+same mix of benchmark’s difficulty. "Around 50" is a size that keeps the experiment small enough
+to run: every issue is run 3 times in 2 conditions, so 150 issues already mean about 900 agent
+runs. The exact numbers and the reasons for them are in [REPO_SELECTION.md](REPO_SELECTION.md). 
+TO BE DEFINED: A small trial of 10 issues per language, run 3 times without an instruction file, checks that the agent has room to improve: a language is kept only if its no-file solved rate (solved runs out of 30) is between 20% and 80%. Below 20% the agent almost never solves anything, above 80% it almost always does, so in both cases an instruction file could not show an effect and the language is replaced by another one.
 - **Generator**. Build an agent with mini-swe-agent (bash only) and a cheap LLM (open or
 low-cost API) that explores the repo at the starting version of each issue and writes an
 AGENTS.md. Our instructions will ask it (1) to describe the project structure, build and
