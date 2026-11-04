@@ -1,0 +1,135 @@
+language,repo,instance_id,difficulty,difficulty_label,base_commit,created_at,version,n_fail_to_pass,n_pass_to_pass,pr_url
+Python,django/django,django__django-14404,easy,<15 min fix,de32fe83a2e4a20887972c69a0693b94eb25a88b,2021-05-17T11:24:06Z,4.0,2,323,https://github.com/django/django/pull/14404
+Python,django/django,django__django-14580,easy,<15 min fix,36fa071d6ebd18a61c4d7f1b5c9d17106134bd44,2021-07-01T07:38:03Z,4.0,1,49,https://github.com/django/django/pull/14580
+Python,django/django,django__django-11099,easy,<15 min fix,d26b2424437dabeeca94d7900b37d2df4410da0c,2019-03-20T03:46:18Z,3.0,3,19,https://github.com/django/django/pull/11099
+Python,django/django,django__django-13297,easy,<15 min fix,8954f255bbf5f4ee997fd6de62cb50fc9b5dd697,2020-08-12T11:20:33Z,3.2,1,52,https://github.com/django/django/pull/13297
+Python,django/django,django__django-15315,easy,<15 min fix,652c68ffeebd510a6f59e1b56b3e007d07683ad8,2022-01-13T18:51:58Z,4.1,1,33,https://github.com/django/django/pull/15315
+Python,django/django,django__django-15104,easy,<15 min fix,a7e7043c8746933dafce652507d3b821801cdc7d,2021-11-19T20:46:58Z,4.1,1,131,https://github.com/django/django/pull/15104
+Python,django/django,django__django-14534,easy,<15 min fix,910ecd1b8df7678f45c3d507dde6bcb1faafa243,2021-06-17T15:37:34Z,4.0,2,118,https://github.com/django/django/pull/14534
+Python,django/django,django__django-16315,medium,15 min - 1 hour,7d5329852f19c6ae78c6f6f3d3e41835377bf295,2022-11-22T09:44:54Z,4.2,1,42,https://github.com/django/django/pull/16315
+Python,django/django,django__django-16612,medium,15 min - 1 hour,55bcbd8d172b689811fae17cde2f09218dd74e9c,2023-03-02T19:06:12Z,5.0,2,335,https://github.com/django/django/pull/16612
+Python,django/django,django__django-13121,medium,15 min - 1 hour,ec5aa2161d8015a3fe57dcbbfe14200cd18f0a16,2020-06-29T09:04:15Z,3.2,1,168,https://github.com/django/django/pull/13121
+Python,django/django,django__django-14053,medium,15 min - 1 hour,179ee13eb37348cd87169a198aec18fedccc8668,2021-02-25T23:57:27Z,4.0,1,31,https://github.com/django/django/pull/14053
+Python,django/django,django__django-13401,medium,15 min - 1 hour,453967477e3ddae704cd739eac2449c0e13d464c,2020-09-09T11:19:00Z,3.2,1,32,https://github.com/django/django/pull/13401
+Python,django/django,django__django-14725,medium,15 min - 1 hour,0af9a5fc7d765aa05ea784e2c3237675f3bb4b49,2021-08-01T21:24:36Z,4.1,3,64,https://github.com/django/django/pull/14725
+Python,django/django,django__django-16950,medium,15 min - 1 hour,f64fd47a7627ed6ffe2df2a32ded6ee528a784eb,2023-06-06T19:58:48Z,5.0,1,3,https://github.com/django/django/pull/16950
+Python,django/django,django__django-13128,hard,1-4 hours,2d67222472f80f251607ae1b720527afceba06ad,2020-06-30T18:06:56Z,3.2,7,134,https://github.com/django/django/pull/13128
+Python,django/django,django__django-15503,hard,1-4 hours,859a87d873ce7152af73ab851653b4e1c3ffea4c,2022-03-12T06:22:37Z,4.1,2,78,https://github.com/django/django/pull/15503
+Python,django/django,django__django-12325,hard,1-4 hours,29c126bb349526b5f1cd78facbe9f25906f18563,2020-01-15T14:02:25Z,3.1,2,201,https://github.com/django/django/pull/12325
+Python,django/django,django__django-13449,hard,1-4 hours,2a55431a5678af52f669ffe7dff3dd0bd21727f8,2020-09-22T13:04:03Z,3.2,1,46,https://github.com/django/django/pull/13449
+Python,sympy/sympy,sympy__sympy-14711,easy,<15 min fix,c6753448b5c34f95e250105d76709fe4d349ca1f,2018-05-12T17:00:20Z,1.1,1,2,https://github.com/sympy/sympy/pull/14711
+Python,sympy/sympy,sympy__sympy-13480,easy,<15 min fix,f57fe3f4b3f2cab225749e1b3b38ae1bf80b62f0,2017-10-18T17:27:03Z,1.1,1,43,https://github.com/sympy/sympy/pull/13480
+Python,sympy/sympy,sympy__sympy-20916,easy,<15 min fix,82298df6a51491bfaad0c6d1980e7e3ca808ae93,2021-02-06T05:44:34Z,1.8,1,1,https://github.com/sympy/sympy/pull/20916
+Python,sympy/sympy,sympy__sympy-15875,easy,<15 min fix,b506169ad727ee39cb3d60c8b3ff5e315d443d8e,2019-01-29T03:18:51Z,1.4,1,80,https://github.com/sympy/sympy/pull/15875
+Python,sympy/sympy,sympy__sympy-19637,easy,<15 min fix,63f8f465d48559fecb4e4bf3c48b75bf15a3e0ef,2020-06-24T13:08:57Z,1.7,1,40,https://github.com/sympy/sympy/pull/19637
+Python,sympy/sympy,sympy__sympy-23534,easy,<15 min fix,832c24fec1046eaa544a4cab4c69e3af3e651759,2022-05-22T00:12:33Z,1.11,1,11,https://github.com/sympy/sympy/pull/23534
+Python,sympy/sympy,sympy__sympy-24562,easy,<15 min fix,b1cb676cf92dd1a48365b731979833375b188bf2,2023-01-21T12:06:36Z,1.12,1,105,https://github.com/sympy/sympy/pull/24562
+Python,sympy/sympy,sympy__sympy-18698,medium,15 min - 1 hour,3dff1b98a78f28c953ae2140b69356b8391e399c,2020-02-21T05:46:56Z,1.6,1,147,https://github.com/sympy/sympy/pull/18698
+Python,sympy/sympy,sympy__sympy-13647,medium,15 min - 1 hour,67e3c956083d0128a621f65ee86a7dacd4f9f19f,2017-11-28T21:22:51Z,1.1,1,76,https://github.com/sympy/sympy/pull/13647
+Python,sympy/sympy,sympy__sympy-13551,medium,15 min - 1 hour,9476425b9e34363c2d9ac38e9f04aa75ae54a775,2017-10-29T20:51:01Z,1.1,1,17,https://github.com/sympy/sympy/pull/13551
+Python,sympy/sympy,sympy__sympy-19346,medium,15 min - 1 hour,94fb720696f5f5d12bad8bc813699fd696afd2fb,2020-05-17T12:23:33Z,1.7,1,40,https://github.com/sympy/sympy/pull/19346
+Python,sympy/sympy,sympy__sympy-21612,medium,15 min - 1 hour,b4777fdcef467b7132c055f8ac2c9a5059e6a145,2021-06-14T04:31:24Z,1.9,1,98,https://github.com/sympy/sympy/pull/21612
+Python,sympy/sympy,sympy__sympy-23262,medium,15 min - 1 hour,fdc707f73a65a429935c01532cd3970d3355eab6,2022-03-21T07:17:35Z,1.11,1,61,https://github.com/sympy/sympy/pull/23262
+Python,sympy/sympy,sympy__sympy-24443,medium,15 min - 1 hour,809c53c077485ca48a206cee78340389cb83b7f1,2022-12-30T14:43:19Z,1.12,1,1,https://github.com/sympy/sympy/pull/24443
+Python,sympy/sympy,sympy__sympy-13878,hard,>4 hours,7b127bdf71a36d85216315f80c1b54d22b060818,2018-01-10T07:00:58Z,1.1,1,19,https://github.com/sympy/sympy/pull/13878
+Python,sympy/sympy,sympy__sympy-14248,hard,1-4 hours,9986b38181cdd556a3f3411e553864f11912244e,2018-02-17T10:38:44Z,1.1,2,433,https://github.com/sympy/sympy/pull/14248
+Python,sympy/sympy,sympy__sympy-18199,hard,1-4 hours,ba80d1e493f21431b4bf729b3e0452cd47eb9566,2020-01-01T19:08:59Z,1.6,1,113,https://github.com/sympy/sympy/pull/18199
+Python,sphinx-doc/sphinx,sphinx-doc__sphinx-9591,easy,<15 min fix,9ed054279aeffd5b1d0642e2d24a8800389de29f,2021-08-29T15:26:24Z,4.2,1,44,https://github.com/sphinx-doc/sphinx/pull/9591
+Python,sphinx-doc/sphinx,sphinx-doc__sphinx-9698,easy,<15 min fix,f050a7775dfc9000f55d023d36d925a8d02ccfa8,2021-10-03T04:04:04Z,4.3,1,45,https://github.com/sphinx-doc/sphinx/pull/9698
+Python,sphinx-doc/sphinx,sphinx-doc__sphinx-7889,easy,<15 min fix,ec9af606c6cfa515f946d74da9b51574f2f9b16f,2020-06-29T16:20:55Z,3.2,1,5,https://github.com/sphinx-doc/sphinx/pull/7889
+Python,sphinx-doc/sphinx,sphinx-doc__sphinx-9320,easy,<15 min fix,e05cef574b8f23ab1b57f57e7da6dee509a4e230,2021-06-11T13:29:04Z,4.1,1,9,https://github.com/sphinx-doc/sphinx/pull/9320
+Python,sphinx-doc/sphinx,sphinx-doc__sphinx-9258,easy,<15 min fix,06107f838c28ab6ca6bfc2cc208e15997fcb2146,2021-05-21T16:56:41Z,4.1,1,45,https://github.com/sphinx-doc/sphinx/pull/9258
+Python,sphinx-doc/sphinx,sphinx-doc__sphinx-9230,easy,<15 min fix,567ff22716ac258b9edd2c1711d766b440ac0b11,2021-05-15T11:33:05Z,4.1,1,44,https://github.com/sphinx-doc/sphinx/pull/9230
+Python,sphinx-doc/sphinx,sphinx-doc__sphinx-9673,medium,15 min - 1 hour,5fb51fb1467dc5eea7505402c3c5d9b378d3b441,2021-09-25T15:53:46Z,4.3,1,24,https://github.com/sphinx-doc/sphinx/pull/9673
+Python,sphinx-doc/sphinx,sphinx-doc__sphinx-8056,medium,15 min - 1 hour,e188d56ed1248dead58f3f8018c0e9a3f99193f7,2020-08-05T17:18:58Z,3.2,1,40,https://github.com/sphinx-doc/sphinx/pull/8056
+Python,sphinx-doc/sphinx,sphinx-doc__sphinx-10466,medium,15 min - 1 hour,cab2d93076d0cca7c53fac885f927dde3e2a5fec,2022-05-22T16:46:53Z,5.0,1,6,https://github.com/sphinx-doc/sphinx/pull/10466
+Python,sphinx-doc/sphinx,sphinx-doc__sphinx-8593,medium,15 min - 1 hour,07983a5a8704ad91ae855218ecbda1c8598200ca,2020-12-27T02:41:20Z,3.5,2,1,https://github.com/sphinx-doc/sphinx/pull/8593
+Python,sphinx-doc/sphinx,sphinx-doc__sphinx-9658,medium,15 min - 1 hour,232dbe41c5250eb7d559d40438c4743483e95f15,2021-09-20T17:04:23Z,4.3,1,24,https://github.com/sphinx-doc/sphinx/pull/9658
+Python,sphinx-doc/sphinx,sphinx-doc__sphinx-9602,medium,15 min - 1 hour,6c38f68dae221e8cfc70c137974b8b88bd3baaab,2021-09-01T17:26:58Z,4.2,1,45,https://github.com/sphinx-doc/sphinx/pull/9602
+Python,sphinx-doc/sphinx,sphinx-doc__sphinx-11510,hard,1-4 hours,6cb783c0024a873722952a67ebb9f41771c8eb6d,2023-07-24T22:46:12Z,7.2,2,7,https://github.com/sphinx-doc/sphinx/pull/11510
+Python,sphinx-doc/sphinx,sphinx-doc__sphinx-9229,hard,1-4 hours,876fa81e0a038cda466925b85ccf6c5452e0f685,2021-05-15T07:21:49Z,4.1,1,13,https://github.com/sphinx-doc/sphinx/pull/9229
+Python,sphinx-doc/sphinx,sphinx-doc__sphinx-8548,hard,1-4 hours,dd1615c59dc6fff633e27dbb3861f2d27e1fb976,2020-12-17T13:46:32Z,3.4,1,5,https://github.com/sphinx-doc/sphinx/pull/8548
+Go,caddyserver/caddy,caddyserver__caddy-4774,,,f7be0ee10131f25620a2f64af7e3ded43eae2049,2022-05-08 19:33:15,4774,1,0,https://github.com/caddyserver/caddy/pull/4774
+Go,caddyserver/caddy,caddyserver__caddy-4943,,,7f6a328b4744bbdd5ee07c5eccb3f897390ff982,2022-08-08 23:55:07,4943,1,5,https://github.com/caddyserver/caddy/pull/4943
+Go,caddyserver/caddy,caddyserver__caddy-5404,,,960150bb034dc9a549ee7289b1a4eb4abafeb30a,2023-02-26 20:33:33,5404,1,18,https://github.com/caddyserver/caddy/pull/5404
+Go,caddyserver/caddy,caddyserver__caddy-5626,,,0e2c7e1d35b287fc0e56d6db2951f791e09b5a37,2023-07-12 03:02:29,5626,1,1,https://github.com/caddyserver/caddy/pull/5626
+Go,caddyserver/caddy,caddyserver__caddy-5761,,,0a6d3333b2c92553e66c93c14d3258a790aac639,2023-08-18 01:25:41,5761,1,0,https://github.com/caddyserver/caddy/pull/5761
+Go,caddyserver/caddy,caddyserver__caddy-5870,,,fae195ac7eb9f4b0e9436384cd0529a11355e367,2023-10-08 16:53:41,5870,1,0,https://github.com/caddyserver/caddy/pull/5870
+Go,caddyserver/caddy,caddyserver__caddy-5995,,,c839a98ff527932fd14460829142c486f4531a7b,2023-12-19 06:17:46,5995,1,0,https://github.com/caddyserver/caddy/pull/5995
+Go,caddyserver/caddy,caddyserver__caddy-6051,,,4181c79a8130a59c40c76437e15265452422ccb1,2024-01-18 22:01:13,6051,1,19,https://github.com/caddyserver/caddy/pull/6051
+Go,caddyserver/caddy,caddyserver__caddy-6115,,,4512be49a9fa55270e9afa632be9ff6c9560c455,2024-02-19 23:57:52,6115,1,16,https://github.com/caddyserver/caddy/pull/6115
+Go,caddyserver/caddy,caddyserver__caddy-6288,,,d129ae6aec6af2182217ee8a235f4df8cd2bbfde,2024-05-01 11:28:30,6288,1,0,https://github.com/caddyserver/caddy/pull/6288
+Go,caddyserver/caddy,caddyserver__caddy-6345,,,f6d2c293e752254769efe21c8d06a16ebad4845e,2024-05-27 18:46:06,6345,1,0,https://github.com/caddyserver/caddy/pull/6345
+Go,caddyserver/caddy,caddyserver__caddy-6350,,,a52917a37dcc40eda1ff5034103d4a89883de2aa,2024-05-30 07:37:48,6350,1,0,https://github.com/caddyserver/caddy/pull/6350
+Go,caddyserver/caddy,caddyserver__caddy-6370,,,198f4385d2f72ccdd853825270f601bea7a7a190,2024-06-04 06:55:59,6370,3,8,https://github.com/caddyserver/caddy/pull/6370
+Go,caddyserver/caddy,caddyserver__caddy-6411,,,59cbb2c83a03b6fe352ae0b5d05581d9148a4d24,2024-06-19 15:54:34,6411,1,1,https://github.com/caddyserver/caddy/pull/6411
+Go,gin-gonic/gin,gin-gonic__gin-1805,,,70a0aba3e423246be37462cfdaedd510c26c566e,2019-03-10 09:10:47,1805,1,13,https://github.com/gin-gonic/gin/pull/1805
+Go,gin-gonic/gin,gin-gonic__gin-1957,,,09a3650c97ca7ef3a542d428a9fb2c8da8c18002,2019-06-18 11:32:52,1957,2,13,https://github.com/gin-gonic/gin/pull/1957
+Go,gin-gonic/gin,gin-gonic__gin-2121,,,2ee0e963942d91be7944dfcc07dc8c02a4a78566,2019-11-03 22:16:36,2121,2,1,https://github.com/gin-gonic/gin/pull/2121
+Go,gin-gonic/gin,gin-gonic__gin-2755,,,f2bbdfe9f26d84cb994f381050692a9e4553bf75,2021-06-19 12:16:48,2755,1,13,https://github.com/gin-gonic/gin/pull/2755
+Go,gin-gonic/gin,gin-gonic__gin-3227,,,51aea73ba0f125f6cacc3b4b695efdf21d9c634f,2022-07-03 13:01:59,3227,1,0,https://github.com/gin-gonic/gin/pull/3227
+Go,gin-gonic/gin,gin-gonic__gin-3741,,,c2ba8f19ec19914b73290c53a32de479cd463555,2023-09-26 13:01:45,3741,1,1,https://github.com/gin-gonic/gin/pull/3741
+Go,gin-gonic/gin,gin-gonic__gin-3820,,,9f598a31aafb92d675f38f1c8371e4ac76f858bf,2024-01-04 01:49:47,3820,1,16,https://github.com/gin-gonic/gin/pull/3820
+Go,gin-gonic/gin,gin-gonic__gin-4003,,,9c081de9cdd1948f521d47d170d18cbc2981c33a,2024-06-20 08:37:46,4003,1,0,https://github.com/gin-gonic/gin/pull/4003
+Go,gohugoio/hugo,gohugoio__hugo-12171,,,a322282e70c2935c79f9c0f5c593bfdd032eb964,2024-02-28 15:12:28,12171,1,12,https://github.com/gohugoio/hugo/pull/12171
+Go,gohugoio/hugo,gohugoio__hugo-12204,,,b1de03f398620eb97e005ae01e1955627475b7c9,2024-03-06 00:16:51,12204,1,1,https://github.com/gohugoio/hugo/pull/12204
+Go,gohugoio/hugo,gohugoio__hugo-12343,,,060cce0a910ffd9dc4e92efbe758fc5f187c3145,2024-04-04 20:37:29,12343,1,23,https://github.com/gohugoio/hugo/pull/12343
+Go,gohugoio/hugo,gohugoio__hugo-12448,,,196132753649e6e714f05c83122737cabd0da310,2024-04-30 17:15:54,12448,1,34,https://github.com/gohugoio/hugo/pull/12448
+Go,gohugoio/hugo,gohugoio__hugo-12562,,,c8dac67defbb512877e974814e196782989b8214,2024-06-02 10:59:35,12562,1,6,https://github.com/gohugoio/hugo/pull/12562
+Go,gohugoio/hugo,gohugoio__hugo-12579,,,9c4e14eb4f890d2a3caad2dcd9209609b7274914,2024-06-08 13:53:20,12579,1,23,https://github.com/gohugoio/hugo/pull/12579
+Go,gohugoio/hugo,gohugoio__hugo-12768,,,83235262d06a060bd22c168b3413903667b8aeb6,2024-08-14 14:58:22,12768,1,2,https://github.com/gohugoio/hugo/pull/12768
+Go,hashicorp/terraform,hashicorp__terraform-34580,,,8faa757e20d8df6c458a002c6bd4e1bc26f41581,2024-01-26 16:16:56,34580,3,16,https://github.com/hashicorp/terraform/pull/34580
+Go,hashicorp/terraform,hashicorp__terraform-34814,,,310331bdc6b747b68b2e2dd6be257dfc78677973,2024-03-11 16:19:34,34814,1,16,https://github.com/hashicorp/terraform/pull/34814
+Go,hashicorp/terraform,hashicorp__terraform-34900,,,f2e4cb411ed6dfd36fd4f9960a74d8f29c7b8882,2024-03-28 15:47:18,34900,2,15,https://github.com/hashicorp/terraform/pull/34900
+Go,hashicorp/terraform,hashicorp__terraform-35543,,,24833a2b062126a71ef30a86a6d1fc3823afdfdb,2024-08-08 18:57:58,35543,6,29,https://github.com/hashicorp/terraform/pull/35543
+Go,hashicorp/terraform,hashicorp__terraform-35611,,,047c1af0b4a9e1e650f3811d011bcb92b2ceb15a,2024-08-19 15:55:10,35611,1,20,https://github.com/hashicorp/terraform/pull/35611
+Go,prometheus/prometheus,prometheus__prometheus-10633,,,64fc3e58fec13af55968db89a484b9e0c5425bd6,2022-04-26 11:51:30,10633,1,0,https://github.com/prometheus/prometheus/pull/10633
+Go,prometheus/prometheus,prometheus__prometheus-10720,,,89de30a0b754f4eb54fb543037683f3db6cda109,2022-05-20 10:31:28,10720,2,10,https://github.com/prometheus/prometheus/pull/10720
+Go,prometheus/prometheus,prometheus__prometheus-11859,,,5ec1b4baaf01dae0b22567db53886c83b74e0e76,2023-01-17 19:39:09,11859,1,1,https://github.com/prometheus/prometheus/pull/11859
+Go,prometheus/prometheus,prometheus__prometheus-12874,,,9071913fd99fcdea9ea069b277f2be66b08e549c,2023-09-20 12:33:44,12874,1,45,https://github.com/prometheus/prometheus/pull/12874
+Go,prometheus/prometheus,prometheus__prometheus-13845,,,25a8d576717f4a69290d6f6755b4a90cfaab08ff,2024-03-26 16:26:46,13845,3,37,https://github.com/prometheus/prometheus/pull/13845
+Go,prometheus/prometheus,prometheus__prometheus-14861,,,9f57f14d6c5e3c10ed212010cb34522458f43d64,2024-09-08 11:24:56,14861,2,10,https://github.com/prometheus/prometheus/pull/14861
+Go,prometheus/prometheus,prometheus__prometheus-15142,,,16bba78f1549cfd7909b61ebd7c55c822c86630b,2024-10-10 11:22:41,15142,3,74,https://github.com/prometheus/prometheus/pull/15142
+Go,prometheus/prometheus,prometheus__prometheus-9248,,,1fb3c1b5980d2ae3f844b6b9ae2ad38117710aa0,2021-08-25 00:08:41,9248,2,10,https://github.com/prometheus/prometheus/pull/9248
+C/C++,fmtlib/fmt,fmtlib__fmt-1683,,,981b517ccf2d91bf3bf52c518ac43710b57b5e17,2020-05-14 14:49:55,1683,1,42,https://github.com/fmtlib/fmt/pull/1683
+C/C++,fmtlib/fmt,fmtlib__fmt-2310,,,7612f18dc8e0112e64e0845a1ebe9da6cfb8a123,2021-05-23 17:13:52,2310,2,102,https://github.com/fmtlib/fmt/pull/2310
+C/C++,fmtlib/fmt,fmtlib__fmt-2317,,,ece4b4b33a96db77beccca3957505e689cbc4279,2021-05-27 18:21:50,2317,1,103,https://github.com/fmtlib/fmt/pull/2317
+C/C++,fmtlib/fmt,fmtlib__fmt-2457,,,4b8bda25c05d9f959ffed9a0580f0ded623177e5,2021-08-18 08:18:23,2457,1,18,https://github.com/fmtlib/fmt/pull/2457
+C/C++,fmtlib/fmt,fmtlib__fmt-3158,,,80f8d34427d40ec5e7ce3b10ededc46bd4bd5759,2022-11-01 01:23:29,3158,1,24,https://github.com/fmtlib/fmt/pull/3158
+C/C++,fmtlib/fmt,fmtlib__fmt-3248,,,840ec8569ddb304345f082bb82d733742f431504,2022-12-24 01:17:13,3248,2,115,https://github.com/fmtlib/fmt/pull/3248
+C/C++,fmtlib/fmt,fmtlib__fmt-3272,,,0f42c17d85f26bbbd6a30d71ce8306d371426bfc,2023-01-14 09:10:46,3272,1,34,https://github.com/fmtlib/fmt/pull/3272
+C/C++,fmtlib/fmt,fmtlib__fmt-3729,,,5cfd28d476c6859617878f951931b8ce7d36b9df,2023-11-27 03:14:35,3729,1,12,https://github.com/fmtlib/fmt/pull/3729
+C/C++,fmtlib/fmt,fmtlib__fmt-3750,,,5471a2426c432503bdadeab0c03df387bea97463,2023-12-11 04:50:35,3750,1,119,https://github.com/fmtlib/fmt/pull/3750
+C/C++,fmtlib/fmt,fmtlib__fmt-3863,,,dfe5b12c08dfa803fe5a275b380991df25f4b52d,2024-02-23 19:53:02,3863,1,33,https://github.com/fmtlib/fmt/pull/3863
+C/C++,fmtlib/fmt,fmtlib__fmt-3901,,,365c3fbd258fb3df69007fc7a22c0472dd31dcbb,2024-03-19 14:55:14,3901,1,122,https://github.com/fmtlib/fmt/pull/3901
+C/C++,jqlang/jq,jqlang__jq-2235,,,b8816caf0a7f58c6483f4344e222a6fea47732e8,2020-12-28 21:21:22,2235,1,27,https://github.com/jqlang/jq/pull/2235
+C/C++,jqlang/jq,jqlang__jq-2598,,,4dc2a2fb9df94ec45d107b798173c7db9c695a7f,2023-06-01 14:53:30,2598,1,27,https://github.com/jqlang/jq/pull/2598
+C/C++,jqlang/jq,jqlang__jq-2650,,,d8072564c28d38d29aa0a7c416621f02c19f7f44,2023-07-03 16:26:45,2650,1,27,https://github.com/jqlang/jq/pull/2650
+C/C++,jqlang/jq,jqlang__jq-2658,,,c077b95ba2dcaafee39e302cc086bf99fa9248d0,2023-07-05 16:28:49,2658,1,27,https://github.com/jqlang/jq/pull/2658
+C/C++,jqlang/jq,jqlang__jq-2681,,,c08ecbaf239592018a2050b8515040d4a9f2e7aa,2023-07-09 18:45:41,2681,1,27,https://github.com/jqlang/jq/pull/2681
+C/C++,jqlang/jq,jqlang__jq-2728,,,87e3dfddb80015bd71259a4a295ca73bed398bd2,2023-07-19 00:29:13,2728,1,28,https://github.com/jqlang/jq/pull/2728
+C/C++,jqlang/jq,jqlang__jq-2750,,,98f709d0c1fd87a8b6a3e10c679442667712b264,2023-07-22 21:14:38,2750,1,28,https://github.com/jqlang/jq/pull/2750
+C/C++,jqlang/jq,jqlang__jq-2839,,,f86566b2631b777c0d0c9a4572eb21146a14829b,2023-08-13 03:12:37,2839,1,27,https://github.com/jqlang/jq/pull/2839
+C/C++,jqlang/jq,jqlang__jq-2919,,,7f547827e47b5ade563a293329deb4226496d72f,2023-10-03 02:40:07,2919,1,28,https://github.com/jqlang/jq/pull/2919
+C/C++,micropython/micropython,micropython__micropython-10095,,,cc26bf7406dac7822de347d14a9935c101d7e8aa,2022-11-26 18:15:33,10095,1,22,https://github.com/micropython/micropython/pull/10095
+C/C++,micropython/micropython,micropython__micropython-12158,,,c0d4c604e6a140c0f2967e1b43fd94d0b029c73f,2023-08-03 20:26:24,12158,1,18,https://github.com/micropython/micropython/pull/12158
+C/C++,micropython/micropython,micropython__micropython-13039,,,fce8d9fd55409ab1027beee5671bc653fb5beb97,2023-11-21 11:33:55,13039,1,13,https://github.com/micropython/micropython/pull/13039
+C/C++,micropython/micropython,micropython__micropython-13569,,,2d7fb9a715d8c9f1f7ba73a62cfd587fa6ffc24a,2024-01-31 02:05:03,13569,1,27,https://github.com/micropython/micropython/pull/13569
+C/C++,micropython/micropython,micropython__micropython-15898,,,b0ba151102a6c1b2e0e4c419c6482a64677c9b40,2024-09-23 15:37:03,15898,1,13,https://github.com/micropython/micropython/pull/15898
+C/C++,nlohmann/json,nlohmann__json-4237,,,3780b41dd070436f3f55327b0a88f27a52e2dfa8,2023-12-08 22:24:37,4237,1,21,https://github.com/nlohmann/json/pull/4237
+C/C++,redis/redis,redis__redis-10068,,,e88f6acb94c77c9a5b81f0b2a8bd132b2a5c3d3c,2022-01-07 08:50:56,10068,1,7,https://github.com/redis/redis/pull/10068
+C/C++,redis/redis,redis__redis-10095,,,1e25bdf7808bb400f2dc552ec0d6690d1b340d23,2022-01-10 16:51:11,10095,1,12,https://github.com/redis/redis/pull/10095
+C/C++,redis/redis,redis__redis-10764,,,843a4cdc075a5b251e1b154f8013a9e0abe1038b,2022-05-23 07:36:18,10764,1,19,https://github.com/redis/redis/pull/10764
+C/C++,redis/redis,redis__redis-11279,,,eedb8b172474dd7776d9bbb0f2954a1394027289,2022-09-18 03:34:41,11279,2,87,https://github.com/redis/redis/pull/11279
+C/C++,redis/redis,redis__redis-11510,,,a4bcdbcfd3a055eb6320f31e5c710931708a9501,2022-11-15 04:15:10,11510,1,4,https://github.com/redis/redis/pull/11510
+C/C++,redis/redis,redis__redis-11631,,,df327b8bd56023931cd41e233f8703de7bbaa82c,2022-12-15 18:24:58,11631,1,12,https://github.com/redis/redis/pull/11631
+C/C++,redis/redis,redis__redis-11734,,,45d3310694406fb0f338f7c639cda9754edb88f8,2023-01-18 03:42:00,11734,2,47,https://github.com/redis/redis/pull/11734
+C/C++,redis/redis,redis__redis-12272,,,7f0a7f0a69318788edeca5a55ce05e278fdaa90b,2023-06-06 15:13:41,12272,2,10,https://github.com/redis/redis/pull/12272
+C/C++,redis/redis,redis__redis-12472,,,6abfda54c380c07ea0d460706833929654fac25a,2023-08-10 04:00:07,12472,1,2,https://github.com/redis/redis/pull/12472
+C/C++,redis/redis,redis__redis-13115,,,4979cf02ff83e90ced80db5111452a4c3e082c3a,2024-03-06 06:32:40,13115,1,183,https://github.com/redis/redis/pull/13115
+C/C++,redis/redis,redis__redis-13338,,,94b9072e44af0bae8cfe2de5cfa4af7b8e399759,2024-06-12 07:20:18,13338,1,67,https://github.com/redis/redis/pull/13338
+C/C++,redis/redis,redis__redis-9733,,,77d3c6bff30331fb94a8570adc29872368e15ca2,2021-11-03 12:30:07,9733,1,14,https://github.com/redis/redis/pull/9733
+C/C++,valkey-io/valkey,valkey-io__valkey-1499,,,93b701d8d48eaf87077e707dd77eaaed0e66900f,2024-12-31 13:31:30,1499,1,46,https://github.com/valkey-io/valkey/pull/1499
+C/C++,valkey-io/valkey,valkey-io__valkey-1842,,,4de8cf3567b4dfd3a541219462b22d46c730c4b4,2025-03-12 12:08:09,1842,1,3,https://github.com/valkey-io/valkey/pull/1842
+C/C++,valkey-io/valkey,valkey-io__valkey-790,,,35a188833335332980a16239ac2efebf241c8a6a,2024-07-15 22:36:34,790,1,4,https://github.com/valkey-io/valkey/pull/790
+C/C++,valkey-io/valkey,valkey-io__valkey-928,,,5d97f5133c271313cd5a172617e8af1fe845e0e2,2024-08-21 07:41:59,928,1,0,https://github.com/valkey-io/valkey/pull/928

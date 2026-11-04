@@ -31,24 +31,29 @@ def fetch(dataset):
         offset += len(page)
 
 
-def main():
+def plan(rows):
+    """Return (counts, top, quotas): issues per repo/bin, the top repos, and the issues to take per repo/bin."""
     counts = collections.defaultdict(lambda: [0, 0, 0])  # repo -> [easy, medium, hard]
-    for r in fetch(DATASET):
+    for r in rows:
         counts[r["repo"]][BIN[r["difficulty"]]] += 1
+    top = sorted(counts, key=lambda repo: -sum(counts[repo]))[:N_REPOS]
+    quotas = {repo: [t // N_REPOS + (i < t % N_REPOS) for t in TARGET] for i, repo in enumerate(top)}
+    return counts, top, quotas
 
-    ranked = sorted(counts, key=lambda repo: -sum(counts[repo]))
+
+def main():
+    counts, top, quotas = plan(fetch(DATASET))
+
     print(f"{'repo':30s}{'easy':>6s}{'med':>6s}{'hard':>6s}{'total':>7s}")
-    for repo in ranked:
+    for repo in sorted(counts, key=lambda repo: -sum(counts[repo])):
         c = counts[repo]
         print(f"{repo:30s}{c[0]:6d}{c[1]:6d}{c[2]:6d}{sum(c):7d}")
 
-    top = ranked[:N_REPOS]
     print(f"\nTop {N_REPOS} repos: {', '.join(top)}")
     print(f"Issues per repo for the {TARGET[0]}/{TARGET[1]}/{TARGET[2]} split (even, the first repos get the remainder):")
-    for i, repo in enumerate(top):
-        quota = [t // N_REPOS + (i < t % N_REPOS) for t in TARGET]
-        ok = all(q <= counts[repo][b] for b, q in enumerate(quota))
-        print(f"  {repo:28s}{quota}  total {sum(quota)}  {'ok' if ok else 'NOT ENOUGH ISSUES'}")
+    for repo in top:
+        ok = all(q <= counts[repo][b] for b, q in enumerate(quotas[repo]))
+        print(f"  {repo:28s}{quotas[repo]}  total {sum(quotas[repo])}  {'ok' if ok else 'NOT ENOUGH ISSUES'}")
 
 
 if __name__ == "__main__":
