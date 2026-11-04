@@ -12,27 +12,27 @@ We counted the tokens of the 14 selected repos (see [REPO_SELECTION.md](REPO_SEL
 | | |
 |---|---|
 | Tokenizer | `o200k_base` (tiktoken), an estimate: tiktoken has no mapping for `gpt-6-luna` and the real count may differ |
-| Counted files | files tracked by git at the **latest commit** of each clone (the checkout it had when counted, before the checkout of section 3), binary files skipped |
+| Counted files | files tracked by git at the commit each clone is checked out on: the oldest `base_commit` of the repo's selected issues, the same commit as the graphs (section 3). Binary files skipped |
 | Model limits | max input 922,000 tokens, max output 128,000 tokens (1.05M window) |
 | Price | $0.10 per 1M input tokens, $0.20 above 272,000 input tokens (whole request) |
 
 | Repo | Tokens (all files) | Tokens (code only) | Tokens (docs only) | Times over the limit (all / code) | Cost of one pass (all / code) |
 |---|---|---|---|---|---|
-| caddyserver/caddy | 1.53M | 839K | 15K | 1.7x / 0.9x | $0.31 / $0.17 |
-| django/django | 9.35M | 4.32M | 1.52M | 10.1x / 4.7x | $1.87 / $0.86 |
-| fmtlib/fmt | 849K | 231K | 123K | 0.9x / 0.3x | $0.17 / $0.02 |
-| gin-gonic/gin | 252K | 66K | 43K | 0.3x / 0.1x | $0.03 / $0.01 |
-| gohugoio/hugo | 2.95M | 1.26M | 677K | 3.2x / 1.4x | $0.59 / $0.25 |
-| hashicorp/terraform | 6.85M | 2.93M | 73K | 7.4x / 3.2x | $1.37 / $0.59 |
-| jqlang/jq | 1.07M | 743K | 264K | 1.2x / 0.8x | $0.21 / $0.15 |
-| micropython/micropython | 8.04M | 6.85M | 507K | 8.7x / 7.4x | $1.61 / $1.37 |
-| nlohmann/json | 4.38M | 1.78M | 1.31M | 4.8x / 1.9x | $0.88 / $0.36 |
-| prometheus/prometheus | 10.86M | 2.40M | 363K | 11.8x / 2.6x | $2.17 / $0.48 |
-| redis/redis | 6.72M | 4.65M | 237K | 7.3x / 5.0x | $1.34 / $0.93 |
-| sphinx-doc/sphinx | 4.64M | 3.67M | 411K | 5.0x / 4.0x | $0.93 / $0.73 |
-| sympy/sympy | 10.48M | 5.15M | 1.52M | 11.4x / 5.6x | $2.10 / $1.03 |
-| valkey-io/valkey | 6.39M | 4.13M | 198K | 6.9x / 4.5x | $1.28 / $0.83 |
-| **Total** | **74.4M** | **39.0M** | **7.27M** | | **$14.85 / $7.77** |
+| caddyserver/caddy | 592K | 468K | 43K | 0.6x / 0.5x | $0.12 / $0.09 |
+| django/django | 7.46M | 3.53M | 1.47M | 8.1x / 3.8x | $1.49 / $0.71 |
+| fmtlib/fmt | 903K | 131K | 169K | 0.98x / 0.1x | $0.18 / $0.01 |
+| gin-gonic/gin | 146K | 42K | 34K | 0.2x / <0.1x | $0.01 / <$0.01 |
+| gohugoio/hugo | 2.82M | 786K | 1.28M | 3.1x / 0.9x | $0.56 / $0.16 |
+| hashicorp/terraform | 5.58M | 2.73M | 368K | 6.0x / 3.0x | $1.12 / $0.55 |
+| jqlang/jq | 790K | 616K | 142K | 0.9x / 0.7x | $0.16 / $0.12 |
+| micropython/micropython | 6.63M | 5.83M | 361K | 7.2x / 6.3x | $1.33 / $1.17 |
+| nlohmann/json | 1.74M | 500K | 400K | 1.9x / 0.5x | $0.35 / $0.10 |
+| prometheus/prometheus | 9.75M | 3.61M | 194K | 10.6x / 3.9x | $1.95 / $0.72 |
+| redis/redis | 3.15M | 2.34M | 158K | 3.4x / 2.5x | $0.63 / $0.47 |
+| sphinx-doc/sphinx | 3.38M | 2.88M | 178K | 3.7x / 3.1x | $0.68 / $0.58 |
+| sympy/sympy | 8.67M | 6.10M | 419K | 9.4x / 6.6x | $1.73 / $1.22 |
+| valkey-io/valkey | 4.44M | 3.17M | 178K | 4.8x / 3.4x | $0.89 / $0.63 |
+| **Total** | **56.0M** | **32.7M** | **5.40M** | | **$11.19 / $6.53** |
 
 "All files" = code + tests + docs. The tests column is in [repo_tokens.csv](../data/repo_tokens.csv). The docs column is what Graphify could send to a model (see [section 2](#2-graphify)).
 
@@ -42,10 +42,10 @@ Each file counted by [count_repo_tokens.py](../scripts/count_repo_tokens.py) is 
 - **Code**: everything else. This is not only source code: it also contains config, build, data and generated files, so it is an upper bound for the source code.
 
 ### What the numbers say
-- **Only 2 of 14 repos fit** in the input limit as they are (gin and fmt). The other 12 are between 1.2 and 11.8 times too big, and the median repo has 5.5M tokens.
-- **Keeping only code is not enough.** Removing tests and docs makes 4 repos fit (gin, fmt, jq, caddy), but 10 repos are still over the limit, up to 7.4 times (micropython). The median repo still has 2.7M tokens of code.
-- **Context and Costs.** One pass over all repos would cost about $15 (or $8 for code only), but most repos cannot be sent in one request at all. Sending a repo in pieces would cost more, since each step of a conversation re-reads its context.
-- **Which commit.** These numbers are for the latest commit of each repo. The graph and the file will be built from the oldest `base_commit` of the repo's issues (section 3), and [run_graphify.py](../scripts/run_graphify.py) has now checked out the clones on that commit, so counting again with [count_repo_tokens.py](../scripts/count_repo_tokens.py) would give the numbers of that commit. They differ (an older commit is usually smaller, for example gin at 2019), but this does not change the conclusion for the repos that are many times over the limit.
+- **Only 4 of 14 repos fit** in the input limit as they are (gin, caddy, fmt and jq). The other 10 are between 1.9 and 10.6 times too big, and the median repo has 3.3M tokens.
+- **Keeping only code is not enough.** Removing tests and docs makes 6 repos fit (the four above plus hugo and nlohmann/json), but 8 repos are still over the limit, up to 6.6 times (sympy). The median repo still has 2.5M tokens of code.
+- **Context and Costs.** One pass over all repos would cost about $11 (or $7 for code only), but most repos cannot be sent in one request at all. Sending a repo in pieces would cost more, since each step of a conversation re-reads its context.
+- **Which commit.** These numbers are for the oldest `base_commit` of each repo's issues, the commit the graph and the file are built from (section 3). They were first counted at the latest commit (74.4M tokens in total, 39.0M of code): an older commit is not always smaller, for example prometheus has 3.6M tokens of code here against 2.4M at the latest commit, while nlohmann/json has 0.5M against 1.8M. The issues of a repo start from other commits, so the real size is different for each issue, but this does not change the conclusion for the repos that are many times over the limit.
 
 # 2. Graphify
 [Graphify](https://github.com/Graphify-Labs/graphify) turns a repo into a knowledge graph (functions, classes, imports, calls and how they are linked). The generator receives this compact view instead of the raw files. Everything below comes from the official [documentation](https://docs.graphify.com).
@@ -60,7 +60,7 @@ Inside a repo, files in `graphify-out/`: `graph.json` (the full graph), `GRAPH_R
 | Docs, PDFs, images | Yes (semantic extraction) | Paid, and the heaviest step. Skipped with `--code-only` |
 | Naming the communities of the graph | Yes, in batches | Skipped with `--no-label`. Without it, the names come from an LLM |
 
-Using `--code-only` there is no API cost. According to the Graphify documentation, code is parsed locally and never sent to a model: the only files the model would read are docs, PDFs and images (plus the community names). So for the cost we count only the docs of our repos, about 7.3M tokens in total ([repo_tokens.csv](../data/repo_tokens.csv), files `.md`, `.rst`, `.txt`, `.adoc` and folders `docs/`). A full docs pass over all repos at `gpt-6-luna` prices ($0.10 per 1M input tokens) would be about $0.73 of input, plus output and overhead. This is a **rough estimate**: Graphify decides by itself which files are documents, and some files we count as code (for example `.json`, `.yaml`, `.html`) might be sent to the model too. A third-party project reports a larger cost on another setup: about 1.5M LLM tokens for a one-time build over 344 docs and images ([graphify-on-graphify](https://github.com/az9713/graphify-on-graphify)).
+Using `--code-only` there is no API cost. According to the Graphify documentation, code is parsed locally and never sent to a model: the only files the model would read are docs, PDFs and images (plus the community names). So for the cost we count only the docs of our repos, about 5.4M tokens in total ([repo_tokens.csv](../data/repo_tokens.csv), files `.md`, `.rst`, `.txt`, `.adoc` and folders `docs/`). A full docs pass over all repos at `gpt-6-luna` prices ($0.10 per 1M input tokens) would be about $0.54 of input, plus output and overhead. This is a **rough estimate**: Graphify decides by itself which files are documents, and some files we count as code (for example `.json`, `.yaml`, `.html`) might be sent to the model too. A third-party project reports a larger cost on another setup: about 1.5M LLM tokens for a one-time build over 344 docs and images ([graphify-on-graphify](https://github.com/az9713/graphify-on-graphify)).
 
 ## The `query`, `path` and `explain` commands
 `graph.json` is too big to read (see the results below), so Graphify has three commands that read it and print only a small part. They run inside a repo and read `graphify-out/graph.json` (or the file given with `--graph PATH`). They call no model. The examples below were run on gin at its latest commit, before `run_graphify.py` checked it out on the oldest `base_commit`: on the graph of that older commit the nodes, lines and numbers are different.
@@ -107,28 +107,28 @@ We built the graph of the 14 repos with [run_graphify.py](../scripts/run_graphif
 2. **checks out the oldest `base_commit` among the selected issues of the repo** (`git checkout`, by commit date), which is the commit the graph and the instruction file are built from (section 3). A repo with changes to tracked files is skipped;
 3. runs `graphify extract . --code-only` and then `graphify cluster-only . --no-label` inside the repo.
 
-No model is called. After the run, **each clone in `repos/` is left on that commit** (detached HEAD), with its `graphify-out/` folder (`graph.json`, `GRAPH_REPORT.md`, `graph.html`). The results are in [data/graphify_results.csv](../data/graphify_results.csv), which also has the commit and its date. Tokens are counted as in section 1 (`o200k_base`, an estimate); the "Code tokens" column comes from section 1, so it is for the latest commit, and the "Report / code" ratio is approximate (the graph is of an older, usually smaller, commit).
+No model is called. After the run, **each clone in `repos/` is left on that commit** (detached HEAD), with its `graphify-out/` folder (`graph.json`, `GRAPH_REPORT.md`, `graph.html`). The results are in [data/graphify_results.csv](../data/graphify_results.csv), which also has the commit and its date. Tokens are counted as in section 1 (`o200k_base`, an estimate); the "Code tokens" column is the one of section 1, counted on the same commit as the graph.
 
-| Repo | Checked out commit (date) | Time (extract + cluster) | Nodes | Edges | Code tokens (latest commit) | `GRAPH_REPORT.md` tokens | Report / code | `graph.json` tokens |
+| Repo | Checked out commit (date) | Time (extract + cluster) | Nodes | Edges | Code tokens | `GRAPH_REPORT.md` tokens | Report / code | `graph.json` tokens |
 |---|---|---|---|---|---|---|---|---|
-| gin-gonic/gin | `70a0aba3` (2019-03-08) | 2 s | 1,116 | 3,177 | 66K | 3K | 4.9% | 266K |
-| fmtlib/fmt | `981b517c` (2020-05-14) | 5 s | 7,000 | 11,629 | 231K | 16K | 6.8% | 1.4M |
-| jqlang/jq | `b8816caf` (2023-06-06) | 2 s | 1,407 | 5,162 | 743K | 4K | 0.5% | 491K |
-| caddyserver/caddy | `f7be0ee1` (2022-05-06) | 3 s | 2,840 | 11,569 | 839K | 7K | 0.8% | 1.0M |
-| gohugoio/hugo | `a322282e` (2024-02-28) | 12 s | 9,834 | 43,688 | 1.3M | 15K | 1.2% | 3.7M |
-| nlohmann/json | `3780b41d` (2023-12-06) | 4 s | 4,759 | 9,501 | 1.8M | 11K | 0.6% | 1.1M |
-| prometheus/prometheus | `1fb3c1b5` (2021-09-27) | 9 s | 9,493 | 28,781 | 2.4M | 22K | 0.9% | 2.7M |
-| hashicorp/terraform | `8faa757e` (2024-01-26) | 30 s | 18,790 | 158,091 | 2.9M | 23K | 0.8% | 12.6M |
-| sphinx-doc/sphinx | `ec9af606` (2020-06-29) | 10 s | 10,898 | 24,979 | 3.7M | 19K | 0.5% | 2.7M |
-| valkey-io/valkey | `35a18883` (2024-07-19) | 14 s | 14,587 | 50,079 | 4.1M | 23K | 0.6% | 4.6M |
-| django/django | `d26b2424` (2019-03-22) | 42 s | 41,481 | 95,466 | 4.3M | 37K | 0.9% | 10.2M |
-| redis/redis | `77d3c6bf` (2021-11-03) | 9 s | 10,416 | 36,331 | 4.6M | 19K | 0.4% | 3.3M |
-| sympy/sympy | `f57fe3f4` (2017-10-18) | 61 s | 34,294 | 111,033 | 5.2M | 26K | 0.5% | 11.4M |
-| micropython/micropython | `cc26bf74` (2022-11-28) | 21 s | 22,090 | 56,746 | 6.8M | 39K | 0.6% | 6.0M |
+| gin-gonic/gin | `70a0aba3` (2019-03-08) | 2 s | 1,116 | 3,177 | 42K | 3K | 7.8% | 266K |
+| fmtlib/fmt | `981b517c` (2020-05-14) | 5 s | 7,000 | 11,629 | 131K | 16K | 12.0% | 1.4M |
+| caddyserver/caddy | `f7be0ee1` (2022-05-06) | 3 s | 2,840 | 11,569 | 468K | 7K | 1.4% | 1.0M |
+| nlohmann/json | `3780b41d` (2023-12-06) | 4 s | 4,759 | 9,501 | 500K | 11K | 2.2% | 1.1M |
+| jqlang/jq | `b8816caf` (2023-06-06) | 2 s | 1,407 | 5,162 | 616K | 4K | 0.6% | 491K |
+| gohugoio/hugo | `a322282e` (2024-02-28) | 12 s | 9,834 | 43,688 | 786K | 15K | 1.9% | 3.7M |
+| redis/redis | `77d3c6bf` (2021-11-03) | 9 s | 10,416 | 36,331 | 2.3M | 19K | 0.8% | 3.3M |
+| hashicorp/terraform | `8faa757e` (2024-01-26) | 30 s | 18,790 | 158,091 | 2.7M | 23K | 0.8% | 12.6M |
+| sphinx-doc/sphinx | `ec9af606` (2020-06-29) | 10 s | 10,898 | 24,979 | 2.9M | 19K | 0.7% | 2.7M |
+| valkey-io/valkey | `35a18883` (2024-07-19) | 14 s | 14,587 | 50,079 | 3.2M | 23K | 0.7% | 4.6M |
+| django/django | `d26b2424` (2019-03-22) | 42 s | 41,481 | 95,466 | 3.5M | 37K | 1.0% | 10.2M |
+| prometheus/prometheus | `1fb3c1b5` (2021-09-27) | 9 s | 9,493 | 28,781 | 3.6M | 22K | 0.6% | 2.7M |
+| micropython/micropython | `cc26bf74` (2022-11-28) | 21 s | 22,090 | 56,746 | 5.8M | 39K | 0.7% | 6.0M |
+| sympy/sympy | `f57fe3f4` (2017-10-18) | 61 s | 34,294 | 111,033 | 6.1M | 26K | 0.4% | 11.4M |
 
 ### Discussion
 - **Cost and time are not a problem.** All 14 repos were checked out and built with no API cost, in less than 4 minutes in total. The slowest is sympy (61 s), the largest graph is django (41,481 nodes).
-- **`GRAPH_REPORT.md` is small enough.** It has between 3K and 39K tokens, that is 0.4% to 6.8% of the code of the repo, and the largest (micropython) uses about 4% of the 922K input limit. So the report of every repo fits in one request, which was not true for the repos (section 1).
+- **`GRAPH_REPORT.md` is small enough.** It has between 3K and 39K tokens, that is 0.4% to 12.0% of the code of the repo, and the largest (micropython) uses about 4% of the 922K input limit. So the report of every repo fits in one request, which was not true for the repos (section 1).
 - **`graph.json` is not.** It has 0.3M to 12.6M tokens, and only gin and jq are under the limit. It cannot be given to the generator as it is: it can only be used through the `query`, `path` and `explain` commands.
 
 ### What we have seen in the report, and what is still open
