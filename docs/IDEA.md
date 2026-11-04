@@ -42,8 +42,8 @@ same mix of benchmark’s difficulty. "Around 50" is a size that keeps the exper
 to run: every issue is run 3 times in 2 conditions, so 150 issues already mean about 900 agent
 runs. The exact numbers and the reasons for them are in [REPO_SELECTION.md](REPO_SELECTION.md). 
 TO BE DEFINED: A small trial of 10 issues per language, run 3 times without an instruction file, checks that the agent has room to improve: a language is kept only if its no-file solved rate (solved runs out of 30) is between 20% and 80%. Below 20% the agent almost never solves anything, above 80% it almost always does, so in both cases an instruction file could not show an effect and the language is replaced by another one.
-- **Generator**. Build an agent with mini-swe-agent (bash only) and a cheap LLM (open or
-low-cost API) that explores the repo at the starting version of each issue and writes an
+- **Generator**. Build an agent with mini-swe-agent (bash only) and a cheap LLM (GPT-6 Luna) 
+that explores the repo at the starting version of each issue and writes an
 AGENTS.md. Our instructions will ask it (1) to describe the project structure, build and
 test commands, and coding conventions, (2) to include only commands it has run
 successfully and paths that exist, (3) to avoid useless information about the repo or
@@ -51,7 +51,7 @@ instructions not supported by bash-only agents (avoid instructions dedicated to 
 based agents). The generator will not see the issue, its tests, or the fix. We will refine the
 instructions on 5 repos outside the evaluation set and keep them fixed during the
 experiment on all repos
-- **Coding agent**. mini-swe-agent (bash only) with the same cheap model. For each issue,
+- **Coding agent**. mini-swe-agent (bash only) with a cheap model (QWEN 3.6 27B). For each issue,
 the starting code version, task prompt, and limits on steps and spending will be the
 same in both conditions. The file will be placed in the repository root and mentioned in
 the agent’s prompt
