@@ -167,36 +167,7 @@ Ranges are over the issues of each repo; time is the sum over its issues.
 ## TODO: Labeling the communities
 The graphs are built with `--no-label`, so their communities are only numbered. Labeling gives each community a short name (for example "Route Groups" or "Database Migrations" instead of "Community 2"), so the generator gets a more readable map. It is a separate step, done after the build, on the graphs saved in `data/graphs/<instance_id>/`: it needs neither the repos nor a checkout.
 
-TWO OPTIONS: 
-### 1. Locally, with Ollama
-Needs Ollama running (`ollama serve`) and the model pulled (`ollama pull qwen3.5:4b`). From the root of the project:
-```bash
-source .venv/bin/activate
-export GRAPHIFY_LLM_TEMPERATURE=0 GRAPHIFY_OLLAMA_SEED=0 GRAPHIFY_DISABLE_THINKING=1
-BACKEND=ollama MODEL=qwen3.5:4b CONC=1
-
-for d in data/graphs/*/; do
-  [ -f "$d/GRAPH_REPORT_labeled.md" ] && continue          # already labeled: the loop can be restarted
-  tmp=$(mktemp -d) && mkdir "$tmp/graphify-out"
-  gunzip -c "$d/graph.json.gz" > "$tmp/graphify-out/graph.json"
-  cp "$d/GRAPH_REPORT.md" "$tmp/graphify-out/"
-  log=$(cd "$tmp" && graphify label . --backend="$BACKEND" --model="$MODEL" --max-concurrency="$CONC" --no-viz 2>&1)
-  if grep -q "failed" <<< "$log"; then
-    echo "FAILED $d"; grep "failed" <<< "$log" | tail -1   # nothing saved: run the loop again to retry
-  else
-    cp "$tmp/graphify-out/GRAPH_REPORT.md" "$d/GRAPH_REPORT_labeled.md"
-    gzip -c "$tmp/graphify-out/graph.json" > "$d/graph_labeled.json.gz"
-    echo "ok     $d"
-  fi
-  rm -rf "$tmp"
-done
-```
-
-**How long.** Ollama answers one call at a time, so the loop is serial. 88,255 communities in total, 37% of them in django. Measured on an M4 Pro with `qwen3.5:4b`: 0.23 s per community (django: 1,767 communities in 400 s), so about 5.5 hours for all graphs.
-
-**A failed call does not stop Graphify.** If the model cannot be reached or its answer cannot be read, `graphify label` still ends without an error and names the communities after their most connected node (`testing.T`, `gins.go`, ...), which look like real names. The only sign is a line with `failed` in its output, so the loop saves nothing in that case and prints `FAILED`.
-
-### 2. On the bre's cluster, with vLLM on a GPU node
+### On the bre's cluster, with vLLM on a GPU node
 vLLM serves many calls at once, so a larger model can be used and the run is much shorter. We should probably Copy the project (from git) and `data/graphs/` (165 MB, not in git) to the shared storage, and create the venv there.
 
 
