@@ -12,7 +12,7 @@ We counted the tokens of the 14 selected repos (see [REPO_SELECTION.md](REPO_SEL
 | | |
 |---|---|
 | Tokenizer | `o200k_base` (tiktoken), an estimate: tiktoken has no mapping for `gpt-6-luna` and the real count may differ |
-| Counted files | files tracked by git at the commit each clone is checked out on: the oldest `base_commit` of the repo's selected issues, the same commit as the graphs (section 3). Binary files skipped |
+| Counted files | files tracked by git at the commit each clone is checked out on: the oldest `base_commit` of the repo's selected issues, the commit of the first graphs, one per repo (section 2). Binary files skipped |
 | Model limits | max input 922,000 tokens, max output 128,000 tokens (1.05M window) |
 | Price | $0.10 per 1M input tokens, $0.20 above 272,000 input tokens (whole request) |
 
@@ -45,7 +45,7 @@ Each file counted by [count_repo_tokens.py](../scripts/count_repo_tokens.py) is 
 - **Only 4 of 14 repos fit** in the input limit as they are (gin, caddy, fmt and jq). The other 10 are between 1.9 and 10.6 times too big, and the median repo has 3.3M tokens.
 - **Keeping only code is not enough.** Removing tests and docs makes 6 repos fit (the four above plus hugo and nlohmann/json), but 8 repos are still over the limit, up to 6.6 times (sympy). The median repo still has 2.5M tokens of code.
 - **Context and Costs.** One pass over all repos would cost about $11 (or $7 for code only), but most repos cannot be sent in one request at all. Sending a repo in pieces would cost more, since each step of a conversation re-reads its context.
-- **Which commit.** These numbers are for the oldest `base_commit` of each repo's issues, the commit the graph and the file are built from (section 3). They were first counted at the latest commit (74.4M tokens in total, 39.0M of code): an older commit is not always smaller, for example prometheus has 3.6M tokens of code here against 2.4M at the latest commit, while nlohmann/json has 0.5M against 1.8M. The issues of a repo start from other commits, so the real size is different for each issue, but this does not change the conclusion for the repos that are many times over the limit.
+- **Which commit.** These numbers are for the oldest `base_commit` of each repo's issues, the commit of the first graphs (one per repo, section 2); the graphs and the files are now built from each issue's own `base_commit` (section 3). They were first counted at the latest commit (74.4M tokens in total, 39.0M of code).
 
 # 2. Graphify
 [Graphify](https://github.com/Graphify-Labs/graphify) turns a repo into a knowledge graph (functions, classes, imports, calls and how they are linked). The generator receives this compact view instead of the raw files. Everything below comes from the official [documentation](https://docs.graphify.com).
@@ -101,13 +101,13 @@ Connections (37):
 ### What they are for
 They let the generator look inside a graph that does not fit in its input: ask a question, then explain the nodes that look important. The answers point to files and lines but do not contain the code, so the agent still has to open the file to read it.
 
-## Building graphs on all repos (code only, no model)
-We built the graph of the 14 repos with [run_graphify.py](../scripts/run_graphify.py). For each repo it:
-1. deletes `graphify-out/` if it exists;
-2. **checks out the oldest `base_commit` among the selected issues of the repo** (`git checkout`, by commit date), which is the commit the graph and the instruction file are built from (section 3). A repo with changes to tracked files is skipped;
-3. runs `graphify extract . --code-only` and then `graphify cluster-only . --no-label` inside the repo.
+## First build: one graph per repo (code only, no model)
+We built the graph of the 14 repos with a first version of [run_graphify.py](../scripts/run_graphify.py) (commit `9c67e18`). For each repo it:
+1. deleted `graphify-out/` if it existed;
+2. **checked out the oldest `base_commit` among the selected issues of the repo** (`git checkout`, by commit date). A repo with changes to tracked files was skipped;
+3. ran `graphify extract . --code-only` and then `graphify cluster-only . --no-label` inside the repo.
 
-No model is called. After the run, **each clone in `repos/` is left on that commit** (detached HEAD), with its `graphify-out/` folder (`graph.json`, `GRAPH_REPORT.md`, `graph.html`). The results are in [data/graphify_results.csv](../data/graphify_results.csv), which also has the commit and its date. Tokens are counted as in section 1 (`o200k_base`, an estimate); the "Code tokens" column is the one of section 1, counted on the same commit as the graph.
+The results are in [data/graphify_results_per_repo.csv](../data/graphify_results_per_repo.csv), which also has the commit and its date. The numbers below describe these 14 graphs; the graphs per issue are in the next section. Tokens are counted as in section 1 (`o200k_base`, an estimate); the "Code tokens" column is the one of section 1, counted on the same commit as the graph.
 
 | Repo | Checked out commit (date) | Time (extract + cluster) | Nodes | Edges | Code tokens | `GRAPH_REPORT.md` tokens | Report / code | `graph.json` tokens |
 |---|---|---|---|---|---|---|---|---|
@@ -131,17 +131,77 @@ No model is called. After the run, **each clone in `repos/` is left on that comm
 - **`GRAPH_REPORT.md` is small enough.** It has between 3K and 39K tokens, that is 0.4% to 12.0% of the code of the repo, and the largest (micropython) uses about 4% of the 922K input limit. So the report of every repo fits in one request, which was not true for the repos (section 1).
 - **`graph.json` is not.** It has 0.3M to 12.6M tokens, and only gin and jq are under the limit. It cannot be given to the generator as it is: it can only be used through the `query`, `path` and `explain` commands.
 
-### What we have seen in the report, and what is still open
-- **Communities have no names.** With `--no-label` the communities are only numbered ("Community 0", "Community 1", ...). Names are generated by an LLM, so using them would be the only model call left in this step.
-- **No build or test commands.** The sections of the report are: summary, community hubs, "god nodes" (most connected), surprising connections, import cycles, communities, knowledge gaps and suggested questions. There is nothing about how to build or test the project, which an AGENTS.md needs. This has to come from the README, `Makefile` or CI config, given to the generator separately.
-- **Tests are in the graph.** In gin the most connected node is `CreateTestContext()`, a test helper, before `Context` and `New()`. We have only looked at this in gin.
-- **The graph exists, but its quality is not checked.** Graphs were built for Python, Go, C and C++ repos, but we have not checked that they are correct, or that the report helps to write an AGENTS.md. This needs a read of a few reports and, in the end, the results of the experiment.
-- **Checkout.** Each graph is built from the oldest `base_commit` of the repo's issues, not from the latest commit and not from each issue's own `base_commit`. The report writes the commit it was built from (for gin, `70a0aba3`). Because of this, the clone of every repo in `repos/` is now on that commit and not on its default branch (`git checkout master`, or `main`, brings it back).
-- **`graphify-out/` must be removed before the agents run.** It is inside each repo, so an agent working there would find it, and the condition "no instruction file" would not be clean.
+## Second build: one graph per issue (code only, no model)
+The graphs actually used are one per issue (section 3), built by the current [run_graphify.py](../scripts/run_graphify.py). For each issue it:
+1. deletes `graphify-out/` in the repo, if it exists;
+2. checks out the issue's `base_commit`;
+3. runs `graphify extract . --code-only` and then `graphify cluster-only . --no-label`, as in the first build;
+4. keeps `GRAPH_REPORT.md` and a gzipped `graph.json` in `data/graphs/<instance_id>/` (not in git), and deletes `graphify-out/` (`graph.html` and the cache are not kept).
+
+After the issues of a repo, the clone goes back to the commit it was on, without `graphify-out/`. The results are in [data/graphify_results.csv](../data/graphify_results.csv), one row per issue: commit and date, build time, nodes, edges, communities, tokens of `GRAPH_REPORT.md`, size of `graph.json` and of its gzipped copy. The oldest issue of each repo has the same commit as the first build, and the same graph (same nodes, edges and communities).
+
+Ranges are over the issues of each repo; time is the sum over its issues.
+
+| Repo | Issues | Commit dates | Time | Nodes | Communities | `GRAPH_REPORT.md` tokens | `data/graphs/` |
+|---|---|---|---|---|---|---|---|
+| gin-gonic/gin | 8 | 2019-03-08 – 2024-06-15 | 15 s | 1,116–1,579 | 47–74 | 3K–4K | 0.8 MB |
+| jqlang/jq | 9 | 2023-06-06 – 2023-10-03 | 19 s | 1,391–1,559 | 53–65 | 4K | 0.9 MB |
+| caddyserver/caddy | 14 | 2022-05-06 – 2024-08-07 | 46 s | 2,840–3,810 | 145–189 | 7K–9K | 3.6 MB |
+| nlohmann/json | 1 | 2023-12-06 | 7 s | 4,759 | 218 | 11K | 0.2 MB |
+| fmtlib/fmt | 11 | 2020-05-14 – 2024-03-19 | 50 s | 5,649–7,000 | 220–291 | 12K–16K | 3.5 MB |
+| gohugoio/hugo | 7 | 2024-02-28 – 2024-08-14 | 98 s | 9,834–10,719 | 289–345 | 15K–16K | 5.7 MB |
+| sphinx-doc/sphinx | 15 | 2020-06-29 – 2023-08-13 | 151 s | 10,390–11,256 | 624–711 | 16K–20K | 9.2 MB |
+| redis/redis | 12 | 2021-11-03 – 2024-08-20 | 133 s | 10,416–14,141 | 358–456 | 18K–23K | 9.8 MB |
+| prometheus/prometheus | 8 | 2021-09-27 – 2024-10-13 | 88 s | 9,493–14,398 | 458–663 | 22K–29K | 6.5 MB |
+| valkey-io/valkey | 4 | 2024-07-19 – 2025-03-12 | 54 s | 14,587–15,516 | 434–494 | 22K–25K | 4.0 MB |
+| hashicorp/terraform | 5 | 2024-01-26 – 2024-08-19 | 148 s | 18,729–19,630 | 481–526 | 21K–23K | 10.2 MB |
+| micropython/micropython | 5 | 2022-11-28 – 2024-09-26 | 111 s | 22,090–24,264 | 1,645–1,900 | 39K–44K | 6.6 MB |
+| django/django | 18 | 2019-03-22 – 2023-07-07 | 15 min | 41,481–48,228 | 1,693–1,887 | 35K–40K | 51.6 MB |
+| sympy/sympy | 17 | 2017-10-18 – 2023-01-21 | 21 min | 34,294–54,752 | 791–1,010 | 26K–33K | 50.3 MB |
+| **Total** | **134** | | **52 min** | | **88,255** | | **165 MB** |
+
+- **Time and disk are not a problem.** 52 minutes in a row with no API cost, and 165 MB on disk: `graph.json` takes 3.1 GB unzipped and about 19 times less gzipped, and `graph.html` and the cache are not kept.
+- **The graphs change between issues of the same repo**, which is why each issue has its own: sympy goes from 34K to 55K nodes in 5 years, prometheus from 9K to 14K in 3.
+- **Every report still fits in the prompt.** The largest is 44K tokens (micropython), 4.8% of the 922K input limit.
+
+## TODO: Labeling the communities
+The graphs are built with `--no-label`, so their communities are only numbered. Labeling gives each community a short name (for example "Route Groups" or "Database Migrations" instead of "Community 2"), so the generator gets a more readable map. It is a separate step, done after the build, on the graphs saved in `data/graphs/<instance_id>/`: it needs neither the repos nor a checkout.
+
+TWO OPTIONS: 
+### 1. Locally, with Ollama
+Needs Ollama running (`ollama serve`) and the model pulled (`ollama pull qwen3.5:4b`). From the root of the project:
+```bash
+source .venv/bin/activate
+export GRAPHIFY_LLM_TEMPERATURE=0 GRAPHIFY_OLLAMA_SEED=0 GRAPHIFY_DISABLE_THINKING=1
+BACKEND=ollama MODEL=qwen3.5:4b CONC=1
+
+for d in data/graphs/*/; do
+  [ -f "$d/GRAPH_REPORT_labeled.md" ] && continue          # already labeled: the loop can be restarted
+  tmp=$(mktemp -d) && mkdir "$tmp/graphify-out"
+  gunzip -c "$d/graph.json.gz" > "$tmp/graphify-out/graph.json"
+  cp "$d/GRAPH_REPORT.md" "$tmp/graphify-out/"
+  log=$(cd "$tmp" && graphify label . --backend="$BACKEND" --model="$MODEL" --max-concurrency="$CONC" --no-viz 2>&1)
+  if grep -q "failed" <<< "$log"; then
+    echo "FAILED $d"; grep "failed" <<< "$log" | tail -1   # nothing saved: run the loop again to retry
+  else
+    cp "$tmp/graphify-out/GRAPH_REPORT.md" "$d/GRAPH_REPORT_labeled.md"
+    gzip -c "$tmp/graphify-out/graph.json" > "$d/graph_labeled.json.gz"
+    echo "ok     $d"
+  fi
+  rm -rf "$tmp"
+done
+```
+
+**How long.** Ollama answers one call at a time, so the loop is serial. 88,255 communities in total, 37% of them in django. Measured on an M4 Pro with `qwen3.5:4b`: 0.23 s per community (django: 1,767 communities in 400 s), so about 5.5 hours for all graphs.
+
+**A failed call does not stop Graphify.** If the model cannot be reached or its answer cannot be read, `graphify label` still ends without an error and names the communities after their most connected node (`testing.T`, `gins.go`, ...), which look like real names. The only sign is a line with `failed` in its output, so the loop saves nothing in that case and prints `FAILED`.
+
+### 2. On the bre's cluster, with vLLM on a GPU node
+vLLM serves many calls at once, so a larger model can be used and the run is much shorter. We should probably Copy the project (from git) and `data/graphs/` (165 MB, not in git) to the shared storage, and create the venv there.
 
 
 ## `GRAPH_REPORT.md` and `graph.json`: size and role
-Both files are written by Graphify in each repo's `graphify-out/` (graphs at the checked out commit of each repo, see above; sizes from [graphify_results.csv](../data/graphify_results.csv); tokens as in section 1; the limit is the 922K input tokens of `gpt-6-luna`).
+Both files are written by Graphify in each repo's `graphify-out/` (the first graphs, one per repo at its oldest `base_commit`, see above; sizes from [graphify_results_per_repo.csv](../data/graphify_results_per_repo.csv); tokens as in section 1; the limit is the 922K input tokens of `gpt-6-luna`).
 
 | Repo | `GRAPH_REPORT.md` size | `GRAPH_REPORT.md` tokens | `GRAPH_REPORT.md` - % of input limit | `graph.json` size | `graph.json` tokens | `graph.json` - Times over the limit |
 |---|---|---|---|---|---|---|
@@ -172,56 +232,8 @@ These are expectations from what the files contain, not results: we have not gen
 - **Likely use:** the report as the starting input, `graph.json` through the three commands when the generator needs to check or detail something, and the README, build files and CI config given separately for the commands. Whether this gives a better AGENTS.md than the agent exploring the repo by itself is what the experiment has to show.
 
 
-# 3. One instruction file and one graph per repo
-**Decision:** we generate **one Graphify graph and one AGENTS.md per repo** (14 of each). The issues of the same repo all get the same file.
-
-## Why
-- It is the cheapest option: 14 graphs and 14 generations, instead of 134 of each. A real repo has one AGENTS.md for the whole repo, not one per commit.
-- **Rejected: one graph per checkout** (one for the `base_commit` of each issue, 134 graphs). The time is acceptable, about 55 minutes in a row (the build time of each repo times its number of issues, checked on sympy at its oldest and newest commit: about 60 s for both). The disk space is not: each `graphify-out/` folder is between 8 MB and 232 MB, which makes about **11 GB** for 134 graphs. One graph per repo is about 0.8 GB, and it is already on disk.
-
-## The problem it creates
-The issues of a repo start from different commits (`base_commit`), up to 6 years apart (in Django, 4,567 files differ between the oldest and the newest). So the shared file can list a path that does not exist at some issue's commit, and, if it is written from a recent commit, it can contain the fix of an older issue.
-
-## How we handle it
-- **One commit for the graph and the file.** Both are built from the **oldest `base_commit` of the repo's selected issues** (STILL TO BE DEFINED). Every issue starts at or after it, so the file cannot contain a fix (the generator must not see it, see [IDEA.md](IDEA.md)). The cost is that the file is a bit stale for the later issues. Using the latest commit instead would leak the fixes of the older issues.
-- **The generator has no broken paths.** It works on the same checkout the graph was built from, so the paths in the graph are valid. We still tell it to verify before writing, and to look at the code only when the graph is not enough. Draft of the instruction, to adjust when implementing:
-  > You are given the graph report of this repository as a map. Use it first. Before you write a path or a command in AGENTS.md, check it: the path must exist and the command must have run successfully. If the report is not enough, or something does not match, look at the code yourself; otherwise do not explore more than needed.
-
-  "Only if needed" is a soft rule: the model decides what is needed. We limit the steps and check in the logs how many commands are not `graphify` calls.
-- **The coding agent has them.** It starts from other commits than the one the file was written for, so we tell it that a path may be wrong and to find the correct one itself (see [CODING.md](CODING.md)).
-- **We measure the staleness:** for each issue, how many paths in the file do not exist at its `base_commit` (RQ3, and a possible explanation of RQ1).
-
-## To do when implementing it
-1. **Done:** the 14 graphs are built at the oldest `base_commit` of each repo, and the clones in `repos/` are left on that commit, by [run_graphify.py](../scripts/run_graphify.py) (see above). If the chosen commit changes, run it again: it deletes the old `graphify-out/` and checks out the new commit.
-2. Generate the 14 AGENTS.md from those graphs.
-3. At run time, **check out the issue's `base_commit`** (the clones are now on the oldest one, so each issue needs its own checkout), place the file in the repo root, and make sure there is no `graphify-out/` in the repo, in either condition.
-
-## Consequence for the analysis
-The issues of the same repo share one file, so they are not independent: the analysis has to take the repo into account (for example by clustering by repo).
+# 3. One instruction file and one graph per issue
+We generate **one Graphify graph and one AGENTS.md per issue** (134 of each), both from the issue's own `base_commit`.
 
 
 # 4. TODO: Generating the instruction file
-Not implemented yet. This is the plan, from [IDEA.md](IDEA.md) and the sections above, and the points that are still open.
-
-## The plan
-For each of the 14 repos, one run of the generator produces one instruction file.
-
-1. **Setup.** The repo is checked out at the commit chosen in section 3 (the oldest `base_commit` of its selected issues), with the graph built from that commit by [run_graphify.py](../scripts/run_graphify.py) (it does the checkout, so `repos/<repo>` is already there).
-2. **The generator.** A mini-swe-agent (bash only) with `gpt-6-luna`, working in the folder of the repo.
-3. **Its input.** The instructions of IDEA.md plus the content of `GRAPH_REPORT.md` in the prompt. It can run `graphify query`, `path` and `explain` and any other shell command (see "How they affect the generation" above). Draft of the instruction about the graph is in section 3.
-4. **What it must write**, from IDEA.md:
-   - the structure of the project, the build and test commands, and the coding conventions;
-   - only commands it has run successfully and only paths that exist;
-   - nothing useless, and nothing for tool-based agents (the coding agent is bash only).
-5. **What it must not see:** the issues, their tests and their fixes. Building at the oldest `base_commit` takes care of the fixes; the issues and tests are simply not given to it.
-6. **Output.** The agent writes `AGENTS.md`. The name does not matter for the experiment (`CLAUDE.md` or another name would be the same): the coding agent is mini-swe-agent, which does not read these files by itself, so the file is named in its prompt (see [CODING.md](CODING.md)). We use `AGENTS.md`.
-7. **Saving it.** The file is saved outside the repos, for example in `data/instruction_files/<owner>__<repo>/AGENTS.md` (to decide), together with the log of the run (commands, tokens and cost). It is copied into the repo root only when a coding agent runs, after the checkout of the issue's `base_commit`.
-8. **Limits.** A maximum number of steps and of spending per run, fixed for all repos.
-
-## Open points
-- **The prompt.** Its exact text. As in IDEA.md, it is refined on 5 repos outside the evaluation set and then kept fixed for all repos. IDEA.md says the generator works on the starting version of each issue: it has to be updated to "one file per repo".
-- **The environment to run commands.** "Only commands it has run successfully" needs the toolchain of each repo (Python and its dependencies, Go, a C/C++ compiler, `make`...) in the place where the generator runs. The SWE-bench images have it for each issue, but they are x86 and we have not checked how to run the generator in them. This is the main open point: without it the generator cannot verify the commands.
-- **Which files it reads besides the report.** The README, `Makefile` and CI configuration are where the build and test commands are, so the generator has to read them (it has bash). The report does not contain them.
-- **The limits.** Number of steps and spending per run, to choose after the test runs on the 5 repos.
-- **A first test.** One run on gin, the smallest repo, logging every command: how many are `graphify` calls and how many are not, whether the commands in the file work, and whether the paths exist.
-- **Checking the file (RQ3).** A script that, for a generated file, tests every listed path and command, and counts how many paths are missing at each issue's `base_commit`.
