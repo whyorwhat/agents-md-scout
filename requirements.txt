@@ -67,3 +67,4 @@ urllib3==2.8.0
 xxhash==4.0.2
 yarl==1.25.1
 openai==3.46.0
+python-dotenv==1.2.4

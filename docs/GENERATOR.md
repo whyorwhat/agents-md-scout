@@ -173,6 +173,8 @@ Graphify report. For example, `django__django-16315` has 1,737 communities in JS
 The script calls OpenAI directly at `https://api.openai.com/v1`, using `gpt-6-luna`,
 Responses API, strict Structured Outputs and `reasoning.effort=none`. It reads only
 `OPENAI_API_KEY` for authentication, never prints it, and ignores `OPENAI_BASE_URL`.
+It loads `.env` from the project root automatically; already exported environment
+variables take precedence. The `.env` file is ignored by Git.
 The endpoint/model capabilities and schema format follow the official
 [GPT-6 Luna documentation](https://developers.openai.com/api/docs/models/gpt-6-luna) and
 [Structured Outputs guide](https://developers.openai.com/api/docs/guides/structured-outputs).
@@ -186,8 +188,8 @@ Run these commands from the project root:
 # Entirely offline: no key, SDK import, API calls or output writes.
 .venv/bin/python scripts/label_communities.py gin-gonic__gin-1805 --dry-run
 
-# First paid trial: only this one small graph. OPENAI_API_KEY must already be
-# set privately in your shell environment; do not put it in scripts or git.
+# Fill OPENAI_API_KEY= in the project-root .env file, then run one small graph.
+# Keep .env private; do not commit the key.
 .venv/bin/python scripts/label_communities.py gin-gonic__gin-1805
 
 # Resume: repeat exactly the same command.

@@ -374,8 +374,10 @@ def main(argv=None):
         parser.error("No saved graphs found")
     client = None
     if not args.dry_run:
+        from dotenv import load_dotenv
+        load_dotenv(ROOT / ".env", override=False)
         if not os.environ.get("OPENAI_API_KEY"):
-            parser.error("Set OPENAI_API_KEY in the environment; --dry-run needs no key")
+            parser.error("Set OPENAI_API_KEY in .env or the environment; --dry-run needs no key")
         from openai import OpenAI
         # Explicit official endpoint: ignore OPENAI_BASE_URL and disable SDK retries.
         client = OpenAI(api_key=os.environ["OPENAI_API_KEY"], base_url="https://api.openai.com/v1",
