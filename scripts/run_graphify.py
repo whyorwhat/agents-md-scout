@@ -5,7 +5,7 @@ Build one Graphify graph per issue, from the code of the repo at the issue's `ba
 For each issue in data/selected_issues.csv (its repo cloned in repos/) it:
     1. deletes <repo>/graphify-out/ if it exists;
     2. checks out the issue's `base_commit` (the commit the graph and the instruction file are
-       built from, see section 3 of docs/GENERATOR.md);
+       built from);
     3. runs, inside the repo:
            graphify extract . --code-only
            graphify cluster-only . --no-label
