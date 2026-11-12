@@ -257,6 +257,46 @@ are reported, later graphs continue, and the command exits nonzero if any failed
 Responses are requested with `store=False`. HTTP error bodies and secrets are not logged.
 If the API supplies no response/usage, its possible billable usage cannot be measured locally.
 
+### Simple alternative: an open model on the USI cluster
+[scripts/label_communities_cluster.py](../scripts/label_communities_cluster.py) uses a
+running [vLLM OpenAI-compatible server](https://docs.vllm.ai/en/stable/serving/online_serving/openai_compatible_server/)
+via Chat Completions and JSON mode. The model must support chat and have a chat template.
+On a GPU allocation obtained **according to the actual cluster rules**, with vLLM installed,
+start `vllm serve "MODEL_ID_OR_PATH" --host 0.0.0.0 --port 8000`. Replace the model and host
+placeholders; scheduler, GPU resources, network access and authentication depend on the
+cluster configuration. The client requires this server already running and reachable
+(use an approved tunnel if needed). No cluster job is launched by the script.
+
+```bash
+# Offline inventory, no server or key required.
+.venv/bin/python scripts/label_communities_cluster.py gin-gonic__gin-1805 --dry-run
+
+# One graph; replace the explicit placeholders with your server and served model.
+.venv/bin/python scripts/label_communities_cluster.py gin-gonic__gin-1805 \
+  --base-url http://GPU_HOST:8000/v1 --model MODEL_ID_OR_PATH
+```
+
+Repeat the same command to resume. Select `gin-gonic/gin` for all its saved issues, or omit
+selectors for all graphs. Alternatively set `CLUSTER_BASE_URL` and `CLUSTER_MODEL`.
+Only `CLUSTER_API_KEY` is used if server authentication is enabled; otherwise a dummy
+credential is sent. This script does not load `.env` or reuse `OPENAI_API_KEY`.
+
+Every JSON community is processed, including thin ones. **Input is sampled:** at most
+`--sample-size 20` highest-degree symbols/files and 20 relations between sampled nodes,
+further capped by `--prompt-chars 6000` characters of JSON. Symbol/file strings are
+truncated to 160 characters; relations to 80. This is a character cap, not a token count;
+allow room for the prompt, chat template and 512 output tokens in the model context.
+There is no chunking or synthesis; labels may miss responsibilities outside the sample.
+
+Separate outputs in git-ignored `data/labeled_graphs_cluster/<instance_id>/` are
+`labels.json` (progressive atomic checkpoint/map with sampling counts and usage),
+`graph.json.gz` (copy with community names), and a complete labeled `GRAPH_REPORT.md`.
+The original graphs, reports and OpenAI results remain preserved. Input/model/config changes
+require a new `--output-dir`; use one writer per directory. After interruption, the map
+may be partial: only consume graph/report after successful completion. Invalid JSON/IDs
+stop the run without losing saved labels; repeat to retry. SDK transient retries are used.
+This is a sequential, deliberately small client; it does not configure cluster infrastructure.
+
 ## `GRAPH_REPORT.md` and `graph.json`: size and role
 Both files are written by Graphify in each repo's `graphify-out/` (the first graphs, one per repo at its oldest `base_commit`, see above; sizes from [graphify_results_per_repo.csv](../data/graphify_results_per_repo.csv); tokens as in section 1; the limit is the 922K input tokens of `gpt-6-luna`).
 
