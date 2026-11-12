@@ -165,6 +165,10 @@ Ranges are over the issues of each repo; time is the sum over its issues.
 - **Every report still fits in the prompt.** The largest is 44K tokens (micropython), 4.8% of the 922K input limit.
 
 ## Labeling the communities
+For the separate open-model client on USI bre, see the
+[cluster setup and trial record](CLUSTER_LABELING.md). It records the commands actually
+used and stops at the queued GPU allocation; model startup and cluster labeling remain pending.
+
 The graphs were built with `--no-label`. [label_communities.py](../scripts/label_communities.py)
 labels **all communities in the saved JSON**, including thin communities omitted from the
 Graphify report. For example, `django__django-16315` has 1,737 communities in JSON but only
