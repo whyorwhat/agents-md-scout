@@ -1,4 +1,4 @@
-"""Label saved graphs using an already running bre cluster server."""
+"""Label saved graphs using bre cluster server."""
 import argparse
 import gzip
 import hashlib
