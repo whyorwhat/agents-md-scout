@@ -1,14 +1,14 @@
 # Community labeling on USI bre
 
-Session record, 12 November 2026. The client is
+Session record, 12–13 November 2026. The client is
 [label_communities_cluster.py](../scripts/label_communities_cluster.py), which processes
 all JSON communities using sampled symbols/files/relations. It writes separate results
 to `data/labeled_graphs_cluster/`; the original graphs and OpenAI outputs stay intact.
 
-**Last confirmed state:** Slurm job **28427 was queued and waiting for resources**.
-No allocated shell, running model server, healthy endpoint or cluster labeling run has
-been confirmed. The commands below record setup that actually succeeded; the last
-section separates the pending checks.
+**Last confirmed state (13 November, about 10:04 on the Mac clock):** batch job
+**29700 was PENDING (Resources), with zero runtime**. Submission succeeded; model
+startup, endpoint health, labeling and output validation have not been observed.
+The older interactive job 28427 was last observed pending for Priority.
 
 ## 1. Connect and create the workspace
 
@@ -126,8 +126,8 @@ allocated through Slurm.
 
 ## 5. Request the short interactive trial
 
-**Cluster terminal, with the project environment active:** this was the only GPU
-resource request submitted.
+**Cluster terminal, with the project environment active:** this was the first GPU
+resource request submitted, before the smaller batch trial below.
 
 ```bash
 srun --partition=gpu \
@@ -155,32 +155,37 @@ The total computing budget is **$15**. Cluster tariffs have not been established
 neither this allocation's dollar cost nor queue charging is known. A short walltime
 limits runtime; it does not establish a dollar spending cap.
 
-## 6. Pending: confirm allocation before proceeding
+## 6. Check the interactive queue from a second connection
 
-The user typed these commands while `srun` was still waiting, but **no outputs were
-confirmed**. Once the interactive shell is allocated, check:
+The original terminal remained occupied by the waiting `srun`. The user typed
+`hostname`, `echo "$SLURM_JOB_ID"`, `nvidia-smi` and `squeue -u "$USER"` there, but no
+outputs appeared: these are **not confirmed executed checks**.
 
-```bash
-hostname
-echo "$SLURM_JOB_ID"
-nvidia-smi
-```
-
-If abandoning the pending request, use **Ctrl+C** in the waiting terminal, or cancel
-that specific job from another cluster terminal:
+**A second Mac terminal:** this connection succeeded.
 
 ```bash
-scancel 28427
+ssh -o User=beltrl@usi.ch bre.usi.ch
 ```
 
-`28427` is this session's job ID; use the actual ID for a later request. Once allocated,
-`exit` leaves the interactive shell and releases its allocation.
+**Second cluster terminal:**
 
-Model configuration, server startup, endpoint health, the actual labeling command and
-cost measurement are **still pending**. No model server command or completed labeling
-result is recorded here because neither has been run and verified on bre.
+```bash
+squeue -j 28427 -o "%.18i %.9T %.10M %.40R"
+squeue --start -j 28427
+```
 
-## Prepared batch trial (not submitted or verified on bre)
+The first command showed `PENDING`, reason `Priority`, elapsed `0:00`. The second
+estimated a start on 12 November at 22:01:25 on `node18`, still pending for Priority.
+That estimate was not a guaranteed allocation; the original waiting terminal remained
+unchanged late on 12 November. The cluster clock's timezone has not been established.
+
+Cancellation was suggested, **not observed**: Ctrl+C in the waiting terminal, or
+`scancel 28427` from another cluster connection, cancels that particular request.
+`exit` releases an allocated interactive shell. Do not assume the old job ended or was
+cancelled when the new batch job was submitted. The suggested historical `sacct` check
+for job 28427 was not shown running and has no recorded result.
+
+## 7. Copy and submit the smaller batch trial
 
 [run_labeling.slurm](../run_labeling.slurm) is a smaller, non-interactive alternative
 for the same Gin graph: one GPU, two CPUs, 64 GB **system RAM**, ten minutes, no exclusive
@@ -190,19 +195,32 @@ limits vLLM to 75% GPU memory, a 4,096-token context and one sequence, and disab
 through the chat template's `enable_thinking` setting. Model/runtime compatibility is still
 unverified. The labeling input cap is 3,000 characters; this is not a tokenizer guarantee.
 
-**Mac terminal**, copy the prepared file:
+**Mac terminal:** the copy completed at 100% (1,719 bytes), followed by this SSH login.
 
 ```bash
-scp -o User=beltrl@usi.ch /Users/luca/Documents/Master/Semester3/NCA/agents-md-scout/run_labeling.slurm bre.usi.ch:/scratch/beltrl/agents-md-scout/
+scp -o User=beltrl@usi.ch \
+  /Users/luca/Documents/Master/Semester3/NCA/agents-md-scout/run_labeling.slurm \
+  bre.usi.ch:/scratch/beltrl/agents-md-scout/
+ssh beltrl@usi.ch@bre.usi.ch
 ```
 
-**Cluster terminal**, when ready to submit this trial:
+**Cluster terminal:** these submission commands were actually run.
 
 ```bash
 cd "/scratch/$USER/agents-md-scout"
 mkdir -p logs
 sbatch run_labeling.slurm
 ```
+
+Confirmed output on 13 November, around 10:02 on the Mac clock:
+
+```text
+Submitted batch job 29700
+```
+
+This confirms submission, not successful model startup or labeling. The batch job is
+independent of the SSH session: once allocated, it starts its server and labeling client
+automatically, unlike the earlier interactive job, which only requests a shell.
 
 Create `logs` before `sbatch`: Slurm opens `logs/labeling-JOB_ID.out` before executing
 the script. Server output goes to `logs/vllm-JOB_ID.out`. The server binds only to
@@ -211,7 +229,37 @@ five minutes, checking process liveness and `/health`; failure prints the end of
 The job runs labeling and exits automatically, cleaning up its own server process.
 No interactive terminal, installation, automatic resubmission or OpenAI key is required.
 
-This file has only passed local `bash -n`; it has not started a model or labeled data on
-the cluster. Ten minutes may be insufficient. Tariffs remain unknown, so this is not a
-promise of completion or a dollar cost cap within the $15 budget. Do not leave an older
-allocation running unnecessarily alongside this trial.
+The file passed local `bash -n` and was subsequently submitted as job 29700; runtime
+and model compatibility remain unverified. Ten minutes may be insufficient. Tariffs
+remain unknown, so this is not a promise of completion or a dollar cost cap within the
+$15 budget. No claim is made about whether queue time is charged.
+
+## 8. Check the submitted batch job
+
+**Cluster terminal:** these status commands were run and their outputs observed.
+
+```bash
+squeue -j 29700 -o "%.18i %.12T %.10M %.50R"
+squeue --start -j 29700
+sacct -j 29700 --format=JobID,State,Elapsed,ExitCode
+```
+
+The most recent screenshot, around 10:04 on the Mac clock on 13 November, showed
+`PENDING (Resources)`, elapsed `0:00` / `00:00:00`. The accounting entry's `ExitCode 0:0`
+for this **pending** job does not indicate a completed or successful run.
+`squeue --start` estimated `2026-11-13T13:57:44` on `node17`: this is a scheduler estimate,
+not a guarantee, and must not be assumed to use the Mac's Europe/Zurich timezone.
+
+### Pending checks after the job starts
+
+These log commands are provided for the next step; **they have not yet been verified
+in the session**. Run them from `/scratch/$USER/agents-md-scout` once the files exist.
+
+```bash
+tail -n 60 logs/labeling-29700.out
+tail -n 60 logs/vllm-29700.out
+```
+
+Use the actual new job ID for a later submission. The paths match the Slurm output
+pattern and server log in `run_labeling.slurm`. No model-startup output, healthy endpoint,
+completed label run, output validation or measured computing cost has been observed yet.
