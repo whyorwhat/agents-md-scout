@@ -1,14 +1,19 @@
 # Community labeling on USI bre
 
-Session record, 12–13 November 2026. The client is
-[label_communities_cluster.py](../scripts/label_communities_cluster.py), which processes
-all JSON communities using sampled symbols/files/relations. It writes separate results
-to `data/labeled_graphs_cluster/`; the original graphs and OpenAI outputs stay intact.
+Session record, 12–13 November 2026. Two labeling variants are recorded:
 
-**Last confirmed state (13 November, about 10:04 on the Mac clock):** batch job
-**29700 was PENDING (Resources), with zero runtime**. Submission succeeded; model
-startup, endpoint health, labeling and output validation have not been observed.
-The older interactive job 28427 was last observed pending for Priority.
+- The initial [custom Python client](../scripts/label_communities_cluster.py), submitted
+  with `run_labeling.slurm` as job **29700**, writes to `data/labeled_graphs_cluster/`.
+- The newer **native `graphify label`** variant, submitted with
+  [run_graphify_labeling.slurm](../run_graphify_labeling.slurm) as job **30079**, writes
+  to `data/graphify_labeled/`. See [section 9](#9-native-graphify-labeling-job).
+
+Both use the local vLLM server and preserve the original graphs and OpenAI outputs.
+**Last confirmed state (13 November, about 14:55 on the Mac clock):** job **29700 was
+still PENDING (Resources), with zero runtime**; submission of **30079 succeeded**, but
+its queue/runtime status was not shown. Model startup, endpoint health, labeling and
+output validation remain unobserved. The older interactive job 28427 was last observed
+pending for Priority. Cancellation of these jobs has not been confirmed.
 
 ## 1. Connect and create the workspace
 
@@ -244,18 +249,20 @@ squeue --start -j 29700
 sacct -j 29700 --format=JobID,State,Elapsed,ExitCode
 ```
 
-The most recent screenshot, around 10:04 on the Mac clock on 13 November, showed
+The earlier screenshot, around 10:04 on the Mac clock on 13 November, showed
 `PENDING (Resources)`, elapsed `0:00` / `00:00:00`. The accounting entry's `ExitCode 0:0`
 for this **pending** job does not indicate a completed or successful run.
 `squeue --start` estimated `2026-11-13T13:57:44` on `node17`: this is a scheduler estimate,
 not a guarantee, and must not be assumed to use the Mac's Europe/Zurich timezone.
 
-### Pending checks after the job starts
+### Log checks for the initial batch job
 
-These log commands are provided for the next step; **they have not yet been verified
-in the session**. Run them from `/scratch/$USER/agents-md-scout` once the files exist.
+These commands were run after reconnecting, in the screenshot around 14:08 on
+13 November. Both `tail` calls returned `No such file or directory` while job 29700
+was still pending; no model or labeling log content was available.
 
 ```bash
+cd "/scratch/$USER/agents-md-scout"
 tail -n 60 logs/labeling-29700.out
 tail -n 60 logs/vllm-29700.out
 ```
@@ -263,3 +270,121 @@ tail -n 60 logs/vllm-29700.out
 Use the actual new job ID for a later submission. The paths match the Slurm output
 pattern and server log in `run_labeling.slurm`. No model-startup output, healthy endpoint,
 completed label run, output validation or measured computing cost has been observed yet.
+
+## 9. Native Graphify labeling job
+
+[run_graphify_labeling.slurm](../run_graphify_labeling.slurm) uses **`graphify label`**
+in place of the custom Python labeler. The previous job and scripts remain unchanged.
+It keeps the one-GPU, two-CPU, 64-GB RAM, ten-minute request and the same cached-model
+vLLM startup. Its GPU/model compatibility and runtime are still unverified on bre.
+
+The Graphify version is `graphifyy==0.9.102`. The following setup and package check
+completed in the existing cluster environment before submission:
+
+```bash
+cd "/scratch/$USER/agents-md-scout"
+module load uv/0.12.7
+source .venv-cluster/bin/activate
+uv pip install 'graphifyy==0.9.102'
+uv pip check
+```
+
+The 14:55 screenshot confirms installation of 28 packages, including
+`graphifyy==0.9.102`, followed by `uv pip check`: **227 packages checked, all installed
+packages compatible**. Package compatibility does not establish model/GPU compatibility.
+
+The copy command for the new file, from the **Mac**, is:
+
+```bash
+# Mac terminal
+scp -o User=beltrl@usi.ch /Users/luca/Documents/Master/Semester3/NCA/agents-md-scout/run_graphify_labeling.slurm bre.usi.ch:/scratch/beltrl/agents-md-scout/
+```
+
+```bash
+# Cluster terminal
+cd "/scratch/$USER/agents-md-scout"
+mkdir -p logs
+sbatch run_graphify_labeling.slurm
+```
+
+The cluster submission succeeded, as shown in the 13 November screenshot around
+14:55 on the Mac clock:
+
+```text
+Submitted batch job 30079
+```
+
+This is the native Graphify job, distinct from custom-client job 29700. Submission is
+not evidence that the model has started or that labeling has completed. The subsequent
+status checks in that screenshot still targeted **29700**, showing `PENDING (Resources)`
+and zero runtime; they did not show the state of 30079.
+
+The job expands the saved Gin `graph.json.gz` into a separate job-specific folder,
+`data/graphify_labeled/gin-gonic__gin-1805-JOB_ID/graphify-out/graph.json`.
+Graphify needs this JSON, not just the original Markdown. After its local server is
+ready, the job executes the following command (`work` and `url` are set inside the job):
+
+```bash
+OPENAI_BASE_URL="$url/v1" OPENAI_API_KEY=local-vllm \
+  graphify label "$work" --backend=openai --model=cluster-qwen \
+  --batch-size=5 --max-concurrency=1 --no-viz --min-community-size=0
+```
+
+Here `openai` selects the protocol used by the **localhost vLLM server**, with a dummy
+credential; it does not select a paid OpenAI model or use the private API key.
+`--backend=ollama` instead requires an actual Ollama server and a model installed there;
+that backend is not interchangeable with the vLLM server prepared in this project.
+
+Graphify 0.9.102 reruns clustering during `label`, remaps IDs by overlap and then names
+communities. Original membership/IDs are therefore not guaranteed identical; no source
+re-extraction is performed. Small batches limit context use. `--min-community-size=0`
+includes thin communities in the regenerated report. The output directory contains
+`GRAPH_REPORT.md`, `graph.json`, `.graphify_labels.json` and analysis sidecars. Native
+labeling uses representative node names and may fall back to structural names if LLM
+batches fail, so inspect the logs and labels rather than treating file existence as
+proof of successful model responses.
+
+Slurm output is `logs/graphify-labeling-JOB_ID.out`; the server log remains
+`logs/vllm-JOB_ID.out`. This variant passed local `bash -n` and an offline invocation of
+the native CLI on a temporary Gin graph copy, with simulated labels: 50 labels and
+native graph/report/map outputs were generated. No test files, model runs, remote
+commands or API calls were used for that local check. The job was subsequently submitted
+on bre as 30079; no model-startup or native-labeling result has been observed yet.
+
+## 10. Check both variants and read the native job logs
+
+These commands were suggested after the 14:55 screenshot; their results have **not**
+yet been observed. Run them on the cluster to check both submissions, including jobs
+that may have left the queue:
+
+```bash
+squeue -j 29700,30079 -o "%.18i %.12T %.10M %.50R"
+sacct -j 29700,30079 --format=JobID,State,Elapsed,ExitCode
+squeue --start -j 30079
+```
+
+If keeping only the native Graphify variant, the optional command below cancels the
+older custom-client job. It was recommended, **not confirmed executed**:
+
+```bash
+scancel 29700
+```
+
+After job 30079 starts, inspect its own logs (future checks, not observed outputs):
+
+```bash
+cd "/scratch/$USER/agents-md-scout"
+tail -n 60 logs/graphify-labeling-30079.out
+tail -n 60 logs/vllm-30079.out
+```
+
+On successful completion, the native report and label map are expected at:
+
+```text
+data/graphify_labeled/gin-gonic__gin-1805-30079/graphify-out/GRAPH_REPORT.md
+data/graphify_labeled/gin-gonic__gin-1805-30079/graphify-out/.graphify_labels.json
+```
+
+These files have not been inspected or confirmed to exist on bre. Use the actual job
+ID for later submissions; do not resubmit just to check status. The $15 budget and
+unknown cluster tariffs still apply.

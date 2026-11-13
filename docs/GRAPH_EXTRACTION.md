@@ -183,6 +183,16 @@ Ranges are over the issues of each repo; time is the sum over its issues.
 - **Every report still fits in the prompt.** The largest is 44K tokens (micropython), 4.8% of the 922K input limit.
 
 ## 4. Labeling the communities
+The cluster workflow now also uses native **`graphify label`**, through
+[run_graphify_labeling.slurm](../run_graphify_labeling.slurm), submitted on bre as
+job **30079**. This connects to local vLLM with `--backend=openai --model=cluster-qwen`,
+reads a separate copy of the saved JSON and regenerates Graphify's Markdown report
+and label map. The backend name selects the local server protocol, not a paid OpenAI
+model. Native `label` also reruns clustering, so membership/IDs can change.
+See the [cluster command record](CLUSTER_LABELING.md#9-native-graphify-labeling-job)
+for installation, submission, monitoring and output paths. Model startup and completed
+cluster outputs remain unverified. The OpenAI script below is a separate method.
+
 The graphs were built with `--no-label`. [label_communities.py](../scripts/label_communities.py)
 labels **all communities in the saved JSON**, including thin communities omitted from the
 Graphify report. For example, `django__django-16315` has 1,737 communities in JSON but only
