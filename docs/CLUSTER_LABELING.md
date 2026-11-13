@@ -179,3 +179,39 @@ scancel 28427
 Model configuration, server startup, endpoint health, the actual labeling command and
 cost measurement are **still pending**. No model server command or completed labeling
 result is recorded here because neither has been run and verified on bre.
+
+## Prepared batch trial (not submitted or verified on bre)
+
+[run_labeling.slurm](../run_labeling.slurm) is a smaller, non-interactive alternative
+for the same Gin graph: one GPU, two CPUs, 64 GB **system RAM**, ten minutes, no exclusive
+node allocation. RAM stays at 64 GB because model loading has not been measured.
+It uses the existing environment and first cached Qwen3.8-27B snapshot without downloads,
+limits vLLM to 75% GPU memory, a 4,096-token context and one sequence, and disables thinking
+through the chat template's `enable_thinking` setting. Model/runtime compatibility is still
+unverified. The labeling input cap is 3,000 characters; this is not a tokenizer guarantee.
+
+**Mac terminal**, copy the prepared file:
+
+```bash
+scp -o User=beltrl@usi.ch /Users/luca/Documents/Master/Semester3/NCA/agents-md-scout/run_labeling.slurm bre.usi.ch:/scratch/beltrl/agents-md-scout/
+```
+
+**Cluster terminal**, when ready to submit this trial:
+
+```bash
+cd "/scratch/$USER/agents-md-scout"
+mkdir -p logs
+sbatch run_labeling.slurm
+```
+
+Create `logs` before `sbatch`: Slurm opens `logs/labeling-JOB_ID.out` before executing
+the script. Server output goes to `logs/vllm-JOB_ID.out`. The server binds only to
+localhost on a job-derived port, with an occupied-port check. Startup waits at most about
+five minutes, checking process liveness and `/health`; failure prints the end of the log.
+The job runs labeling and exits automatically, cleaning up its own server process.
+No interactive terminal, installation, automatic resubmission or OpenAI key is required.
+
+This file has only passed local `bash -n`; it has not started a model or labeled data on
+the cluster. Ten minutes may be insufficient. Tariffs remain unknown, so this is not a
+promise of completion or a dollar cost cap within the $15 budget. Do not leave an older
+allocation running unnecessarily alongside this trial.
