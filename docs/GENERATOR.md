@@ -28,14 +28,15 @@ To let the agent run the build and test commands, run its commands in a Docker c
 ```bash
 python generator/generate_agents_md.py gin-gonic__gin-1805 --image golang:1.12
 ```
-Without `--image` the commands run on the host, which needs the toolchain installed (without it the agent cannot verify build and test commands and leaves them out). The image has to match the repo and its commit (gin's `go.mod` declares Go 1.12).
+Without `--image` the commands run on the host, which needs the toolchain installed (without it the agent cannot verify build and test commands and leaves them out). The image has to match the repo and its commit (gin's `go.mod` declares Go 1.12). On the bre cluster, which has no Docker, the commands run in Apptainer instead (`--runtime apptainer`): see [GENERATOR_CLUSTER.md](GENERATOR_CLUSTER.md).
 
 | Option | Default | |
 |---|---|---|
 | `--model` | `openai/gpt-6-luna` | model passed to mini |
 | `--cost-limit` | `1.0` | spending cap in dollars for one run |
-| `--image` | none (host) | Docker image in which the agent's commands run |
-| `--command-timeout` | `600` | seconds allowed per command in Docker (mini's default is 30, too short for tests) |
+| `--image` | none (host) | container image in which the agent's commands run (a `.sif` file with Apptainer) |
+| `--runtime` | `docker` | container runtime for `--image`: `docker`, or `apptainer` on the bre cluster |
+| `--command-timeout` | `600` | seconds allowed per command in the container (mini's default is 30, too short for tests) |
 
 ## 4. How it works
 1. The runner builds a fresh temporary directory (the sandbox). It exports the repo at `base_commit` into `repo/` with `git archive`: the copy has **no git history**, so the agent cannot read later commits or the fix. `GRAPH_REPORT.md` is placed next to `repo/` (not inside it).

@@ -6,6 +6,8 @@ The repo copy is made with `git archive`, so it has no git history (no access to
 With --image the agent's commands run in a Docker container of that image (e.g. golang:1.12 for gin) that has the
 sandbox mounted at /work, so toolchain commands (go build, go test, ...) work and the host is not exposed.
 Without --image commands run on the host.
+With --runtime apptainer (for the bre cluster, which has no Docker) the same is done with Apptainer and a .sif image
+(see docs/GENERATOR_CLUSTER.md).
 
 Usage: python generator/generate_agents_md.py gin-gonic__gin-1805 [--image golang:1.12] [--model openai/gpt-6-luna]
 """
@@ -24,6 +26,8 @@ from dotenv import load_dotenv
 ROOT = Path(__file__).resolve().parent.parent
 HERE = Path(__file__).resolve().parent
 load_dotenv(ROOT / ".env")
+# Set on some clusters for internet access; Apptainer's --cleanenv would otherwise drop them.
+PROXY_VARS = ["http_proxy", "https_proxy", "no_proxy", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY"]
 
 
 def issue_row(instance):
@@ -70,8 +74,11 @@ def main():
     p.add_argument("instance")
     p.add_argument("--model", default="openai/gpt-6-luna")
     p.add_argument("--cost-limit", type=float, default=1.0)
-    p.add_argument("--image", help="Docker image to run the agent's commands in (default: run on the host)")
-    p.add_argument("--command-timeout", type=int, default=600, help="seconds per command in Docker")
+    p.add_argument("--image", help="container image to run the agent's commands in (default: run on the host); "
+                                   "with --runtime apptainer a .sif file")
+    p.add_argument("--runtime", choices=["docker", "apptainer"], default="docker",
+                   help="container runtime for --image (apptainer on the bre cluster)")
+    p.add_argument("--command-timeout", type=int, default=600, help="seconds per command in the container")
     args = p.parse_args()
 
     report = ROOT / "data/labeled_graphs" / args.instance / "GRAPH_REPORT.md"
@@ -82,21 +89,36 @@ def main():
     task = (HERE / "generate_agents_md.md").read_text()
 
     with tempfile.TemporaryDirectory(prefix="agentsmd_", ignore_cleanup_errors=True) as tmp:
-        tmp = Path(tmp)
-        workdir = tmp / "repo"
+        sandbox = Path(tmp) / "work"  # all the agent sees: mounted at /work in a container
+        workdir = sandbox / "repo"
         export_repo(issue_row(args.instance), workdir)
-        shutil.copy(report, tmp / "GRAPH_REPORT.md")  # next to the repo, not inside it
+        shutil.copy(report, sandbox / "GRAPH_REPORT.md")  # next to the repo, not inside it
         cmd = ["mini", "-m", args.model, "-t", task, "-y", "--exit-immediately", "-l", str(args.cost_limit),
                "-o", str(out_dir / "trajectory.json")]
+        env = os.environ
         if args.image:
-            cmd += ["--environment-class", "docker",
-                    "-c", "mini.yaml",  # passing any -c replaces the default config, so re-add it
+            cmd += ["-c", "mini.yaml",  # passing any -c replaces the default config, so re-add it
                     "-c", f"environment.image={json.dumps(args.image)}",
                     "-c", "environment.cwd=\"/work/repo\"",
-                    "-c", f"environment.timeout={args.command_timeout}",
-                    "-c", f"environment.run_args={json.dumps(['--rm', '-v', f'{tmp}:/work'])}"]
+                    "-c", f"environment.timeout={args.command_timeout}"]
+        if args.image and args.runtime == "docker":
+            cmd += ["--environment-class", "docker",
+                    "-c", f"environment.run_args={json.dumps(['--rm', '-v', f'{sandbox}:/work'])}"]
+        elif args.image:
+            # --workdir keeps the container's /tmp and $HOME on disk, outside /work: with --contain alone they are a
+            # small in-memory filesystem (64 MB by default). --cleanenv keeps the host environment, and so the API
+            # key, out of the agent's commands. No --fakeroot (one of mini's defaults): on bre it runs a fakeroot
+            # binary inside the container, which fails in old images such as golang:1.12 (missing shared library).
+            container_tmp = Path(tmp) / "container"
+            container_tmp.mkdir()
+            exec_args = ["--contain", "--cleanenv", "--workdir", str(container_tmp), "--bind", f"{sandbox}:/work"]
+            cmd += ["--environment-class", "apptainer_env.ApptainerEnvironment",
+                    "-c", "environment.executable=\"apptainer\"",
+                    "-c", f"environment.exec_args={json.dumps(exec_args)}",
+                    "-c", f"environment.forward_env={json.dumps(PROXY_VARS)}"]
+            env = {**os.environ, "PYTHONPATH": str(HERE)}  # so that mini can import apptainer_env
         start = time.monotonic()
-        subprocess.run(cmd, cwd=workdir, env=os.environ, check=False)
+        subprocess.run(cmd, cwd=workdir, env=env, check=False)
         duration = time.monotonic() - start
         result = workdir / "AGENTS.md"
         if result.exists():
