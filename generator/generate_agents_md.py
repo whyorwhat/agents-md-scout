@@ -6,8 +6,9 @@ The repo copy is made with `git archive`, so it has no git history (no access to
 With --image the agent's commands run in a Docker container of that image (e.g. golang:1.12 for gin) that has the
 sandbox mounted at /work, so toolchain commands (go build, go test, ...) work and the host is not exposed.
 Without --image commands run on the host.
-With --runtime apptainer (for the bre cluster, which has no Docker) the same is done with Apptainer and a .sif image
-(see docs/GENERATOR_CLUSTER.md).
+With --runtime apptainer (for the bre cluster, which has no Docker) the same is done with Apptainer and a .sif or
+docker:// image (see docs/GENERATOR_CLUSTER.md).
+With --image swebench the image is the instance's SWE-bench image, which has the repo's toolchain and dependencies.
 
 Usage: python generator/generate_agents_md.py gin-gonic__gin-1805 [--image golang:1.12] [--model openai/gpt-6-luna]
 """
@@ -47,6 +48,12 @@ def export_repo(row, dest):
     subprocess.run(["tar", "-x", "-C", str(dest)], input=archive, check=True)
 
 
+def swebench_image(instance, runtime):
+    """The instance's SWE-bench image, named as mini's swebench runner does. It has the repo in /testbed."""
+    name = f"docker.io/swebench/sweb.eval.x86_64.{instance.replace('__', '_1776_')}:latest".lower()
+    return f"docker://{name}" if runtime == "apptainer" else name
+
+
 def trajectory_stats(path):
     """Cost, model calls and token totals from a mini trajectory file."""
     info = json.loads(path.read_text())
@@ -75,13 +82,19 @@ def main():
     p.add_argument("--model", default="openai/gpt-6-luna")
     p.add_argument("--cost-limit", type=float, default=1.0)
     p.add_argument("--image", help="container image to run the agent's commands in (default: run on the host); "
-                                   "with --runtime apptainer a .sif file")
+                                   "with --runtime apptainer a .sif file or docker://...; "
+                                   "'swebench' for the instance's SWE-bench image")
     p.add_argument("--runtime", choices=["docker", "apptainer"], default="docker",
                    help="container runtime for --image (apptainer on the bre cluster)")
     p.add_argument("--command-timeout", type=int, default=600, help="seconds per command in the container")
+    p.add_argument("--report", type=Path,
+                   help="graph report given to the agent (default: data/labeled_graphs/INSTANCE/GRAPH_REPORT.md)")
     args = p.parse_args()
 
-    report = ROOT / "data/labeled_graphs" / args.instance / "GRAPH_REPORT.md"
+    report = args.report or ROOT / "data/labeled_graphs" / args.instance / "GRAPH_REPORT.md"
+    if not report.is_file():
+        raise SystemExit(f"{report} not found")
+    image = swebench_image(args.instance, args.runtime) if args.image == "swebench" else args.image
     out_dir = ROOT / "data/generated_agents_md" / args.instance
     out_dir.mkdir(parents=True, exist_ok=True)
     for stale in ("AGENTS.md", "trajectory.json", "COMPLETE.json"):  # never mix files of different runs
@@ -96,22 +109,29 @@ def main():
         cmd = ["mini", "-m", args.model, "-t", task, "-y", "--exit-immediately", "-l", str(args.cost_limit),
                "-o", str(out_dir / "trajectory.json")]
         env = os.environ
-        if args.image:
+        mounts = [(sandbox, "/work")]
+        if args.image == "swebench":
+            # The image has the repo in /testbed, with its dependencies installed for that folder. Mounting the repo
+            # copy over it makes them use the copy (at base_commit, without git history) and hides the image's git
+            # history.
+            mounts.append((workdir, "/testbed"))
+        if image:
             cmd += ["-c", "mini.yaml",  # passing any -c replaces the default config, so re-add it
-                    "-c", f"environment.image={json.dumps(args.image)}",
+                    "-c", f"environment.image={json.dumps(image)}",
                     "-c", "environment.cwd=\"/work/repo\"",
                     "-c", f"environment.timeout={args.command_timeout}"]
-        if args.image and args.runtime == "docker":
-            cmd += ["--environment-class", "docker",
-                    "-c", f"environment.run_args={json.dumps(['--rm', '-v', f'{sandbox}:/work'])}"]
-        elif args.image:
+        if image and args.runtime == "docker":
+            run_args = ["--rm"] + [arg for src, dest in mounts for arg in ("-v", f"{src}:{dest}")]
+            cmd += ["--environment-class", "docker", "-c", f"environment.run_args={json.dumps(run_args)}"]
+        elif image:
             # --workdir keeps the container's /tmp and $HOME on disk, outside /work: with --contain alone they are a
             # small in-memory filesystem (64 MB by default). --cleanenv keeps the host environment, and so the API
             # key, out of the agent's commands. No --fakeroot (one of mini's defaults): on bre it runs a fakeroot
             # binary inside the container, which fails in old images such as golang:1.12 (missing shared library).
             container_tmp = Path(tmp) / "container"
             container_tmp.mkdir()
-            exec_args = ["--contain", "--cleanenv", "--workdir", str(container_tmp), "--bind", f"{sandbox}:/work"]
+            exec_args = ["--contain", "--cleanenv", "--workdir", str(container_tmp)]
+            exec_args += [arg for src, dest in mounts for arg in ("--bind", f"{src}:{dest}")]
             cmd += ["--environment-class", "apptainer_env.ApptainerEnvironment",
                     "-c", "environment.executable=\"apptainer\"",
                     "-c", f"environment.exec_args={json.dumps(exec_args)}",
@@ -129,7 +149,8 @@ def main():
 
     trajectory = out_dir / "trajectory.json"
     if trajectory.exists():
-        summary = {"instance": args.instance, "model": args.model, "image": args.image,
+        summary = {"instance": args.instance, "model": args.model, "image": image,
+                   "report": os.path.relpath(report, ROOT),
                    "agents_md_written": (out_dir / "AGENTS.md").exists(),
                    "duration_s": round(duration, 1), **trajectory_stats(trajectory)}
         print(f"Cost ${summary['cost_usd']:.4f} | {summary['api_calls']} model calls | "
