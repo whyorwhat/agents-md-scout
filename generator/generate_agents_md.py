@@ -39,9 +39,9 @@ def issue_row(instance):
     raise SystemExit(f"{instance} not found in data/selected_issues.csv")
 
 
-def export_repo(row, dest):
-    """Copy the repo at base_commit into dest, without .git."""
-    clone = ROOT / "repos" / row["repo"].split("/")[1]
+def export_repo(row, dest, clone=None):
+    """Copy the repo at base_commit into dest, without .git. clone defaults to repos/<name>."""
+    clone = clone or ROOT / "repos" / row["repo"].split("/")[1]
     archive = subprocess.run(["git", "-C", str(clone), "archive", row["base_commit"]],
                              check=True, capture_output=True).stdout
     dest.mkdir(parents=True)
@@ -52,6 +52,26 @@ def swebench_image(instance, runtime):
     """The instance's SWE-bench image, named as mini's swebench runner does. It has the repo in /testbed."""
     name = f"docker.io/swebench/sweb.eval.x86_64.{instance.replace('__', '_1776_')}:latest".lower()
     return f"docker://{name}" if runtime == "apptainer" else name
+
+
+def already_done(out_dir, report):
+    """Why the last run in out_dir should not be repeated with report (a path relative to ROOT), or None. That is when
+    it used the same report and wrote AGENTS.md, or was stopped by the agent's cost or time limit: a new run would
+    most likely stop the same way and cost as much again."""
+    for name in ("RUN.json", "COMPLETE.json"):  # runs from before RUN.json existed only have COMPLETE.json
+        try:
+            run = json.loads((out_dir / name).read_text())
+        except (OSError, ValueError):
+            continue
+        # runs from before the report was recorded all used the labeled one
+        if run.get("report", f"data/labeled_graphs/{out_dir.name}/GRAPH_REPORT.md") != report:
+            return None
+        if run.get("agents_md_written"):
+            return "AGENTS.md already written"
+        if run.get("exit_status") in ("LimitsExceeded", "TimeExceeded"):
+            return f"the last run stopped with {run['exit_status']}"
+        return None
+    return None
 
 
 def trajectory_stats(path):
@@ -89,6 +109,11 @@ def main():
     p.add_argument("--command-timeout", type=int, default=600, help="seconds per command in the container")
     p.add_argument("--report", type=Path,
                    help="graph report given to the agent (default: data/labeled_graphs/INSTANCE/GRAPH_REPORT.md)")
+    p.add_argument("--clone", type=Path, help="git clone of the repo (default: repos/<name>)")
+    p.add_argument("--wall-time-limit", type=int, default=0,
+                   help="seconds after which the agent stops starting new steps (default 0: no limit)")
+    p.add_argument("--skip-done", action="store_true",
+                   help="do nothing if a previous run wrote AGENTS.md or was stopped by the cost or time limit")
     args = p.parse_args()
 
     report = args.report or ROOT / "data/labeled_graphs" / args.instance / "GRAPH_REPORT.md"
@@ -96,15 +121,19 @@ def main():
         raise SystemExit(f"{report} not found")
     image = swebench_image(args.instance, args.runtime) if args.image == "swebench" else args.image
     out_dir = ROOT / "data/generated_agents_md" / args.instance
+    report_rel = os.path.relpath(report, ROOT)
+    if args.skip_done and (reason := already_done(out_dir, report_rel)):
+        print(f"Skipped {args.instance}: {reason}")
+        return
     out_dir.mkdir(parents=True, exist_ok=True)
-    for stale in ("AGENTS.md", "trajectory.json", "COMPLETE.json"):  # never mix files of different runs
+    for stale in ("AGENTS.md", "trajectory.json", "COMPLETE.json", "RUN.json"):  # never mix files of different runs
         (out_dir / stale).unlink(missing_ok=True)
     task = (HERE / "generate_agents_md.md").read_text()
 
     with tempfile.TemporaryDirectory(prefix="agentsmd_", ignore_cleanup_errors=True) as tmp:
         sandbox = Path(tmp) / "work"  # all the agent sees: mounted at /work in a container
         workdir = sandbox / "repo"
-        export_repo(issue_row(args.instance), workdir)
+        export_repo(issue_row(args.instance), workdir, args.clone)
         shutil.copy(report, sandbox / "GRAPH_REPORT.md")  # next to the repo, not inside it
         cmd = ["mini", "-m", args.model, "-t", task, "-y", "--exit-immediately", "-l", str(args.cost_limit),
                "-o", str(out_dir / "trajectory.json")]
@@ -115,9 +144,12 @@ def main():
             # copy over it makes them use the copy (at base_commit, without git history) and hides the image's git
             # history.
             mounts.append((workdir, "/testbed"))
+        if image or args.wall_time_limit:
+            cmd += ["-c", "mini.yaml"]  # passing any -c replaces the default config, so re-add it
+        if args.wall_time_limit:
+            cmd += ["-c", f"agent.wall_time_limit_seconds={args.wall_time_limit}"]
         if image:
-            cmd += ["-c", "mini.yaml",  # passing any -c replaces the default config, so re-add it
-                    "-c", f"environment.image={json.dumps(image)}",
+            cmd += ["-c", f"environment.image={json.dumps(image)}",
                     "-c", "environment.cwd=\"/work/repo\"",
                     "-c", f"environment.timeout={args.command_timeout}"]
         if image and args.runtime == "docker":
@@ -146,16 +178,19 @@ def main():
             print(f"Wrote {out_dir / 'AGENTS.md'}")
         else:
             print("Agent did not produce AGENTS.md; see trajectory.json")
+        # Go makes its module cache read-only, which would stop the temporary directory from being deleted
+        subprocess.run(["chmod", "-R", "u+w", tmp], check=False, capture_output=True)
 
     trajectory = out_dir / "trajectory.json"
     if trajectory.exists():
         summary = {"instance": args.instance, "model": args.model, "image": image,
-                   "report": os.path.relpath(report, ROOT),
+                   "report": report_rel, "cost_limit": args.cost_limit,
                    "agents_md_written": (out_dir / "AGENTS.md").exists(),
                    "duration_s": round(duration, 1), **trajectory_stats(trajectory)}
         print(f"Cost ${summary['cost_usd']:.4f} | {summary['api_calls']} model calls | "
               f"tokens in {summary['prompt_tokens']} / out {summary['completion_tokens']} | "
               f"time {summary['duration_s']}s")
+        (out_dir / "RUN.json").write_text(json.dumps(summary, indent=2) + "\n")  # every run that reached the agent
         if summary["agents_md_written"]:
             (out_dir / "COMPLETE.json").write_text(json.dumps(summary, indent=2) + "\n")
 

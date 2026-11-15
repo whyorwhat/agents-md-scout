@@ -1,7 +1,8 @@
 # Generator on USI bre
 
-How to run the AGENTS.md generator of [GENERATOR.md](GENERATOR.md) on the USI bre cluster, one instance per job,
-following the course guides in [guides/](../guides/): [usi-bre.md](../guides/usi-bre.md),
+How to run the AGENTS.md generator of [GENERATOR.md](GENERATOR.md) on the USI bre cluster: one instance per job
+(§3 to §10), or all the instances with a job array (§12). It follows the course guides in [guides/](../guides/):
+[usi-bre.md](../guides/usi-bre.md),
 [mini-swe-agent-cluster.md](../guides/mini-swe-agent-cluster.md) and the job template
 ([run.slurm](../guides/mini-swe-agent-cluster/run.slurm), [eval.sh](../guides/mini-swe-agent-cluster/eval.sh)).
 The runner, prompt and model (`openai/gpt-6-luna` through the OpenAI API) are those of the Mac; the agent's commands
@@ -13,6 +14,7 @@ run in Apptainer instead of Docker, in the instance's SWE-bench image.
 - `django__django-14404` works with its SWE-bench image and the report from before the labeling: job 31263 wrote
   `AGENTS.md`. It was run to measure the costs of a large instance: its graph report is the largest, and django is
   the repo with the most files and instances. §11 uses both runs to estimate the full run.
+- The job array for all the instances, [generate_all.slurm](../generator/generate_all.slurm) (§12), is not run yet.
 - The two jobs before 31226 failed. Job 30105: `--fakeroot` failed in `golang:1.12`; the runner and the job script no
   longer use it. Job 30115: every agent command failed because Apptainer could not mount the sandbox at `/work`,
   which does not exist in the image; [apptainer_env.py](../generator/apptainer_env.py) now creates it. Its final copy
@@ -37,7 +39,7 @@ From the course guides:
 
 | | Mac ([GENERATOR.md](GENERATOR.md)) | bre (this file) |
 |---|---|---|
-| Runner, prompt, model, cost cap | [generate_agents_md.py](../generator/generate_agents_md.py), [generate_agents_md.md](../generator/generate_agents_md.md), `openai/gpt-6-luna`, $1 | the same |
+| Runner, prompt, model, cost cap | [generate_agents_md.py](../generator/generate_agents_md.py), [generate_agents_md.md](../generator/generate_agents_md.md), `openai/gpt-6-luna`, $1 | the same, with a cost cap of $0.025 per instance (`COST_LIMIT` in the job scripts) |
 | Input | `data/labeled_graphs/INSTANCE/GRAPH_REPORT.md` (or another report with `--report`), the repo in `repos/` at `base_commit` | the same, copied to bre (the job clones the repo). With `unlabeled` (§6), `data/graphs/INSTANCE/GRAPH_REPORT.md` |
 | Agent's commands run in | Docker (`--image`) or the host | Apptainer: `--runtime apptainer --image swebench`, the instance's SWE-bench image, downloaded from Docker Hub by each job |
 | Started by | `python generator/generate_agents_md.py ...` in a terminal | Slurm batch job [generate_agents_md.slurm](../generator/generate_agents_md.slurm) |
@@ -54,7 +56,7 @@ in:
 | mini-swe-agent | cloned at `bc85a45` (version 2.2.8), with `uv init` | 2.4.6 from PyPI, pinned by `requirements.txt` | the same version as the Mac runs, so the same `mini.yaml` prompt. The singularity environment is the same in both versions |
 | Apptainer flags | mini's default `--contain --cleanenv --fakeroot` | `--contain --cleanenv`, without `--fakeroot` | on bre `--fakeroot` runs a fakeroot binary inside the container, which fails in old images (job 30105). The agent's commands run as your user, not as root as in Docker |
 | Image cache (`APPTAINER_CACHEDIR`) | in `/scratch/nca-course/$USER/.apptainer` | in the job's temporary directory on the node, deleted at the end | each instance has its own SWE-bench image (0.2 to 1.2 GB compressed): keeping them would fill the disk quota |
-| Cost tracking | `MSWEA_COST_TRACKING=ignore_errors` | default | keeps the $1 `--cost-limit` of the runner enforced; litellm knows the price of `gpt-6-luna` |
+| Cost tracking | `MSWEA_COST_TRACKING=ignore_errors` | default | keeps the runner's `--cost-limit` enforced; litellm knows the price of `gpt-6-luna` |
 | What runs | `mini-extra swebench --environment-class singularity` | `generate_agents_md.py --runtime apptainer` | our runner and prompt, on mini's singularity environment |
 | Resources | 2 CPUs, 12 GB, 3 h 50 min | 2 CPUs, 8 GB, 1 h | no model in memory |
 | Logs | `log-%j.out`, `error-%j.err` | `logs/generator-%j.out`, `logs/generator-%j.err` | one folder for all the runs |
@@ -110,7 +112,7 @@ mkdir -p generator data/labeled_graphs data/graphs logs
 cd ~/Developer/usi_code/agents-md-scout
 R="bre.usi.ch:/scratch/nca-course/$U/agents-md-scout"
 scp -o User=$U@usi.ch requirements.txt "$R/"
-scp -o User=$U@usi.ch generator/generate_agents_md.py generator/generate_agents_md.md generator/apptainer_env.py generator/generate_agents_md.slurm "$R/generator/"
+scp -o User=$U@usi.ch generator/generate_agents_md.py generator/generate_agents_md.md generator/apptainer_env.py generator/generate_agents_md.slurm generator/generate_all.slurm generator/summarize_runs.py "$R/generator/"
 scp -o User=$U@usi.ch data/selected_issues.csv "$R/data/"
 ```
 
@@ -204,7 +206,10 @@ node's temporary directory (for django about 1.2 GB compressed).
 | Time | 1 h | the clone, the image download and the tests add time to the agent's run. Maximum 4 h |
 | Disk | the node's temporary directory | the image download and the unpacked sandbox, several GB for the Python images; deleted at the end |
 
-**Costs.** OpenAI is capped at $1 per run by `--cost-limit`. Cluster tariffs are unknown (the budget is $15, see
+**Costs.** OpenAI is capped at $0.025 per run by `--cost-limit`, set by the job script; to change it, for example
+`COST_LIMIT=0.05 sbatch -p batch generator/generate_agents_md.slurm ...`. mini checks the cap before each model
+call, so a run can end slightly above it (by one call). If the cap stops the agent before it writes `AGENTS.md`, the
+run produces no `AGENTS.md`. Cluster tariffs are unknown (the budget is $15, see
 [CLUSTER_LABELING.md](CLUSTER_LABELING.md) §5): the time limit caps the runtime, not the dollars. §8 says where to
 read each cost of a run; §11 estimates the costs of all 134 instances.
 
@@ -281,7 +286,7 @@ To count the reads of the report, run the command of [GENERATOR.md](GENERATOR.md
 Between runs, keep everything: a new run reuses `.venv`, the uv caches and the clones in `repos/`. When the results
 are on the Mac and no more runs are planned, free the shared space as the course guides ask. This also deletes the
 `.env` with the key. Keep the caches if another project of yours uses them. `.apptainer` and `images/` are left from
-earlier jobs, which kept the image in scratch.
+earlier jobs, which kept the image in scratch. Deleting `agents-md-scout` also deletes `dockerhub.env` (§12).
 
 **Cluster terminal:**
 
@@ -311,8 +316,12 @@ du -sh "/scratch/nca-course/$USER"
 | `RepeatedFormatError` at the end | the model answered three times in a row without a command, usually because all its commands failed | look at the output of the first commands in the `.out` log |
 | `mkdir: cannot create directory '/projects': Permission denied` | an old job script, from before the `/projects` check; `/projects` does not exist on bre | copy the current job script (§4); the results are in the workspace (§8) |
 | `dial tcp` or `cannot find module` in `trajectory.json` | the container cannot download dependencies | as for the OpenAI check: the node needs internet (proxy variables, if set, are passed to the container) |
+| `429 Too Many Requests` or `toomanyrequests` near `Error building image` | Docker Hub's download limit (§11) | resubmit after a few hours: the instances done are skipped (§12); or set up a Docker Hub account (§12) |
+| `Only ... GB free in the node's temporary directory` (job array) | the node has less free space than `MIN_FREE_GB` | look at the `df` line above it; resubmit (another node may have more space) or lower `PARALLEL` and `MIN_FREE_GB` (§12) |
+| `No .venv with mini` (job array) | the setup has not been done | run `generate_agents_md.slurm` once (§6), then resubmit |
+| `Nothing to run for ...` (job array) | all the instances of that repo are done, or have no report | `Skipped` lines above it say which |
 | `DUE TO TIME LIMIT`, or `TIMEOUT` in `sacct` | 1 hour was not enough | resubmit with `sbatch -p batch --time=02:00:00 generator/generate_agents_md.slurm ...` (maximum 4 h) |
-| `Agent did not produce AGENTS.md` | the agent stopped early (cost cap, error) | check `info.exit_status` and the last messages in `trajectory.json` |
+| `Agent did not produce AGENTS.md` | the agent stopped early (cost cap, time limit, error) | check `exit_status` in `RUN.json` (`LimitsExceeded`: the cost cap) and the last messages in `trajectory.json` |
 
 ## 11. Estimate for all 134 instances
 
@@ -336,8 +345,11 @@ price (derived from the costs above): each call resends the whole conversation, 
 | Case | Per instance | 134 instances |
 |---|---|---|
 | like the two runs | $0.015 | about $2 |
-| the agent reads 10 times as many input tokens | $0.10 to $0.13 | $13 to $18 |
-| every run stops at `--cost-limit` | $1 | $134 (the hard cap) |
+| every run stops at the cap of the job scripts | $0.025 (plus at most one model call) | about $3.40 (the hard cap) |
+
+A run that needs more than $0.025, for example because the agent reads 10 times as many input tokens ($0.10 to
+$0.13 without the cap), is stopped by the cap, possibly before it writes `AGENTS.md`. With the runner's default cap
+of $1 the hard cap would be $134.
 
 The main unknown is the size of the labeled reports. The labeling now uses graphify's `label` command with
 `--min-community-size=0` ([CLUSTER_LABELING.md](CLUSTER_LABELING.md)), which adds the thin communities that the
@@ -355,16 +367,15 @@ minutes per instance:
 | Elapsed, 4 jobs at a time | 3 to 8.5 hours, plus the time in the queue |
 | Elapsed, 8 jobs at a time | 1.5 to 4.5 hours, plus the time in the queue |
 
-A single job cannot run them all, because a job runs for at most 4 hours (§1): the full run needs one job per
-instance, for example a Slurm job array, with a limit on how many run at the same time (the course guide asks not
-to fill the cluster). Each instance fits in the 1 hour of the job script.
+A single job cannot run them all, because a job runs for at most 4 hours (§1): §12 runs them as a job array.
 
 **Image downloads.** Each instance has its own SWE-bench image, 0.2 to 1.2 GB compressed. Downloaded whole by each
 job, as the job script does now, the 134 images are 89 GB; images of the same repo share most of their layers, so
 downloading each layer once would be 31 GB. Bandwidth is not the problem: django's image was downloaded and unpacked
-in 17 seconds. The risk is Docker Hub's limit on anonymous downloads per IP address: 134 downloads from bre, whose
-address other course users may share, can be refused (`429 Too Many Requests`). The job then stops with
-`Error building image`, before any model call.
+in 17 seconds. The risk is Docker Hub's limit on downloads: 100 per 6 hours per IP address without an account, which
+other course users on bre may share, and 200 per 6 hours with a free account. A refused download
+(`429 Too Many Requests`) stops the instance with `Error building image`, before any model call. §12 reuses the
+layers within each repo and can log in to Docker Hub.
 
 **Disk.**
 - Disk quota in scratch: the clones of the 14 repos, 2.6 GB (the size of the same full clones on the Mac); the
@@ -374,3 +385,115 @@ address other course users may share, can be refused (`429 Too Many Requests`). 
 
 **Cluster cost.** Cluster tariffs are unknown; the group budget is $15 ([CLUSTER_LABELING.md](CLUSTER_LABELING.md)
 §5). The full run uses the CPU time above, on the `batch` partition, without a GPU.
+
+## 12. Run all the instances
+
+[generate_all.slurm](../generator/generate_all.slurm) runs all the instances that have a report, with the runner and
+the image of §2. Not run yet.
+
+| | How |
+|---|---|
+| Parallel | a job array with one task per repo (14), at most 4 tasks at the same time (`#SBATCH --array=0-13%4`), the repos with the most instances first. Inside a task, 4 instances of the repo at the same time (`PARALLEL`): up to 16 agents at once |
+| Image reuse | each task has one Apptainer image cache, shared by the instances of its repo: the layers their images have in common are downloaded once (31 GB in total instead of 89, §11). The task builds one sandbox at a time from it, which takes seconds, while the agents run in parallel |
+| Disk | everything of a task on the node is in its temporary directory: the clone, the image cache and the sandboxes. Each sandbox is deleted when its instance ends, everything else when the task ends (also at the time limit). Only the outputs (`data/generated_agents_md/`) and the logs stay in scratch. A clone already in `repos/` from an earlier job is used instead of a new one |
+| OpenAI budget | at most $0.025 per instance (`COST_LIMIT`), about $3.40 for all 134 (§11) |
+| Time | each agent starts no new step after 30 minutes (`WALL_TIME_LIMIT`), so that the largest task (django, 18 instances, 4 at a time) fits in the 4 hours of a job |
+| Reruns | a new submission skips the instances whose last run used the same report and wrote `AGENTS.md`, or was stopped by the cost or time limit (it would stop again and cost as much). It retries the others, such as those whose image download failed |
+
+Each task requests 8 CPUs, 32 GB and 4 hours on `batch`: 2 CPUs and 8 GB per instance, as for one instance. The
+memory per instance is not measured (django's `MaxRSS` in §11 is probably an overcount).
+
+**How much in parallel.** More is possible, but the course guide asks groups not to fill the cluster, and the gain
+is small: the largest task sets the total time. With 4 tasks at a time the whole run takes about 2 to 3 hours (the 4
+largest repos, about 1 to 1.5 hours each, then the others), with 14 at a time about 1 to 1.5 hours; plus the time in
+the queue. Both are estimates from the times of §11. To change it: `sbatch --array=0-13%8 ...` for more tasks at a
+time, or `PARALLEL=6 sbatch --cpus-per-task=12 --mem=48G ...` for more instances per task.
+
+### Before submitting
+
+1. **Reports.** The instances without a report are skipped. With the labeled reports (the default), each must be in
+   `data/labeled_graphs/INSTANCE/GRAPH_REPORT.md` on bre. The labeling of [CLUSTER_LABELING.md](CLUSTER_LABELING.md)
+   writes its reports elsewhere (`data/graphify_labeled/...`), so copy them there first. With `REPORT=unlabeled`, the
+   reports from before the labeling are used, from `data/graphs/INSTANCE/GRAPH_REPORT.md`. **Mac terminal**, to copy
+   only the reports (set `U` and `R` as in §4):
+   ```bash
+   rsync -a -e "ssh -o User=$U@usi.ch" --include='*/' --include='GRAPH_REPORT.md' --exclude='*' data/labeled_graphs/ "$R/data/labeled_graphs/"
+   rsync -a -e "ssh -o User=$U@usi.ch" --include='*/' --include='GRAPH_REPORT.md' --exclude='*' data/graphs/ "$R/data/graphs/"
+   ```
+2. **Files and setup.** Copy the current files (§4). The array does not install anything: tasks starting together
+   must not write to `.venv` at the same time. A run of `generate_agents_md.slurm` (§6) does the setup; the earlier
+   runs already did it.
+3. **Space on the nodes.** Each task needs about 25 GB in the node's temporary directory (django: its image cache
+   and 4 sandboxes of 3 GB), and stops at the start if there is less (`MIN_FREE_GB`). The second line of an earlier
+   log shows the free space and the type of that directory on a node: `sed -n 2p logs/generator-31263.out`. If the
+   type is `tmpfs`, the directory is in memory and the sandboxes would use the job's RAM: ask the course staff
+   before submitting.
+4. **Docker Hub account (recommended).** The 134 image downloads exceed Docker Hub's 100 per 6 hours for
+   downloads without an account, a limit other course users on bre may share. A free account allows 200. Create an
+   account on hub.docker.com and an access token with read-only permission (Account settings, Personal access
+   tokens). Then, **cluster terminal** (nothing appears while you paste the token):
+   ```bash
+   cd "/scratch/nca-course/$USER/agents-md-scout"
+   read -r -p "Docker Hub username: " u; read -rs -p "Docker Hub access token: " t; echo
+   (umask 077; printf 'APPTAINER_DOCKER_USERNAME=%s\nAPPTAINER_DOCKER_PASSWORD=%s\n' "$u" "$t" > dockerhub.env); unset u t
+   ```
+   The tasks load `dockerhub.env` if it exists. Apptainer uses it only to download the images; `--cleanenv` keeps it
+   out of the agent's commands. Without it, the instances whose download is refused fail before any model call:
+   resubmit them some hours later.
+5. **Your group.** No job of your teammates queued or running (§1, §6).
+
+### Submit
+
+**Cluster terminal.** First a pilot with one repo, then the rest. The array index of each repo:
+
+```bash
+cd "/scratch/nca-course/$USER/agents-md-scout"
+awk -F, 'NR > 1 {print $2}' data/selected_issues.csv | sort | uniq -c | sort -k1,1nr -k2,2 | awk '{print NR-1, $2, $1}'
+```
+
+On 14 November: 0 django (18 instances), 1 sympy (17), 2 sphinx (15), 3 caddy (14), 4 redis (12), 5 fmt (11), 6 jq
+(9), 7 gin (8), 8 prometheus (8), 9 hugo (7), 10 terraform (5), 11 micropython (5), 12 valkey (4), 13 json (1).
+
+```bash
+sbatch --array=7 generator/generate_all.slurm                         # pilot: gin, 8 instances, small images
+sbatch generator/generate_all.slurm                                   # all the repos; the pilot's instances are skipped
+REPORT=unlabeled sbatch generator/generate_all.slurm                  # or: with the reports from before the labeling
+```
+
+Until the labeled reports are on bre, a labeled pilot has nothing to run: only `gin-gonic__gin-1805` is labeled, and
+it is done (job 31226). The pilot then needs `REPORT=unlabeled sbatch --array=7 ...`; it costs about $0.12, and those
+runs are repeated once the labeled reports exist (a run with another report is not skipped).
+
+Expected: `Submitted batch job ARRAY_ID`. `--array=...` on the command line replaces the one in the script; without
+a `%` it runs all the listed tasks at once.
+
+### Follow
+
+**Cluster terminal**, from the workspace; replace `ARRAY_ID`.
+
+```bash
+squeue -u "$USER"                                    # one line per task: ARRAY_ID_INDEX, or ARRAY_ID_[...] waiting
+tail -f logs/generate-all-ARRAY_ID_0.out             # the log of task 0 (django); Ctrl+C stops following
+ls logs/generate-all-ARRAY_ID/                       # one log per instance: the mini output, as in §7
+python3 generator/summarize_runs.py                  # status and cost of every run so far, and the total
+sacct -j ARRAY_ID --format=JobID,State,Elapsed,MaxRSS
+scancel ARRAY_ID                                     # cancels all the tasks; scancel ARRAY_ID_7 only task 7
+```
+
+A task's log shows the node, the repo and the settings, the free space, the skipped instances, then a `Start` and
+an `End` line per instance (the `End` line ends with the instance's cost line), the summary of the repo's runs and
+where the results are. `summarize_runs.py` only reads files, so it can run on the login node; it counts every run,
+also those that did not write `AGENTS.md`.
+
+### Results
+
+The outputs are in `data/generated_agents_md/INSTANCE/` in the workspace, as in §8, with `RUN.json` for every run.
+**Mac terminal**, to copy all of them and the logs (set `U` as in §3):
+
+```bash
+cd ~/Developer/usi_code/agents-md-scout
+rsync -a -e "ssh -o User=$U@usi.ch" "bre.usi.ch:/scratch/nca-course/$U/agents-md-scout/data/generated_agents_md/" data/generated_agents_md_cluster/
+rsync -a -e "ssh -o User=$U@usi.ch" "bre.usi.ch:/scratch/nca-course/$U/agents-md-scout/logs/" data/generated_agents_md_cluster/logs/
+```
+
+Then clean up as in §9.

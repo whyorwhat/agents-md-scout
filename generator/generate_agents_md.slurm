@@ -16,6 +16,8 @@
 # INSTANCE defaults to gin-gonic__gin-1805. With "unlabeled" the agent gets the graph report from before the labeling
 # (data/graphs/INSTANCE), to test an instance that is not labeled yet. The agent's commands run in the instance's
 # SWE-bench image; to use another image: IMAGE=/path/to/image.sif sbatch -p batch ...
+# The OpenAI cost is capped at COST_LIMIT dollars (default 0.025, as in generate_all.slurm).
+# For all the instances, use generate_all.slurm; this script also does the setup that it needs.
 
 module load uv/0.12.7
 set -euo pipefail
@@ -35,6 +37,7 @@ export MSWEA_CONFIGURED=true                   # skip mini's interactive first-r
 instance="${1:-gin-gonic__gin-1805}"
 report_kind="${2:-labeled}"
 image="${IMAGE:-swebench}"
+cost_limit="${COST_LIMIT:-0.025}"
 case "$report_kind" in
     labeled) report="data/labeled_graphs/$instance/GRAPH_REPORT.md" ;;
     unlabeled) report="data/graphs/$instance/GRAPH_REPORT.md" ;;
@@ -74,7 +77,8 @@ code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 15 https://api.openai
 [[ "$code" == 401 ]] || { echo "OpenAI API not reachable from this node (HTTP code '$code')"; exit 1; }
 
 # mini first builds the sandbox from the image (logged as "Sandbox built from ... in ... s"), then runs the agent.
-python generator/generate_agents_md.py "$instance" --runtime apptainer --image "$image" --report "$report"
+python generator/generate_agents_md.py "$instance" --runtime apptainer --image "$image" --report "$report" \
+    --cost-limit "$cost_limit"
 echo "$(date +%T) Run done"
 
 # Outputs go to /projects/nca-course, as the course guide asks, when that folder exists (on 13 November 2026 it did

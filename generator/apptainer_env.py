@@ -11,9 +11,15 @@ It is mini's singularity environment with these additions:
   PATH. The images activate it only in root's ~/.bashrc, which Apptainer does not read, so `python` would be conda's
   base Python, without the repo's dependencies
 - a line in the log with the time taken to build the sandbox and its size on disk
+- one sandbox build at a time per image cache (APPTAINER_CACHEDIR): parallel runs of the same repo share the cache,
+  so the layers their images have in common are downloaded once, and do not write to it at the same time
+- cleanup that also deletes read-only files (such as Go's module cache), which mini's cleanup would leave behind
 """
+import fcntl
+import os
 import platform
 import subprocess
+import tempfile
 import time
 from pathlib import Path
 
@@ -28,8 +34,13 @@ class ApptainerEnvironment(SingularityEnvironment):
         return recursive_merge(self.config.model_dump(), platform.uname()._asdict(), kwargs)
 
     def _build_sandbox(self) -> Path:
+        cache = Path(os.environ.get("APPTAINER_CACHEDIR") or tempfile.gettempdir())
+        cache.mkdir(parents=True, exist_ok=True)
         start = time.monotonic()
-        sandbox = super()._build_sandbox()
+        with open(cache / ".agentsmd-build.lock", "a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)  # released when the file is closed
+            waited = time.monotonic() - start
+            sandbox = super()._build_sandbox()
         args = self.config.exec_args
         destinations = [value.split(":")[1] for flag, value in zip(args, args[1:]) if flag == "--bind"]
         for path in [*destinations, str(Path.home())]:
@@ -42,6 +53,17 @@ class ApptainerEnvironment(SingularityEnvironment):
             (env_dir / "91-swebench-testbed.sh").write_text(
                 f'export PATH="/{TESTBED_ENV}/bin:$PATH" CONDA_PREFIX="/{TESTBED_ENV}" CONDA_DEFAULT_ENV=testbed\n')
         du = subprocess.run(["du", "-sh", str(sandbox)], capture_output=True, text=True).stdout.split()
-        print(f"Sandbox built from {self.config.image} in {time.monotonic() - start:.0f} s, "
-              f"{du[0] if du else '?'} on disk", flush=True)
+        print(f"Sandbox built from {self.config.image} in {time.monotonic() - start - waited:.0f} s "
+              f"(after waiting {waited:.0f} s for other builds), {du[0] if du else '?'} on disk", flush=True)
         return sandbox
+
+    def cleanup(self):
+        sandbox = getattr(self, "sandbox_dir", None)
+        if sandbox is None:  # the build failed: nothing to delete
+            return
+        if Path(sandbox).exists():
+            try:
+                subprocess.run(["chmod", "-R", "u+w", str(sandbox)], capture_output=True, check=False)
+            except Exception:  # cleanup also runs at interpreter shutdown, when subprocess may no longer work
+                pass
+        super().cleanup()

@@ -38,6 +38,9 @@ Without `--image` the commands run on the host, which needs the toolchain instal
 | `--runtime` | `docker` | container runtime for `--image`: `docker`, or `apptainer` on the bre cluster |
 | `--command-timeout` | `600` | seconds allowed per command in the container (mini's default is 30, too short for tests) |
 | `--report` | `data/labeled_graphs/<instance>/GRAPH_REPORT.md` | graph report given to the agent; for example `data/graphs/<instance>/GRAPH_REPORT.md`, the report before the labeling, to test an instance that is not labeled yet |
+| `--clone` | `repos/<name>` | git clone of the repo to export from (it needs the history up to `base_commit`) |
+| `--wall-time-limit` | `0` (none) | seconds after which the agent starts no new step (mini's `agent.wall_time_limit_seconds`); the command running at that moment can still take up to `--command-timeout` |
+| `--skip-done` | off | do nothing if the last run in the output folder used the same report and wrote `AGENTS.md`, or was stopped by the cost or time limit (a new run would most likely end the same way and cost as much again) |
 
 ## 4. How it works
 1. The runner builds a fresh temporary directory (the sandbox). It exports the repo at `base_commit` into `repo/` with `git archive`: the copy has **no git history**, so the agent cannot read later commits or the fix. `GRAPH_REPORT.md` is placed next to `repo/` (not inside it).
@@ -60,19 +63,24 @@ Instructions given to the agent (see the prompt file):
 data/generated_agents_md/<instance>/
 ├── AGENTS.md          generated file
 ├── trajectory.json    full log: messages, commands, outputs
-└── COMPLETE.json      run summary: cost, model calls, tokens, time (only if AGENTS.md was written)
+├── RUN.json           run summary: cost, model calls, tokens, time (every run that reached the agent)
+└── COMPLETE.json      the same summary, only if AGENTS.md was written
 ```
 If the agent does not write the file, the runner prints a message and the trajectory is still saved.
 
-After the run the runner prints cost, model calls, tokens and wall-clock time, and saves them in `COMPLETE.json`:
+After the run the runner prints cost, model calls, tokens and wall-clock time, and saves them in `RUN.json` (and in `COMPLETE.json` if `AGENTS.md` was written):
 ```json
-{"instance": "...", "model": "...", "image": "...", "report": "...", "agents_md_written": true, "duration_s": 0.0,
- "cost_usd": 0.0, "api_calls": 0, "exit_status": "Submitted", "prompt_tokens": 0, "completion_tokens": 0}
+{"instance": "...", "model": "...", "image": "...", "report": "...", "cost_limit": 1.0, "agents_md_written": true,
+ "duration_s": 0.0, "cost_usd": 0.0, "api_calls": 0, "exit_status": "Submitted", "prompt_tokens": 0,
+ "completion_tokens": 0}
 ```
+- `exit_status` is mini's: `Submitted` when the agent finished, `LimitsExceeded` when `--cost-limit` stopped it (the agent may have written `AGENTS.md` before), `TimeExceeded` when `--wall-time-limit` did
 - cost and model calls come from `info.model_stats` of the trajectory. The cost is computed by litellm and may be approximate, since it may not know the real price of the model
 - tokens are the sum of `prompt_tokens` and `completion_tokens` over the trajectory
 - `duration_s` is the time of the `mini` run, measured by the runner (it includes pulling the Docker image, if needed)
 - files of a previous run in the same folder are deleted when a new run starts
+
+To see the status and cost of every run, and the total: `python generator/summarize_runs.py [INSTANCE ...]`. It reads the trajectories, so it also counts the runs that did not write `AGENTS.md`.
 
 ## 6. Was the graph used?
 The agent only gets the graph as `GRAPH_REPORT.md` and reads it with bash, so its use is visible in the commands of `trajectory.json`. To count how many commands touched the report:
