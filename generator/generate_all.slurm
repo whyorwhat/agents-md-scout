@@ -71,7 +71,7 @@ source .venv/bin/activate
 
 # The instances to run: those with a report, and not done in an earlier submission.
 report_of() {
-    if [ "$REPORT" = unlabeled ]; then echo "data/graphs/$1/GRAPH_REPORT.md"; else echo "data/labeled_graphs/$1/GRAPH_REPORT.md"; fi
+    if [ "$REPORT" = unlabeled ]; then echo "data/graphs/$1/GRAPH_REPORT.md"; else echo "data/labeled_graphs_cluster/$1/graphify-out/GRAPH_REPORT.md"; fi
 }
 with_report=()
 for instance in "${instances[@]}"; do
@@ -85,9 +85,9 @@ import sys
 sys.path.insert(0, "generator")
 import os
 from generate_agents_md import ROOT, already_done
-folder = "graphs" if os.environ["REPORT"] == "unlabeled" else "labeled_graphs"
+sub = "graphs/{}" if os.environ["REPORT"] == "unlabeled" else "labeled_graphs_cluster/{}/graphify-out"
 for name in sys.argv[1:]:
-    reason = already_done(ROOT / "data/generated_agents_md" / name, f"data/{folder}/{name}/GRAPH_REPORT.md")
+    reason = already_done(ROOT / "data/generated_agents_md" / name, f"data/{sub.format(name)}/GRAPH_REPORT.md")
     print(f"Run {name}" if reason is None else f"Skipped {name}: {reason}")
 EOF
 )

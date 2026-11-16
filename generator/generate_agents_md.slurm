@@ -39,7 +39,7 @@ report_kind="${2:-labeled}"
 image="${IMAGE:-swebench}"
 cost_limit="${COST_LIMIT:-0.025}"
 case "$report_kind" in
-    labeled) report="data/labeled_graphs/$instance/GRAPH_REPORT.md" ;;
+    labeled) report="data/labeled_graphs_cluster/$instance/graphify-out/GRAPH_REPORT.md" ;;
     unlabeled) report="data/graphs/$instance/GRAPH_REPORT.md" ;;
     *) echo "The second argument must be labeled or unlabeled, not '$report_kind'"; exit 1 ;;
 esac

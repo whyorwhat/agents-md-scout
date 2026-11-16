@@ -40,7 +40,7 @@ From the course guides:
 | | Mac ([GENERATOR.md](GENERATOR.md)) | bre (this file) |
 |---|---|---|
 | Runner, prompt, model, cost cap | [generate_agents_md.py](../generator/generate_agents_md.py), [generate_agents_md.md](../generator/generate_agents_md.md), `openai/gpt-6-luna`, $1 | the same, with a cost cap of $0.025 per instance (`COST_LIMIT` in the job scripts) |
-| Input | `data/labeled_graphs/INSTANCE/GRAPH_REPORT.md` (or another report with `--report`), the repo in `repos/` at `base_commit` | the same, copied to bre (the job clones the repo). With `unlabeled` (§6), `data/graphs/INSTANCE/GRAPH_REPORT.md` |
+| Input | `data/labeled_graphs/INSTANCE/GRAPH_REPORT.md` (or another report with `--report`), the repo in `repos/` at `base_commit` | `data/labeled_graphs_cluster/INSTANCE/graphify-out/GRAPH_REPORT.md`, the layout of the cluster labeling output, copied to bre (the job clones the repo). With `unlabeled` (§6), `data/graphs/INSTANCE/GRAPH_REPORT.md` |
 | Agent's commands run in | Docker (`--image`) or the host | Apptainer: `--runtime apptainer --image swebench`, the instance's SWE-bench image, downloaded from Docker Hub by each job |
 | Started by | `python generator/generate_agents_md.py ...` in a terminal | Slurm batch job [generate_agents_md.slurm](../generator/generate_agents_md.slurm) |
 
@@ -101,7 +101,7 @@ ssh -o User=$U@usi.ch bre.usi.ch
 mkdir -p "/scratch/nca-course/$USER/agents-md-scout"
 cd "/scratch/nca-course/$USER/agents-md-scout"
 chmod 700 .   # the parent folder is shared with the course: keep the workspace, and the key of §5, private
-mkdir -p generator data/labeled_graphs data/graphs logs
+mkdir -p generator data/labeled_graphs_cluster data/graphs logs
 ```
 
 ## 4. Copy the files
@@ -120,7 +120,7 @@ Then the report of each instance to run: the labeled one, or the one from before
 test (§6).
 
 ```bash
-scp -r -o User=$U@usi.ch data/labeled_graphs/gin-gonic__gin-1805 "$R/data/labeled_graphs/"
+rsync -a -e "ssh -o User=$U@usi.ch" --include='*/' --include='GRAPH_REPORT.md' --exclude='*' data/labeled_graphs_cluster/gin-gonic__gin-1805/ "$R/data/labeled_graphs_cluster/gin-gonic__gin-1805/"
 scp -r -o User=$U@usi.ch data/graphs/django__django-14404 "$R/data/graphs/"
 ```
 
@@ -184,7 +184,7 @@ sbatch -p batch generator/generate_agents_md.slurm django__django-14404 unlabele
 
 The script takes two arguments:
 - the instance (default `gin-gonic__gin-1805`), as in `data/selected_issues.csv`
-- which report the agent gets: `labeled` (default), from `data/labeled_graphs/INSTANCE`, or `unlabeled`, from
+- which report the agent gets: `labeled` (default), from `data/labeled_graphs_cluster/INSTANCE/graphify-out`, or `unlabeled`, from
   `data/graphs/INSTANCE`, to test an instance whose labeling is not done. The labeled report lists all the
   communities with descriptions, the unlabeled one only the larger communities with their node names, so a labeled
   run reads more and costs more than an `unlabeled` test of the same instance
@@ -412,14 +412,15 @@ time, or `PARALLEL=6 sbatch --cpus-per-task=12 --mem=48G ...` for more instances
 ### Before submitting
 
 1. **Reports.** The instances without a report are skipped. With the labeled reports (the default), each must be in
-   `data/labeled_graphs/INSTANCE/GRAPH_REPORT.md` on bre. The labeling of [CLUSTER_LABELING.md](CLUSTER_LABELING.md)
-   writes its reports elsewhere (`data/graphify_labeled/...`), so copy them there first. With `REPORT=unlabeled`, the
-   reports from before the labeling are used, from `data/graphs/INSTANCE/GRAPH_REPORT.md`. **Mac terminal**, to copy
-   only the reports (set `U` and `R` as in §4):
+   `data/labeled_graphs_cluster/INSTANCE/graphify-out/GRAPH_REPORT.md` on bre: the layout that the labeling writes
+   on the Mac side (`data/labeled_graphs_cluster/`). With `REPORT=unlabeled`, the reports from before the labeling are
+   used, from `data/graphs/INSTANCE/GRAPH_REPORT.md`. **Mac terminal**, to copy only the reports (set `U` and `R` as
+   in §4); `graph.json` and the other files are not needed:
    ```bash
-   rsync -a -e "ssh -o User=$U@usi.ch" --include='*/' --include='GRAPH_REPORT.md' --exclude='*' data/labeled_graphs/ "$R/data/labeled_graphs/"
+   rsync -a -e "ssh -o User=$U@usi.ch" --include='*/' --include='GRAPH_REPORT.md' --exclude='*' data/labeled_graphs_cluster/ "$R/data/labeled_graphs_cluster/"
    rsync -a -e "ssh -o User=$U@usi.ch" --include='*/' --include='GRAPH_REPORT.md' --exclude='*' data/graphs/ "$R/data/graphs/"
    ```
+   The second line is only needed for `REPORT=unlabeled`. The agent gets only this report and the repo.
 2. **Files and setup.** Copy the current files (§4). The array does not install anything: tasks starting together
    must not write to `.venv` at the same time. A run of `generate_agents_md.slurm` (§6) does the setup; the earlier
    runs already did it.
@@ -460,9 +461,8 @@ sbatch generator/generate_all.slurm                                   # all the 
 REPORT=unlabeled sbatch generator/generate_all.slurm                  # or: with the reports from before the labeling
 ```
 
-Until the labeled reports are on bre, a labeled pilot has nothing to run: only `gin-gonic__gin-1805` is labeled, and
-it is done (job 31226). The pilot then needs `REPORT=unlabeled sbatch --array=7 ...`; it costs about $0.12, and those
-runs are repeated once the labeled reports exist (a run with another report is not skipped).
+The earlier gin run (job 31226) used the old report path, so it is not skipped: the labeled pilot reruns it with the new
+report. A labeled pilot needs the reports of step 1 on bre; it costs about $0.12.
 
 Expected: `Submitted batch job ARRAY_ID`. `--array=...` on the command line replaces the one in the script; without
 a `%` it runs all the listed tasks at once.

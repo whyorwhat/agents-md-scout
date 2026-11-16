@@ -40,7 +40,13 @@ class ApptainerEnvironment(SingularityEnvironment):
         with open(cache / ".agentsmd-build.lock", "a") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)  # released when the file is closed
             waited = time.monotonic() - start
-            sandbox = super()._build_sandbox()
+            try:
+                sandbox = super()._build_sandbox()
+            except subprocess.CalledProcessError as e:
+                # mini hides Apptainer's own message: print it, so that the log says why the build failed
+                err = e.stderr.decode(errors="replace") if isinstance(e.stderr, bytes) else (e.stderr or "")
+                print(f"apptainer build failed (exit {e.returncode}):\n{err[-3000:]}", flush=True)
+                raise
         args = self.config.exec_args
         destinations = [value.split(":")[1] for flag, value in zip(args, args[1:]) if flag == "--bind"]
         for path in [*destinations, str(Path.home())]:

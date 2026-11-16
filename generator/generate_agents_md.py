@@ -63,7 +63,7 @@ def already_done(out_dir, report):
             run = json.loads((out_dir / name).read_text())
         except (OSError, ValueError):
             continue
-        # runs from before the report was recorded all used the labeled one
+        # runs from before the report was recorded used the old labeled report, so they never match
         if run.get("report", f"data/labeled_graphs/{out_dir.name}/GRAPH_REPORT.md") != report:
             return None
         if run.get("agents_md_written"):
@@ -108,7 +108,7 @@ def main():
                    help="container runtime for --image (apptainer on the bre cluster)")
     p.add_argument("--command-timeout", type=int, default=600, help="seconds per command in the container")
     p.add_argument("--report", type=Path,
-                   help="graph report given to the agent (default: data/labeled_graphs/INSTANCE/GRAPH_REPORT.md)")
+                   help="graph report given to the agent (default: data/labeled_graphs_cluster/INSTANCE/graphify-out/GRAPH_REPORT.md)")
     p.add_argument("--clone", type=Path, help="git clone of the repo (default: repos/<name>)")
     p.add_argument("--wall-time-limit", type=int, default=0,
                    help="seconds after which the agent stops starting new steps (default 0: no limit)")
@@ -116,7 +116,7 @@ def main():
                    help="do nothing if a previous run wrote AGENTS.md or was stopped by the cost or time limit")
     args = p.parse_args()
 
-    report = args.report or ROOT / "data/labeled_graphs" / args.instance / "GRAPH_REPORT.md"
+    report = args.report or ROOT / "data/labeled_graphs_cluster" / args.instance / "graphify-out" / "GRAPH_REPORT.md"
     if not report.is_file():
         raise SystemExit(f"{report} not found")
     image = swebench_image(args.instance, args.runtime) if args.image == "swebench" else args.image

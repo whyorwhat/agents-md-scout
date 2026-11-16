@@ -246,8 +246,8 @@ To run that final verification manually without model calls:
 
 Success prints `All 134 graphs completed and hashes verified`. Keep final results
 in `/projects/nca-course/$USER` when available, as requested by the course. The
-generator's labeled mode expects `data/labeled_graphs/INSTANCE/GRAPH_REPORT.md`;
-copy native reports there explicitly before using that mode.
+cluster generator's labeled mode reads these reports in place, at
+`data/labeled_graphs_cluster/INSTANCE/graphify-out/GRAPH_REPORT.md`; no copying into another layout is needed.
 
 ### Initial transfer commands
 
