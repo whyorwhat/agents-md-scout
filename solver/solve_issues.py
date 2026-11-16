@@ -10,10 +10,15 @@ patch. On top of it, this runner adds what the experiment needs:
 - a check that the container cannot see this project folder (gold patches, tests, repo history)
 - resuming: a new invocation skips the runs that ended (RUN.json with final: true) and retries the others
 
-Outputs, per run: data/solver_runs/MODEL/no_agents_md/run_K/INSTANCE/ with trajectory.json, patch.diff, RUN.json
-(exit status, steps, tokens, cost, time), EVAL.json and test_output.txt; and run_K/preds.json in SWE-bench's format.
+The models are local and have no price (Qwen3.6-27B served by vLLM on bre, a smaller Qwen in Ollama on the Mac), so
+cost tracking is off and runs are bounded by the step limit; their cost is measured in tokens and time.
 
-Usage: python solver/solve_issues.py --model openai/gpt-6-luna --instances gin-gonic__gin-1805 [--runs 1 2 3]
+Outputs, per run: data/solver_runs/MODEL/no_agents_md/run_K/INSTANCE/ with trajectory.json, patch.diff, RUN.json
+(exit status, steps, tokens, time), EVAL.json and test_output.txt; and run_K/preds.json in SWE-bench's format.
+
+Usage (normally through solve_local.sh on the Mac and solve_cluster.slurm on bre):
+  python solver/solve_issues.py --model hosted_vllm/qwen3.5:4b --api-base http://localhost:11434/v1 \
+      -c model.model_kwargs.drop_params=false --instances gin-gonic__gin-1805 [--runs 1 2 3]
 """
 import argparse
 import json
@@ -45,8 +50,9 @@ def build_config(args) -> dict:
 
     model_kwargs = {"api_base": args.api_base, "temperature": args.temperature,
                     "reasoning_effort": args.reasoning_effort}
-    overrides = {"agent": {"step_limit": args.step_limit, "cost_limit": args.cost_limit},
-                 "model": {"model_name": args.model,
+    # No price for local models: without ignore_errors mini would stop at the first call, and no cost cap applies
+    overrides = {"agent": {"step_limit": args.step_limit, "cost_limit": 0},
+                 "model": {"model_name": args.model, "cost_tracking": "ignore_errors",
                            "model_kwargs": {k: v for k, v in model_kwargs.items() if v is not None}}}
     if args.command_timeout:
         overrides["environment"] = {"timeout": args.command_timeout}
@@ -123,10 +129,9 @@ def solve(instance, run, run_dir: Path, config, args, images: Images):
     summary = {"instance_id": name, "language": instance["language"], "repo": instance["repo"], "run": run,
                "condition": CONDITION, "model": args.model, "runtime": args.runtime, "image": instance["image"],
                "exit_status": exit_status, "final": final, "submitted": exit_status == "Submitted",
-               "patch_lines": len(submission.splitlines()), "steps": agent.n_calls, "cost_usd": agent.cost,
+               "patch_lines": len(submission.splitlines()), "steps": agent.n_calls,
                **usage_totals(agent.messages), "duration_s": round(duration, 1),
-               "step_limit": config["agent"]["step_limit"], "cost_limit": config["agent"]["cost_limit"],
-               "bash_env": bash_env}
+               "step_limit": config["agent"]["step_limit"], "bash_env": bash_env}
     (out / "RUN.json").write_text(json.dumps(summary, indent=2) + "\n")
     if not final:
         return f"{exit_status} (not final: retried by the next invocation), {agent.n_calls} steps, {duration:.0f} s"
@@ -147,8 +152,10 @@ def main():
     g.add_argument("--runs", nargs="+", type=int, default=[1], help="run numbers, e.g. 1 2 3 (default: 1)")
     g = p.add_argument_group("model")
     g.add_argument("--model", required=True,
-                   help="litellm model name, e.g. openai/gpt-6-luna or hosted_vllm/Qwen/Qwen3.8-27B")
-    g.add_argument("--api-base", help="URL of an OpenAI-compatible server, e.g. vLLM's http://127.0.0.1:PORT/v1")
+                   help="litellm model name: hosted_vllm/Qwen/Qwen3.6-27B (vLLM, bre) or hosted_vllm/qwen3.5:4b "
+                        "(Ollama, Mac)")
+    g.add_argument("--api-base", help="URL of the model server's OpenAI-compatible API: vLLM's "
+                                      "http://127.0.0.1:PORT/v1 or Ollama's http://localhost:11434/v1")
     g.add_argument("--temperature", type=float)
     g.add_argument("--reasoning-effort")
     g.add_argument("-c", "--config", action="append", default=[],
@@ -156,8 +163,6 @@ def main():
                         "(e.g. -c model.model_kwargs.drop_params=false)")
     g = p.add_argument_group("limits")
     g.add_argument("--step-limit", type=int, default=75, help="model calls per run (course template: 75)")
-    g.add_argument("--cost-limit", type=float, default=0.5,
-                   help="dollars per run, for models with a price (0: none; a local vLLM model costs 0)")
     g.add_argument("--command-timeout", type=int, help="seconds per agent command (default: swebench.yaml's 60)")
     g = p.add_argument_group("execution")
     g.add_argument("--runtime", choices=["docker", "apptainer"], default="docker")

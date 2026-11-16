@@ -1,22 +1,25 @@
 # Solver on USI bre
 
 How to run the solver of [SOLVER.md](SOLVER.md) on the USI bre cluster, without an instruction file, with the
-course's local model: Qwen3.8-27B served by vLLM on the job's GPU, as in the course template
-([run.slurm](../guides/mini-swe-agent-cluster/run.slurm), [eval.sh](../guides/mini-swe-agent-cluster/eval.sh)). The
+experiment's model: **Qwen3.6-27B** ([IDEA.md](IDEA.md)) served by vLLM on the job's GPU, set up as in the course
+template ([run.slurm](../guides/mini-swe-agent-cluster/run.slurm), [eval.sh](../guides/mini-swe-agent-cluster/eval.sh)),
+which uses Qwen3.8-27B. The
 course rules of [GENERATOR_CLUSTER.md](GENERATOR_CLUSTER.md) §1 apply: ssh and scp/rsync only, work in
 `/scratch/nca-course/$USER`, one person of the group on the cluster at a time, at most 4 hours per job, models only
 from `/models`, clean up at the end.
 
 **Status (16 November 2026).** Not run on bre yet. The runner and the evaluation are tested on the Mac with Docker
 ([SOLVER.md](SOLVER.md)); the Apptainer parts reuse the generator's [apptainer_env.py](../generator/apptainer_env.py),
-which works on bre (generator jobs 31226 and 31263), but the solver's jobs are new. Update this file with what you
-observe.
+which works on bre (generator jobs 31226 and 31263), but the solver's jobs are new. On 16 November `/models/hub` on
+bre had `models--Qwen--Qwen3.6-27B` (and `Qwen3.8-27B`, `Qwen3-VL-235B-A22B-Instruct-FP8`,
+`perplexity-ai/pplx-decider-v1.3`). Update this file with what you observe.
 
 ## 1. What changes compared with the Mac and the course template
 
 | | Course template | This setup | Why |
 |---|---|---|---|
-| Model and vLLM | Qwen3.8-27B from `/models`, `--max-model-len 32768 --max-num-seqs 16`, qwen3 reasoning and tool-call parsers | the same | the course's settings |
+| Model | Qwen3.8-27B from `/models` | **Qwen3.6-27B** from `/models` (`MODEL=...` to change it) | the model of [IDEA.md](IDEA.md). It must be in `/models/hub` (§2) |
+| vLLM | `--max-model-len 32768 --max-num-seqs 16`, qwen3 reasoning and tool-call parsers | the same | the course's settings; Qwen3.6 uses the same parsers |
 | Agent | `mini-extra swebench -c swebench.yaml`, mini 2.2.8 from git, temperature 1.0, reasoning `medium`, 75 steps | [solve_issues.py](../solver/solve_issues.py) with the same prompt and settings, mini 2.4.6 from PyPI | the experiment's issues and repetitions, Apptainer without `--fakeroot`, the fixes of [SOLVER.md](SOLVER.md) §4. 2.4.6 is the version the generator uses |
 | Issues | `--subset verified --slice 0:10` | the 134 of `selected_issues.csv`, from `data/swebench_instances.jsonl` | no dataset download in the job |
 | Evaluation | none | each patch right after its run ([evaluate.py](../solver/evaluate.py)) | SWE-bench's harness needs Docker |
@@ -47,7 +50,12 @@ mkdir -p "/scratch/nca-course/$USER/agents-md-scout"
 cd "/scratch/nca-course/$USER/agents-md-scout"
 chmod 700 .
 mkdir -p solver generator data logs
+ls /models/hub | grep -i qwen     # expected: models--Qwen--Qwen3.6-27B among them
 ```
+
+If `models--Qwen--Qwen3.6-27B` is not listed, ask the course staff to add `Qwen/Qwen3.6-27B` (the course guide asks
+groups to tell them the models they need) before submitting the jobs of §5 and §6; the gold-patch check of §4 does
+not need it.
 
 ## 3. Copy the files
 **Mac terminal**, from the project root (each command is one line; each asks for the password):
@@ -99,18 +107,19 @@ vllm 0.32.0) is still there, reuse it to save the disk quota of a second copy:
 
 In `logs/solver-JOB_ID.out` (§7), in order: the node and the free space, `Setup done`, the GPU, `vLLM ready`, the
 runner's settings, `Pulled ... into ....sif`, `Sandbox built from ...`, `Start` and `End` lines, the summary table.
-Then check in `data/solver_runs/Qwen3.8-27B/no_agents_md/run_1/gin-gonic__gin-1805/`:
+Then check in `data/solver_runs/Qwen3.6-27B/no_agents_md/run_1/gin-gonic__gin-1805/`:
 - `trajectory.json`: the outputs of the first commands are the commands' own output, without `FATAL` or `WARNING`
   lines from Apptainer, and the model's answers contain bash tool calls
 - `RUN.json`: `exit_status`, `steps`, `prompt_tokens`, `duration_s`; `bash_env` is `false` for this Go issue (SOLVER.md §4)
 - `EVAL.json`: `resolved`
 
-**Context length.** The course template serves 32,768 tokens of context. On the Mac, the conversation grew by about
-1,000 tokens per step (gin, `qwen3.5:4b`): a run that explores much reaches 32k around step 30, well before the 75
-steps, and ends with `ContextWindowExceededError`. After the pilot and the trial (§6), look at the exit statuses
-printed by `summarize.py`: if many runs end that way, the step limit is not what limits them. A longer context, for
-example `MAX_MODEL_LEN=65536 sbatch ...`, fits the 96 GB GPU but slows the server when many runs are long. Decide
-it before the full run and keep it the same in both conditions.
+**Context length.** The course template serves 32,768 tokens of context. On the Mac (`qwen3.5:4b`, 75 steps), the
+conversation reached 25,600 tokens on django and 43,000 on gin, passing 32k around step 45: on bre such a run ends
+with `ContextWindowExceededError` before the 75 steps. After the pilot and the trial (§6), look at the exit statuses
+printed by `summarize.py`: if many runs end that way, the context, not the step limit, is what stops them. A longer
+context is possible (`MAX_MODEL_LEN=65536 sbatch ...`; Qwen3.6-27B supports much more): whether it fits next to the
+weights on the GPU shows at the start of the vLLM log, and long contexts slow the server when many runs are long.
+Decide it before the full run and keep it the same in both conditions.
 
 ## 6. Runs
 **Cluster terminal**, examples (the arguments go to `solve_issues.py`, see [SOLVER.md](SOLVER.md) §3):
@@ -197,7 +206,7 @@ For the rest of the workspace (caches, generator files) see [GENERATOR_CLUSTER.m
 |---|---|---|
 | `No data/... : copy it from the Mac` | a file of §3 is missing | copy it (§3) |
 | `Only ... GB free in the node's temporary directory` | the node has little local disk | resubmit, or lower `WORKERS` and `MIN_FREE_GB` |
-| `Missing cached model` | Qwen3.8-27B is not in `/models` | ask the course staff |
+| `Qwen/Qwen3.6-27B is not in /models/hub` | the model was not added yet | ask the course staff (§2); the message lists the Qwen models that are there |
 | `vLLM did not start` with `CUDA out of memory` | the GPU is shared, or the context is too long | `VLLM_ARGS="--gpu-memory-utilization 0.75 --enforce-eager"` (the labeling job's), or a lower `MAX_MODEL_LEN` |
 | `Stopped: the container could see the project folder` | bre's Apptainer configuration mounts `/scratch` (or another parent of the workspace) into every container, so the agent could read the gold patches and the repo history | do not run until fixed: ask the course staff how to run Apptainer without that mount. The generator's containers would see the same, so its runs need the same check |
 | `Failed ... apptainer ... pull ... failed` with `429` or `toomanyrequests` | Docker Hub's download limit (§9) | resubmit some hours later, or set up `dockerhub.env` |

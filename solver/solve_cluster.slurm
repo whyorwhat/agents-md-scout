@@ -9,14 +9,15 @@
 #SBATCH --time=03:50:00
 #SBATCH --output=logs/solver-%j.out
 #SBATCH --error=logs/solver-%j.err
-# Run the coding agent on the selected issues without an instruction file, with Qwen served by vLLM on the job's GPU,
-# and evaluate each patch; see docs/SOLVER_CLUSTER.md. Adapted from the course template
-# (guides/mini-swe-agent-cluster/run.slurm and eval.sh): same model, vLLM flags and agent settings.
+# Run the coding agent on the selected issues without an instruction file, with Qwen3.6-27B (docs/IDEA.md) served by
+# vLLM on the job's GPU, and evaluate each patch; see docs/SOLVER_CLUSTER.md. Adapted from the course template
+# (guides/mini-swe-agent-cluster/run.slurm and eval.sh): same vLLM flags and agent settings, our model.
 # Submit from /scratch/nca-course/$USER/agents-md-scout; the arguments go to solver/solve_issues.py:
 #   sbatch solver/solve_cluster.slurm --instances gin-gonic__gin-1805      # pilot: one issue, one run
 #   sbatch solver/solve_cluster.slurm --runs 1 2 3                         # all 134 issues, 3 runs each
 # A new submission skips the runs that ended, so resubmit the same command after a time limit.
 # Settings, as environment variables (for example WORKERS=6 sbatch solver/solve_cluster.slurm ...):
+#   MODEL=Qwen/Qwen3.6-27B  the model, from /models/hub (Hugging Face name)
 #   WORKERS=4             agent runs at the same time; vLLM serves their requests together
 #   START_DEADLINE=9000   seconds after the start of the runner when no new run starts (the job lasts 13800 s); runs
 #                         still going at the time limit are lost and retried by the next submission
@@ -25,6 +26,7 @@
 #   MAX_MODEL_LEN=32768   context length served, as in the course template
 #   VLLM_ARGS=            extra flags for vllm serve, e.g. "--gpu-memory-utilization 0.75 --enforce-eager"
 
+MODEL="${MODEL:-Qwen/Qwen3.6-27B}"
 WORKERS="${WORKERS:-4}"
 START_DEADLINE="${START_DEADLINE:-9000}"
 MIN_FREE_GB="${MIN_FREE_GB:-40}"
@@ -37,10 +39,14 @@ source solver/cluster_setup.sh
 module load cuda/13.2
 
 # The model, from /models as the course asks; refs/main selects the snapshot, as in the template's eval.sh.
-model_name="Qwen/Qwen3.8-27B"
-cache="/models/hub/models--Qwen--Qwen3.8-27B"
+cache="/models/hub/models--${MODEL//\//--}"
+if [[ ! -f "$cache/refs/main" ]]; then
+    echo "$MODEL is not in /models/hub. Ask the course staff to add it (the course guide asks to tell them the models"
+    echo "needed). Qwen models there now: $(ls /models/hub | grep -i qwen | tr '\n' ' ')"
+    exit 1
+fi
 model_path="$cache/snapshots/$(cat "$cache/refs/main")"
-[[ -f "$model_path/config.json" ]] || { echo "Missing cached model: $model_path"; exit 1; }
+[[ -f "$model_path/config.json" ]] || { echo "Incomplete cached model: no $model_path/config.json"; exit 1; }
 export HF_HOME=/models HF_HUB_CACHE=/models/hub HF_HUB_OFFLINE=1
 
 # vLLM in its own environment, so that its pinned packages and the solver's never conflict.
@@ -56,7 +62,7 @@ url="http://127.0.0.1:$port/v1"
 python -c 'import socket,sys; s=socket.socket(); s.bind(("127.0.0.1",int(sys.argv[1])))' "$port"
 server_log="logs/vllm-solver-$SLURM_JOB_ID.out"
 # shellcheck disable=SC2086  # VLLM_ARGS holds several flags
-(source "$VLLM_VENV/bin/activate" && exec vllm serve "$model_path" --served-model-name "$model_name" \
+(source "$VLLM_VENV/bin/activate" && exec vllm serve "$model_path" --served-model-name "$MODEL" \
     --host 127.0.0.1 --port "$port" --max-model-len "$MAX_MODEL_LEN" --max-num-seqs 16 \
     --reasoning-parser qwen3 --enable-auto-tool-choice --tool-call-parser qwen3_coder $VLLM_ARGS) \
     > "$server_log" 2>&1 &
@@ -71,11 +77,11 @@ until curl -fsS --max-time 5 "$url/models" > /dev/null 2>&1; do
 done
 echo "$(date +%T) vLLM ready at $url"
 
-# As in the template: the local model has no price, so cost tracking is off and runs are bounded by the step limit.
-export MSWEA_COST_TRACKING=ignore_errors
-python solver/solve_issues.py --model "hosted_vllm/$model_name" --api-base "$url" \
+# The agent settings of the template; the runner turns cost tracking off (a local model has no price), so runs are
+# bounded by the step limit. solve_local.sh uses the same settings on the Mac.
+python solver/solve_issues.py --model "hosted_vllm/$MODEL" --api-base "$url" \
     --temperature 1.0 --reasoning-effort medium -c model.model_kwargs.drop_params=false --step-limit 75 \
-    --cost-limit 0 --runtime apptainer --workers "$WORKERS" --start-deadline "$START_DEADLINE" "$@"
+    --runtime apptainer --workers "$WORKERS" --start-deadline "$START_DEADLINE" "$@"
 python solver/summarize.py
 
 # Outputs go to /projects/nca-course as the course guide asks, when that folder exists (it did not on 13 November).

@@ -1,7 +1,7 @@
 # Solver
 Everything about the solver, the coding agent that tries to solve the issues (mini-swe-agent, bash only, with the model chosen in [IDEA.md](IDEA.md)). For the generator of the instruction files, see [GENERATOR.md](GENERATOR.md). This file covers the runs on the Mac; the experiment's runs are on the USI bre cluster, see [SOLVER_CLUSTER.md](SOLVER_CLUSTER.md).
 
-**Status (16 November 2026).** Only the condition without an instruction file is implemented (folder `no_agents_md`). Tested on the Mac with Docker on `gin-gonic__gin-1805` and `django__django-14404`: the gold patches resolve both, a scripted agent that applies the fix is resolved and one that submits an unrelated edit is not, and a real model (`qwen3.5:4b` in Ollama) runs until the step limit. Not run on bre yet.
+**Status (16 November 2026).** Only the condition without an instruction file is implemented (folder `no_agents_md`). Tested on the Mac with Docker on `gin-gonic__gin-1805` and `django__django-14404`: the gold patches resolve both, a scripted agent that applies the fix is resolved and one that submits an unrelated edit is not, and a real model (`qwen3.5:4b` in Ollama) runs until the step limit (§3 for the times). Not run on bre yet.
 
 ## The instruction file matches the issue's commit
 We generate **one AGENTS.md per issue**, on the issue's own `base_commit`. So the paths and commands in the file were checked on the same code the agent starts from, and the prompt does not need to warn that the file may be out of date.
@@ -12,11 +12,11 @@ For each issue of [selected_issues.csv](../data/selected_issues.csv), the agent 
 | | |
 |---|---|
 | Agent | mini-swe-agent 2.4.6, bash only, with the prompt and settings of its SWE-bench config `swebench.yaml` |
-| Model | experiment: Qwen3.8-27B served by vLLM on bre (the course template's model). On the Mac: any model, to test the setup |
-| Limits | 75 steps (model calls) per run, as the course template; 60 s per command (`swebench.yaml`); a cost cap for models with a price |
+| Model | experiment: **Qwen3.6-27B** ([IDEA.md](IDEA.md)), served by vLLM on bre. On the Mac: a smaller Qwen served by Ollama (default `qwen3.5:4b`), to test the setup; Qwen3.6-27B does not fit in 24 GB next to Docker. No OpenAI or other paid model |
+| Limits | 75 steps (model calls) per run, as the course template; 60 s per command (`swebench.yaml`); 32,768 tokens of context on both machines. The models are local, so there is no cost cap: the cost of a run is its tokens and its time |
 | Issues | the 134 of `selected_issues.csv`, read from [swebench_instances.jsonl](../data/swebench_instances.jsonl) |
 | Where the commands run | the issue's SWE-bench image: Docker on the Mac, Apptainer on bre |
-| Runner | [solver/solve_issues.py](../solver/solve_issues.py); evaluation [solver/evaluate.py](../solver/evaluate.py); summary [solver/summarize.py](../solver/summarize.py) |
+| Runner | [solver/solve_issues.py](../solver/solve_issues.py), started by [solve_local.sh](../solver/solve_local.sh) on the Mac and [solve_cluster.slurm](../solver/solve_cluster.slurm) on bre, with the same agent settings; evaluation [solver/evaluate.py](../solver/evaluate.py); summary [solver/summarize.py](../solver/summarize.py) |
 | Output | `data/solver_runs/MODEL/no_agents_md/run_K/INSTANCE/` (not tracked by git) |
 
 ## 2. Setup
@@ -31,26 +31,26 @@ source .venv/bin/activate
 python solver/evaluate.py --gold --instances gin-gonic__gin-1805     # check the evaluation: expected "resolved"
 ```
 
-With a local model in Ollama (free; the model must support tool calls). `hosted_vllm/` is the litellm provider used on bre, and Ollama has the same OpenAI-compatible API, so this tests the same path:
+Then the agent, with a small Qwen in Ollama (the Ollama app must be running, and the model pulled: `ollama pull qwen3.5:4b`):
 ```bash
-MSWEA_COST_TRACKING=ignore_errors python solver/solve_issues.py --model hosted_vllm/qwen3.5:4b \
-    --api-base http://localhost:11434/v1 -c model.model_kwargs.drop_params=false \
-    --instances gin-gonic__gin-1805 --step-limit 15
+solver/solve_local.sh --instances gin-gonic__gin-1805            # the arguments go to solve_issues.py
+MODEL=OTHER_QWEN_TAG solver/solve_local.sh --language Go         # another Ollama model with tool calls
 ```
-`MSWEA_COST_TRACKING=ignore_errors` is needed for models without a price (local ones): without it mini stops at the first call. With a paid API model, keep the cost cap low, for example `--model openai/gpt-6-luna --cost-limit 0.2` (the key comes from mini's global config, `mini-extra config set OPENAI_API_KEY ...`, or from the environment; unlike the generator, the solver does not read the project `.env`).
+[solve_local.sh](../solver/solve_local.sh) uses the agent settings of the bre job (temperature 1.0, 75 steps, the `hosted_vllm/` provider of litellm: Ollama serves the same OpenAI-compatible API as vLLM). Ollama serves 4,096 tokens of context by default, so the script creates once a variant of the model with the 32,768 of bre (`qwen3.5:4b-ctx32768`, same weights, no extra disk; `CONTEXT=...` to change it). One difference remains: past the context, Ollama cuts the prompt, while vLLM on bre refuses it and the run ends with `ContextWindowExceededError`.
 
 The log prints a `Start` and an `End` line per run; the `End` line gives the exit status, the steps, the size of the patch, the time and whether it was resolved.
+
+**How long on the Mac** (M4 Pro, 24 GB, `qwen3.5:4b`, measured on 16 November): a run to the 75-step limit took 4.5 minutes on `django__django-14404` and 10 minutes on `gin-gonic__gin-1805` (each step gets slower as the conversation grows: 43k tokens at step 75 on gin); the evaluation 4 s (gin) and 25 s (django); the first download of an image 23 s (gin, 0.26 GB) and 53 s (django, 1.2 GB). All 134 issues once would take about 10 to 25 hours (402 runs for 3 repetitions: 30 to 75 hours), Ollama answering one request at a time, and need the images removed as you go (§2, step 3). Use the Mac to test the setup on a few issues; the experiment runs on bre.
 
 | Option | Default | |
 |---|---|---|
 | `--instances`, `--language`, `--repo` | all 134 | which issues, e.g. `--language Go`, `--repo gin-gonic/gin` |
 | `--runs` | `1` | run numbers, e.g. `--runs 1 2 3` for the 3 repetitions; each goes to its own `run_K` folder |
-| `--model` | (required) | litellm model name; the provider prefix is required (`openai/`, `hosted_vllm/`, `ollama_chat/`, ...) |
-| `--api-base` | none | URL of an OpenAI-compatible server (vLLM, Ollama) |
-| `--temperature`, `--reasoning-effort` | the model's | bre uses the template's 1.0 and `medium` |
+| `--model` | (required) | litellm model name: `hosted_vllm/Qwen/Qwen3.6-27B` on bre, `hosted_vllm/OLLAMA_MODEL` on the Mac |
+| `--api-base` | none | the model server's OpenAI-compatible URL: vLLM on bre, Ollama (`http://localhost:11434/v1`) on the Mac |
+| `--temperature`, `--reasoning-effort` | the model's | both scripts use the template's temperature 1.0; bre also reasoning `medium` |
 | `-c KEY=VALUE` or `-c FILE.yaml` | | any other mini setting, merged last, as with `mini -c` |
 | `--step-limit` | `75` | model calls per run |
-| `--cost-limit` | `0.5` | dollars per run (0: no cap). A local model costs 0 |
 | `--command-timeout` | `60` | seconds per agent command (`swebench.yaml`) |
 | `--runtime` | `docker` | `apptainer` on bre |
 | `--workers` | `1` | runs at the same time |
@@ -70,7 +70,7 @@ It is mini's SWE-bench setup (`mini-extra swebench`, used by the course template
 - **Apptainer** for bre, through the generator's [apptainer_env.py](../generator/apptainer_env.py) (see [SOLVER_CLUSTER.md](SOLVER_CLUSTER.md)).
 - **One image download per issue and process**, shared by all its runs and evaluations.
 - **Isolation check.** Before the agent starts, the runner checks that the container cannot see this project folder, which holds the gold patches, the tests and the repo clones with their later history. Docker mounts nothing; Apptainer mounts what the cluster's configuration lists. If the folder is visible, the runner stops.
-- **Which runs count.** A run is *final* when it ended by itself: `Submitted`, `LimitsExceeded` (step or cost limit), `TimeExceeded`, `RepeatedFormatError` (three answers in a row without a command) or `ContextWindowExceededError` (the conversation no longer fits the model's context). Other exit statuses (errors of the model server, the container or the runner) are not final and are retried.
+- **Which runs count.** A run is *final* when it ended by itself: `Submitted`, `LimitsExceeded` (the step limit), `TimeExceeded`, `RepeatedFormatError` (three answers in a row without a command) or `ContextWindowExceededError` (the conversation no longer fits the model's context). Other exit statuses (errors of the model server, the container or the runner) are not final and are retried.
 - **The evaluation** of each final run's patch right after it (§5).
 
 On Docker the agent's commands run as root; on Apptainer as your user (see [SOLVER_CLUSTER.md](SOLVER_CLUSTER.md) §1). All the experiment's runs are on bre, so the two conditions are run the same way.
@@ -94,7 +94,7 @@ To cross-check with the official harness on the Mac, `preds.json` has the format
 ## 6. Outputs
 ```
 data/solver_runs/
-├── MODEL/no_agents_md/run_K/        MODEL: the last part of --model, e.g. Qwen3.8-27B
+├── MODEL/no_agents_md/run_K/        MODEL: the last part of --model: Qwen3.6-27B (bre), qwen3.5_4b-ctx32768 (Mac)
 │   ├── preds.json                   the patches of the final runs, in SWE-bench's format
 │   └── INSTANCE/
 │       ├── trajectory.json          mini's log of the run: every message, command and output (saved after each step)
@@ -106,7 +106,7 @@ data/solver_runs/
 └── summary.csv                      one row per run, written by summarize.py
 ```
 
-`RUN.json`: `exit_status`, `final`, `submitted`, `patch_lines`, `steps` (model calls), `prompt_tokens` and `completion_tokens` (summed over the calls), `cost_usd` (0 for a local model), `duration_s` (the agent, without the image download and the evaluation), the limits, and `bash_env` (§4). `EVAL.json`: `resolved`, `patch_exists`, `patch_successfully_applied`, `timed_out`, `tests_status` (which `FAIL_TO_PASS` and `PASS_TO_PASS` tests passed), `eval_duration_s`.
+`RUN.json`: `exit_status`, `final`, `submitted`, `patch_lines`, `steps` (model calls), `prompt_tokens` and `completion_tokens` (summed over the calls), `duration_s` (the agent, without the image download and the evaluation), `step_limit`, and `bash_env` (§4). With local models these tokens and times are the cost of a run. `EVAL.json`: `resolved`, `patch_exists`, `patch_successfully_applied`, `timed_out`, `tests_status` (which `FAIL_TO_PASS` and `PASS_TO_PASS` tests passed), `eval_duration_s`.
 
 The files of a run are replaced when the run is repeated (a non-final run, or with `--redo`).
 
@@ -114,7 +114,7 @@ The files of a run are replaced when the run is repeated (a non-final run, or wi
 ```bash
 python solver/summarize.py
 ```
-One line per model, condition and language: final runs, runs still to retry, evaluated, resolved (and their share of the evaluated), and means of steps, input tokens, cost and minutes; then the exit statuses of each group and the gold-patch check. It writes `data/solver_runs/summary.csv`, one row per run, for the analysis.
+One line per model, condition and language: final runs, runs still to retry, evaluated, resolved (and their share of the evaluated), and means of steps, input and output tokens and minutes; then the exit statuses of each group and the gold-patch check. It writes `data/solver_runs/summary.csv`, one row per run, for the analysis.
 
 ## 8. Next: the condition with AGENTS.md
 Not implemented yet. What it has to change, and only this, so that the two conditions differ only by the file (see [IDEA.md](IDEA.md)):

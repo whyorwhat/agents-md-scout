@@ -13,7 +13,7 @@ from statistics import mean
 from common import RUNS_DIR, ROOT
 
 COLUMNS = ["model", "condition", "run", "language", "repo", "instance_id", "exit_status", "final", "submitted",
-           "patch_lines", "steps", "prompt_tokens", "completion_tokens", "cost_usd", "duration_s", "evaluated",
+           "patch_lines", "steps", "prompt_tokens", "completion_tokens", "duration_s", "evaluated",
            "patch_applied", "resolved", "eval_duration_s"]
 
 
@@ -47,7 +47,7 @@ def main():
     for row in rows:
         groups[(row["model"], row["condition"], row["language"])].append(row)
     print(f"{'model':<20} {'condition':<14} {'language':<8} {'runs':>5} {'not final':>9} {'evaluated':>9} "
-          f"{'resolved':>13} {'steps':>6} {'tokens in':>10} {'cost $':>7} {'minutes':>7}")
+          f"{'resolved':>13} {'steps':>6} {'tokens in':>10} {'tokens out':>10} {'minutes':>7}")
     for (model, condition, language), group in sorted(groups.items()):
         final = [r for r in group if r["final"]]
         evaluated = [r for r in final if r["evaluated"]]
@@ -59,7 +59,7 @@ def main():
 
         print(f"{model:<20} {condition:<14} {language:<8} {len(final):>5} {len(group) - len(final):>9} "
               f"{len(evaluated):>9} {share:>13} {avg('steps'):>6.1f} {avg('prompt_tokens'):>10.0f} "
-              f"{avg('cost_usd'):>7.3f} {avg('duration_s') / 60:>7.1f}")
+              f"{avg('completion_tokens'):>10.0f} {avg('duration_s') / 60:>7.1f}")
     if not rows:
         print("(no runs yet)")
     else:  # how the runs ended: many ContextWindowExceededError mean the served context is too short for the steps
