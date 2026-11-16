@@ -1,4 +1,4 @@
-"""Evaluate patches as SWE-bench does, in Docker (Mac) or Apptainer (bre, which has no Docker); see docs/SOLVER.md.
+"""Evaluate patches as SWE-bench does, in Docker (Mac) or Apptainer (bre, which has no Docker); see solver/README.md.
 
 For each patch: a fresh container of the instance's SWE-bench image, the patch applied with the official harness's
 commands, then the instance's eval script from the dataset (it applies the test patch and runs the tests), graded with

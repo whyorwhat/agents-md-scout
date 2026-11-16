@@ -8,7 +8,7 @@
 #SBATCH --time=03:50:00
 #SBATCH --output=logs/solver-eval-%j.out
 #SBATCH --error=logs/solver-eval-%j.err
-# Evaluate patches in Apptainer on a CPU node, without the model; see docs/SOLVER_CLUSTER.md. The solver job already
+# Evaluate patches in Apptainer on a CPU node, without the model; see solver/SOLVER_CLUSTER.md. The solver job already
 # evaluates each patch after its run: this job is for the gold patches (to check the evaluation on bre) and for
 # patches not evaluated yet. Submit from /scratch/nca-course/$USER/agents-md-scout; the arguments go to
 # solver/evaluate.py:

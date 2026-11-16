@@ -13,7 +13,7 @@ For each issue of [selected_issues.csv](../data/selected_issues.csv), the agent 
 |---|---|
 | Agent | mini-swe-agent 2.4.6, bash only, with the prompt and settings of its SWE-bench config `swebench.yaml` |
 | Model | experiment: **Qwen3.6-27B** ([IDEA.md](../docs/IDEA.md)), served by vLLM on bre. On the Mac: a smaller Qwen served by Ollama (default `qwen3.5:4b`), to test the setup; Qwen3.6-27B does not fit in 24 GB next to Docker. No OpenAI or other paid model |
-| Limits | 75 steps (model calls) per run, as the course template; 60 s per command (`swebench.yaml`); 32,768 tokens of context on both machines. The models are local, so there is no cost cap: the cost of a run is its tokens and its time |
+| Limits | 75 steps (model calls) per run, as the course template; 60 s per command (`swebench.yaml`); 65,536 tokens of context on both machines (the course template's 32,768 stopped the pilot on bre before it submitted: [SOLVER_CLUSTER.md](SOLVER_CLUSTER.md) §5). The models are local, so there is no cost cap: the cost of a run is its tokens and its time |
 | Issues | the 134 of `selected_issues.csv`, read from [swebench_instances.jsonl](../data/swebench_instances.jsonl) |
 | Where the commands run | the issue's SWE-bench image: Docker on the Mac, Apptainer on bre |
 | Runner | [solver/solve_issues.py](solve_issues.py), started by [solve_local.sh](solve_local.sh) on the Mac and [solve_cluster.slurm](solve_cluster.slurm) on bre, with the same agent settings; evaluation [solver/evaluate.py](evaluate.py); summary [solver/summarize.py](summarize.py) |
@@ -36,7 +36,7 @@ Then the agent, with a small Qwen in Ollama (the Ollama app must be running, and
 solver/solve_local.sh --instances gin-gonic__gin-1805            # the arguments go to solve_issues.py
 MODEL=OTHER_QWEN_TAG solver/solve_local.sh --language Go         # another Ollama model with tool calls
 ```
-[solve_local.sh](solve_local.sh) uses the agent settings of the bre job (temperature 1.0, 75 steps, the `hosted_vllm/` provider of litellm: Ollama serves the same OpenAI-compatible API as vLLM). Ollama serves 4,096 tokens of context by default, so the script creates once a variant of the model with the 32,768 of bre (`qwen3.5:4b-ctx32768`, same weights, no extra disk; `CONTEXT=...` to change it). One difference remains: past the context, Ollama cuts the prompt, while vLLM on bre refuses it and the run ends with `ContextWindowExceededError`.
+[solve_local.sh](solve_local.sh) uses the agent settings of the bre job (temperature 1.0, 75 steps, the `hosted_vllm/` provider of litellm: Ollama serves the same OpenAI-compatible API as vLLM). Ollama serves 4,096 tokens of context by default, so the script creates once a variant of the model with the 65,536 of bre (`qwen3.5:4b-ctx65536`, same weights, no extra disk; `CONTEXT=...` to change it). One difference remains: past the context, Ollama cuts the prompt, while vLLM on bre refuses it and the run ends with `ContextWindowExceededError`.
 
 The log prints a `Start` and an `End` line per run; the `End` line gives the exit status, the steps, the size of the patch, the time and whether it was resolved.
 
@@ -94,7 +94,7 @@ To cross-check with the official harness on the Mac, `preds.json` has the format
 ## 6. Outputs
 ```
 data/solver_runs/
-├── MODEL/no_agents_md/run_K/        MODEL: the last part of --model: Qwen3.6-27B (bre), qwen3.5_4b-ctx32768 (Mac)
+├── MODEL/no_agents_md/run_K/        MODEL: the last part of --model: Qwen3.6-27B (bre), qwen3.5_4b-ctx65536 (Mac)
 │   ├── preds.json                   the patches of the final runs, in SWE-bench's format
 │   └── INSTANCE/
 │       ├── trajectory.json          mini's log of the run: every message, command and output (saved after each step)

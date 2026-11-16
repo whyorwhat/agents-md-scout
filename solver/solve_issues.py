@@ -1,5 +1,5 @@
 """Run the coding agent (mini-swe-agent, bash only) on the selected issues, without an instruction file; see
-docs/SOLVER.md (Mac) and docs/SOLVER_CLUSTER.md (bre).
+solver/README.md (Mac) and solver/SOLVER_CLUSTER.md (bre).
 
 Each run is mini's SWE-bench setup (`mini-extra swebench`): the prompt and agent of its swebench.yaml, the
 instance's SWE-bench image with the repo at base_commit in /testbed, and the agent's `git diff` as the submitted
@@ -104,7 +104,7 @@ def solve(instance, run, run_dir: Path, config, args, images: Images):
             if project_visible(env):
                 _stop.set()
                 raise RuntimeError(f"the container can see {ROOT}, which holds the gold patches: see "
-                                   "docs/SOLVER_CLUSTER.md (If something fails)")
+                                   "solver/SOLVER_CLUSTER.md (If something fails)")
             # swebench.yaml sources /root/.bashrc before each command (BASH_ENV) to activate the conda env of the
             # Python images. In the Multilingual images that file activates a conda that is not installed: its error
             # would come first in every output, so mini would never see the submission. Drop it when it fails.

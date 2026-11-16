@@ -1,5 +1,5 @@
 #!/bin/bash
-# Run the solver on the Mac with a small Qwen served by Ollama, and evaluate each patch in Docker; see docs/SOLVER.md.
+# Run the solver on the Mac with a small Qwen served by Ollama, and evaluate each patch in Docker; see solver/README.md.
 # The agent settings are those of solve_cluster.slurm (temperature 1.0, 75 steps, the same provider and prompt); only
 # the model is smaller, since Qwen3.6-27B does not fit in 24 GB next to Docker. The Mac runs test the setup: the
 # experiment's runs are those of bre, and they go to another folder (data/solver_runs/MODEL/...).
@@ -8,14 +8,14 @@
 #   solver/solve_local.sh --language Go --runs 1 2 3
 # Settings, as environment variables:
 #   MODEL=qwen3.5:4b                   an Ollama model with tool calls (ollama pull MODEL)
-#   CONTEXT=32768                      tokens of context, as MAX_MODEL_LEN in solve_cluster.slurm
+#   CONTEXT=65536                      tokens of context, as MAX_MODEL_LEN in solve_cluster.slurm
 #   OLLAMA_URL=http://localhost:11434  the Ollama server
 #   WORKERS=1                          runs at the same time (Ollama answers one request at a time by default)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 MODEL="${MODEL:-qwen3.5:4b}"
-CONTEXT="${CONTEXT:-32768}"
+CONTEXT="${CONTEXT:-65536}"
 OLLAMA_URL="${OLLAMA_URL:-http://localhost:11434}"
 WORKERS="${WORKERS:-1}"
 

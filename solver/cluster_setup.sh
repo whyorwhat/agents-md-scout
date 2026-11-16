@@ -1,4 +1,4 @@
-# Sourced by solve_cluster.slurm and evaluate_cluster.slurm (see docs/SOLVER_CLUSTER.md): the caches and variables of
+# Sourced by solve_cluster.slurm and evaluate_cluster.slurm (see solver/SOLVER_CLUSTER.md): the caches and variables of
 # the course template, a private temporary directory on the node, the checks before any work, and the solver's
 # Python environment (.venv-solver: mini-swe-agent and swebench, pinned by requirements.txt).
 
@@ -31,12 +31,12 @@ if (( free_gb < MIN_FREE_GB )); then
     echo "Only $free_gb GB free in the node's temporary directory, $MIN_FREE_GB needed (MIN_FREE_GB)"; exit 1
 fi
 
-# Fail fast: the files copied from the Mac are here (docs/SOLVER_CLUSTER.md, section 3).
+# Fail fast: the files copied from the Mac are here (solver/SOLVER_CLUSTER.md, section 3).
 for f in data/selected_issues.csv data/swebench_instances.jsonl generator/apptainer_env.py requirements.txt; do
     [ -f "$f" ] || { echo "No $f: copy it from the Mac"; exit 1; }
 done
 command -v apptainer > /dev/null || { echo "No apptainer on this node"; exit 1; }
-# Optional Docker Hub account (docs/GENERATOR_CLUSTER.md, section 12): 200 image downloads per 6 hours, not 100.
+# Optional Docker Hub account (generator/GENERATOR_CLUSTER.md, section 12): 200 image downloads per 6 hours, not 100.
 if [ -f dockerhub.env ]; then
     set -a; source ./dockerhub.env; set +a
     echo "Docker Hub account: ${APPTAINER_DOCKER_USERNAME:-not set in dockerhub.env}"

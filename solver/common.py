@@ -1,4 +1,4 @@
-"""Code shared by the issue solver (solve_issues.py) and its evaluator (evaluate.py); see docs/SOLVER.md.
+"""Code shared by the issue solver (solve_issues.py) and its evaluator (evaluate.py); see solver/README.md.
 
 The issues come from data/swebench_instances.jsonl (written by export_instances.py), so the runs never download the
 dataset. The agent's commands and the tests run in the instance's SWE-bench image: with Docker on the Mac, with
@@ -172,7 +172,7 @@ def container(runtime, image, config: dict):
 
     config holds mini's environment settings (cwd, timeout, env, ...; see swebench.yaml). With Apptainer the
     commands run as your user, not as root as in Docker: --fakeroot (mini's default) fails on bre in old images (see
-    docs/GENERATOR_CLUSTER.md). --workdir keeps the container's /tmp on disk and --home gives it a home folder on disk:
+    generator/GENERATOR_CLUSTER.md). --workdir keeps the container's /tmp on disk and --home gives it a home folder on disk:
     without it, on bre $HOME was a small in-memory filesystem, and Go's build cache there filled it ("no space left on
     device"), which made the gold patch of gin-gonic__gin-1805 fail (job 34047). --cleanenv keeps the host's
     variables out of the commands.

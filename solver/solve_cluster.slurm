@@ -4,34 +4,36 @@
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --gres=gpu:1
-#SBATCH --cpus-per-task=8
-#SBATCH --mem=64G
+#SBATCH --cpus-per-task=24
+#SBATCH --mem=128G
 #SBATCH --time=03:50:00
 #SBATCH --output=logs/solver-%j.out
 #SBATCH --error=logs/solver-%j.err
 # Run the coding agent on the selected issues without an instruction file, with Qwen3.6-27B (docs/IDEA.md) served by
-# vLLM on the job's GPU, and evaluate each patch; see docs/SOLVER_CLUSTER.md. Adapted from the course template
+# vLLM on the job's GPU, and evaluate each patch; see solver/SOLVER_CLUSTER.md. Adapted from the course template
 # (guides/mini-swe-agent-cluster/run.slurm and eval.sh): same vLLM flags and agent settings, our model.
 # Submit from /scratch/nca-course/$USER/agents-md-scout; the arguments go to solver/solve_issues.py:
 #   sbatch solver/solve_cluster.slurm --instances gin-gonic__gin-1805      # pilot: one issue, one run
-#   sbatch solver/solve_cluster.slurm --runs 1 2 3                         # all 134 issues, 3 runs each
+#   sbatch solver/solve_cluster.slurm --runs 1                             # all 134 issues, one run each
 # A new submission skips the runs that ended, so resubmit the same command after a time limit.
-# Settings, as environment variables (for example WORKERS=6 sbatch solver/solve_cluster.slurm ...):
+# The defaults are the settings chosen with the pilot (solver/SOLVER_CLUSTER.md, section 5): keep them the same for
+# the whole experiment, in both conditions. As environment variables (for example WORKERS=8 sbatch ...):
 #   MODEL=Qwen/Qwen3.6-27B  the model, from /models/hub (Hugging Face name)
-#   WORKERS=4             agent runs at the same time; vLLM serves their requests together
-#   START_DEADLINE=9000   seconds after the start of the runner when no new run starts (the job lasts 13800 s); runs
+#   WORKERS=12            agent runs at the same time (2 CPUs and about 8 GB each); vLLM serves them together
+#   START_DEADLINE=11000  seconds after the start of the runner when no new run starts (the job lasts 13800 s); runs
 #                         still going at the time limit are lost and retried by the next submission
 #   MIN_FREE_GB=40        free space needed in the node's temporary directory
 #   VLLM_VENV=.venv-vllm  environment with vllm 0.32.0, created if missing; .venv-labeling also has it
-#   MAX_MODEL_LEN=32768   context length served, as in the course template
+#   MAX_MODEL_LEN=65536   context length served: the template's 32768 stopped the pilot at step 59, before it
+#                         submitted; with 65536 it submitted at step 49, after at most 51,889 tokens
 #   VLLM_ARGS=            extra flags for vllm serve, e.g. "--gpu-memory-utilization 0.75 --enforce-eager"
 
 MODEL="${MODEL:-Qwen/Qwen3.6-27B}"
-WORKERS="${WORKERS:-4}"
-START_DEADLINE="${START_DEADLINE:-9000}"
+WORKERS="${WORKERS:-12}"
+START_DEADLINE="${START_DEADLINE:-11000}"
 MIN_FREE_GB="${MIN_FREE_GB:-40}"
 VLLM_VENV="${VLLM_VENV:-.venv-vllm}"
-MAX_MODEL_LEN="${MAX_MODEL_LEN:-32768}"
+MAX_MODEL_LEN="${MAX_MODEL_LEN:-65536}"
 VLLM_ARGS="${VLLM_ARGS:-}"
 
 cd "/scratch/nca-course/$USER/agents-md-scout"
