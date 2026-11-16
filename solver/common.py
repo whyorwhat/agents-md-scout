@@ -8,6 +8,7 @@ import copy
 import csv
 import json
 import os
+import re
 import shlex
 import shutil
 import subprocess
@@ -25,6 +26,35 @@ RUNS_DIR = ROOT / "data/solver_runs"
 sys.path.insert(0, str(ROOT / "generator"))  # apptainer_env.py is shared with the generator
 # Set on some clusters for internet access; Apptainer's --cleanenv would otherwise drop them.
 PROXY_VARS = ["http_proxy", "https_proxy", "no_proxy", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY"]
+# Apptainer's own messages, which it prints before the command's output (e.g. "WARNING: ..." or "INFO:    ...")
+APPTAINER_MESSAGE = re.compile(r"^(WARNING|INFO):\s")
+
+
+def strip_apptainer_messages(output: dict) -> dict:
+    """Remove Apptainer's WARNING and INFO lines from the start of a command's output, in place.
+
+    mini recognizes the submission only when the output's first line is COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT. On bre
+    Apptainer printed a warning before every output, so the pilot's agent (job of 16 November, gin-gonic__gin-1805)
+    submitted ten times and was never heard, until the step limit. FATAL lines (real failures) are kept.
+    """
+    lines = output.get("output", "").splitlines(keepends=True)
+    n = 0
+    while n < len(lines) and APPTAINER_MESSAGE.match(lines[n]):
+        n += 1
+    if n:
+        output["output"] = "".join(lines[n:])
+    return output
+
+
+def _apptainer_class():
+    from apptainer_env import ApptainerEnvironment
+
+    class SolverApptainerEnvironment(ApptainerEnvironment):
+        def _check_finished(self, output: dict):
+            # execute() returns this same dict, so the agent sees the output without the messages too
+            super()._check_finished(strip_apptainer_messages(output))
+
+    return SolverApptainerEnvironment
 
 
 def log(message):
@@ -156,10 +186,9 @@ def container(runtime, image, config: dict):
             # The SWE-bench images exist for x86_64 only; on an ARM Mac, Docker runs them emulated
             env = DockerEnvironment(**config, image=image, run_args=["--rm", "--platform", "linux/amd64"])
         else:
-            from apptainer_env import ApptainerEnvironment
             config.pop("interpreter", None)  # the singularity environment always runs bash -c
             (tmp / "home").mkdir()
-            env = ApptainerEnvironment(**config, image=image, executable="apptainer",
+            env = _apptainer_class()(**config, image=image, executable="apptainer",
                                        exec_args=["--contain", "--cleanenv", "--workdir", str(tmp),
                                                   "--home", f"{tmp / 'home'}:{Path.home()}"],
                                        forward_env=PROXY_VARS)
