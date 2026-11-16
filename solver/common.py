@@ -142,8 +142,10 @@ def container(runtime, image, config: dict):
 
     config holds mini's environment settings (cwd, timeout, env, ...; see swebench.yaml). With Apptainer the
     commands run as your user, not as root as in Docker: --fakeroot (mini's default) fails on bre in old images (see
-    docs/GENERATOR_CLUSTER.md). --workdir keeps the container's /tmp and $HOME on disk instead of a 64 MB in-memory
-    filesystem, and --cleanenv keeps the host's variables out of the commands.
+    docs/GENERATOR_CLUSTER.md). --workdir keeps the container's /tmp on disk and --home gives it a home folder on disk:
+    without it, on bre $HOME was a small in-memory filesystem, and Go's build cache there filled it ("no space left on
+    device"), which made the gold patch of gin-gonic__gin-1805 fail (job 34047). --cleanenv keeps the host's
+    variables out of the commands.
     """
     config = {k: copy.deepcopy(v) for k, v in config.items() if k != "environment_class"}  # changed per container
     tmp = Path(tempfile.mkdtemp(prefix="solver-container-"))
@@ -156,8 +158,10 @@ def container(runtime, image, config: dict):
         else:
             from apptainer_env import ApptainerEnvironment
             config.pop("interpreter", None)  # the singularity environment always runs bash -c
+            (tmp / "home").mkdir()
             env = ApptainerEnvironment(**config, image=image, executable="apptainer",
-                                       exec_args=["--contain", "--cleanenv", "--workdir", str(tmp)],
+                                       exec_args=["--contain", "--cleanenv", "--workdir", str(tmp),
+                                                  "--home", f"{tmp / 'home'}:{Path.home()}"],
                                        forward_env=PROXY_VARS)
         env.runtime = runtime
         yield env
