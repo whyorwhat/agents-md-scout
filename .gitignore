@@ -8,3 +8,5 @@ data/labeled_graphs_cluster/
 data/generated_agents_md/
 data/generated_agents_md_cluster/
 data/graphify_labeled/
+data/solver_runs/
+data/solver_runs_cluster/
