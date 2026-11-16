@@ -8,9 +8,9 @@ course rules of [GENERATOR_CLUSTER.md](GENERATOR_CLUSTER.md) §1 apply: ssh and 
 `/scratch/nca-course/$USER`, one person of the group on the cluster at a time, at most 4 hours per job, models only
 from `/models`, clean up at the end.
 
-**Status (16 November 2026).** Not run on bre yet. The runner and the evaluation are tested on the Mac with Docker
-([SOLVER.md](SOLVER.md)); the Apptainer parts reuse the generator's [apptainer_env.py](../generator/apptainer_env.py),
-which works on bre (generator jobs 31226 and 31263), but the solver's jobs are new. On 16 November `/models/hub` on
+**Status (16 November 2026).** The gold-patch check (§4) is complete on bre: **134 of 134 resolved**, after two fixes
+of the setup (§4, *What the check found*). The agent has
+not run on bre yet (pilot, §5). On 16 November `/models/hub` on
 bre had `models--Qwen--Qwen3.6-27B` (and `Qwen3.8-27B`, `Qwen3-VL-235B-A22B-Instruct-FP8`,
 `perplexity-ai/pplx-decider-v1.3`). Update this file with what you observe.
 
@@ -73,6 +73,14 @@ No key is needed: the model runs on the job's GPU. The jobs load `dockerhub.env`
 ([GENERATOR_CLUSTER.md](GENERATOR_CLUSTER.md) §12, step 4), which raises Docker Hub's download limit (§9).
 
 ## 4. Check the evaluation with the gold patches
+**What it is.** Each issue comes with the tests of the pull request that fixed it: the `FAIL_TO_PASS` tests fail on
+the original code and pass once the issue is fixed, the `PASS_TO_PASS` tests passed before and must keep passing. An
+issue is solved when all of them pass ([SOLVER.md](SOLVER.md) §5). This check applies the real fix of each issue
+(its *gold patch*, from the dataset) and runs those tests, with no model and no agent. The real fix is correct, so
+every issue should come out resolved: one that does not shows a problem of the setup on bre, which would also make
+the agent's patches fail. Only once all of them pass does a failed agent patch mean that the agent did not solve the
+issue.
+
 First, on a CPU node and without the model: the gold patch of every issue should be resolved. This checks the
 images, Apptainer and the grading on bre before any agent run. **Cluster terminal**, from the workspace; check first
 that no job of your group is queued or running:
@@ -92,7 +100,26 @@ makes the issue unsolvable on bre for any agent. Decide with the course staff wh
 leave the issue out of the analysis, and write it down here.
 
 134 image downloads: without a Docker Hub account they exceed the 100 per 6 hours, so the last ones fail with
-`429 Too Many Requests` (§11); resubmit the same command a few hours later, the issues done are skipped.
+`429 Too Many Requests` (§11); resubmit the same command a few hours later, the issues done are skipped. A rerun
+skips every issue with an `EVAL.json`, resolved or not; to evaluate one again (after a fix), add `--redo` and
+`--instances ID ...`.
+
+**What the check found (16 November).** Two problems of the setup on bre, both fixed in the solver's code; they
+affected the agent's runs as well as the evaluations:
+
+| Job | Result | Cause | Fix |
+|---|---|---|---|
+| 34047 | gin-gonic__gin-1805 not resolved: all its tests passed, but the test command exited with 1 | Go could not write its build cache (`no space left on device`): in Apptainer, `$HOME` was a small in-memory folder | each container gets a home folder on the node's disk (`--home`, in [common.py](../solver/common.py)); resolved in job 34056 |
+| 34057 | 129 of 131 resolved; redis__redis-10095 and redis__redis-11279 not resolved | `couldn't open socket: address already in use`: the test suites of redis and valkey always use port 21079, and Apptainer's containers share the node's network (Docker's do not), so two redis evaluations at the same time collide | the evaluations of redis and valkey issues take turns, and the solver interleaves the issues across repos so that two redis or valkey agents rarely run at the same time ([evaluate.py](../solver/evaluate.py), [solve_issues.py](../solver/solve_issues.py)) |
+| 34057 | valkey-io__valkey-790, -928 and -1842 not evaluated | the image download was refused (probably Docker Hub's limit, §9) | retried |
+
+The 5 issues of the last two rows were redone with
+`sbatch solver/evaluate_cluster.slurm --gold --redo --instances redis__redis-10095 redis__redis-11279 valkey-io__valkey-790 valkey-io__valkey-928 valkey-io__valkey-1842`:
+after it, all **134 of 134 resolved**, both redis issues included. The evaluation on bre is checked for every issue.
+
+One limit remains: two redis or valkey **agents** running at the same time can still collide when both run the test
+suite (the interleaving makes it rare, mostly towards the end of a full run). The agent then sees `address already
+in use` and may retry; it is the same in both conditions.
 
 ## 5. Pilot: one issue with the model
 **Cluster terminal:**
@@ -215,3 +242,5 @@ For the rest of the workspace (caches, generator files) see [GENERATOR_CLUSTER.m
 | `... (not final: retried by the next invocation)` with `APIConnectionError` or similar | the model server stopped or did not answer | check `logs/vllm-solver-JOB_ID.out` |
 | `DUE TO TIME LIMIT` or `TIMEOUT` in `sacct` | expected for a long run | resubmit the same command (§6) |
 | gold patches `NOT resolved` | the environment on bre differs from SWE-bench's Docker (often: not root) | §4 |
+| `no space left on device` under `/home/...` in `test_output.txt` or `trajectory.json` | an old `common.py`, from before containers got a home folder on disk | copy the current `solver/common.py` (§3) and redo with `--redo` |
+| `couldn't open socket: address already in use` in a redis or valkey `test_output.txt` | an old `evaluate.py`, from before redis and valkey evaluations took turns | copy the current `solver/evaluate.py` and `solver/solve_issues.py` (§3) and redo with `--redo` |

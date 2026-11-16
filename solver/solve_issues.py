@@ -28,12 +28,13 @@ import tempfile
 import threading
 import time
 import traceback
-from collections import Counter
+from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
+from itertools import zip_longest
 from pathlib import Path
 
 from common import RUNS_DIR, ROOT, Images, container, load_instances, log, project_visible
-from evaluate import EVAL_TIMEOUT, evaluate
+from evaluate import EVAL_TIMEOUT, evaluate, port_family
 
 CONDITION = "no_agents_md"
 # Exit statuses of a run that ended by itself: a new run would be another sample, not a retry. The others (an error
@@ -179,7 +180,14 @@ def main():
     config = build_config(args)
     model_tag = re.sub(r"[^A-Za-z0-9._-]", "_", args.model.split("/")[-1])
     root = args.output.resolve() / model_tag / CONDITION
-    items = [(instance, run) for instance in instances for run in args.runs]  # instance-major: one image at a time
+    # Issues interleaved across repos (one of each repo in turn), so that the runs going on at the same time are
+    # rarely of the same repo: the agents of two redis or valkey issues could otherwise run their tests together on
+    # the same fixed port (evaluate.port_lock). The runs of an issue stay together, so its image is fetched once.
+    by_family = defaultdict(list)
+    for instance in instances:
+        by_family[port_family(instance["repo"])].append(instance)
+    interleaved = [i for group in zip_longest(*by_family.values()) for i in group if i is not None]
+    items = [(instance, run) for instance in interleaved for run in args.runs]
     todo = [(i, r) for i, r in items if args.redo or not is_done(root / f"run_{r}" / i["instance_id"])]
     log(f"{len(todo)} runs to do ({len(items) - len(todo)} already ended) on {len(instances)} issues, "
         f"{args.model}, {args.runtime}, {args.workers} at a time, step limit {args.step_limit}, "

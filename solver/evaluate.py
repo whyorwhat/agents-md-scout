@@ -11,8 +11,10 @@ Usage:
   python solver/evaluate.py --gold [--language Go] [--instances ID ...]
 """
 import argparse
+import contextlib
 import json
 import tempfile
+import threading
 import time
 import traceback
 from collections import Counter
@@ -23,6 +25,23 @@ from common import RUNS_DIR, ROOT, Images, container, load_instances, log, put_f
 
 GOLD_DIR = RUNS_DIR / "gold"
 EVAL_TIMEOUT = 1800  # seconds for the eval script, as the official harness (--timeout)
+# The test suites of redis and valkey (a fork of redis) always listen on port 21079. Apptainer's containers share the
+# node's network, unlike Docker's, so two of them at the same time collide ("couldn't open socket: address already in
+# use") and the patch counts as not resolved: on bre the gold patches of redis-10095 and redis-11279 failed so (job
+# 34057). Their evaluations take turns.
+_port_locks = {"redis": threading.Lock()}
+
+
+def port_family(repo) -> str:
+    """The repos whose tests use the same fixed port; elsewhere the repo itself."""
+    return "redis" if repo in ("redis/redis", "valkey-io/valkey") else repo
+
+
+def port_lock(instance, runtime):
+    family = port_family(instance["repo"])
+    if runtime == "apptainer" and family in _port_locks:
+        return _port_locks[family]
+    return contextlib.nullcontext()
 
 
 def evaluate(instance, patch, runtime, image, out_dir: Path, timeout=EVAL_TIMEOUT) -> dict:
@@ -60,7 +79,8 @@ def evaluate(instance, patch, runtime, image, out_dir: Path, timeout=EVAL_TIMEOU
             if not report["patch_successfully_applied"]:
                 report["apply_output"] = result["output"][-5000:]
             else:
-                result = env.execute({"command": "/bin/bash /swebench_eval/eval.sh"}, timeout=timeout)
+                with port_lock(instance, runtime):
+                    result = env.execute({"command": "/bin/bash /swebench_eval/eval.sh"}, timeout=timeout)
                 output = result["output"]
                 if result.get("extra", {}).get("exception_type") == "TimeoutExpired":
                     report["timed_out"] = True
