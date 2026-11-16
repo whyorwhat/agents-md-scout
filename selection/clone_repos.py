@@ -33,8 +33,8 @@ REPOS = [
 
 def main():
     shallow = "--shallow" in sys.argv[1:]
-    dest_root = Path(__file__).resolve().parent
-    dest_root.mkdir(exist_ok=True)
+    dest_root = Path(__file__).resolve().parent.parent / "repos"
+    dest_root.mkdir(exist_ok=True)  # repos/ holds the clones
 
     failed = []
     for repo in REPOS:

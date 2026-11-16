@@ -34,7 +34,7 @@ export PYTHONUNBUFFERED=1
 command -v graphify >/dev/null
 command -v vllm >/dev/null
 command -v mini >/dev/null
-python scripts/label_all_graphify.py --check-only
+python labeling/label_all_graphify.py --check-only
 python -c 'import importlib.metadata as m; assert m.version("graphifyy") == "0.9.102", "Install graphifyy==0.9.102"'
 
 # Resolve refs/main, as in the course eval.sh; never select an arbitrary snapshot.
@@ -88,7 +88,7 @@ mini -c mini.yaml --model-class litellm --environment-class local \
     -c model.model_kwargs.temperature=0 \
     -c model.model_kwargs.max_tokens=2048 \
     -c agent.step_limit=6 -c environment.timeout=13800 \
-    -t "$(cat scripts/label_graphs_task.md)" -y --exit-immediately -l 0 \
+    -t "$(cat labeling/label_graphs_task.md)" -y --exit-immediately -l 0 \
     -o "logs/mini-labeling-$SLURM_JOB_ID.json"
 # The agent's final message is not proof of coverage; validate independently.
-python scripts/label_all_graphify.py --output-dir "$LABEL_OUTPUT" --verify-complete
+python labeling/label_all_graphify.py --output-dir "$LABEL_OUTPUT" --verify-complete

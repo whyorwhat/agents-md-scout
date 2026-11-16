@@ -3,10 +3,10 @@
 ## Working workflow and observed status
 
 **Labeling is working on the cluster (15 November 2026).** Use
-[run_graphify_labeling_all.slurm](../run_graphify_labeling_all.slurm) for all 134
+[labeling/graphify_all.slurm](graphify_all.slurm) for all 134
 selected issue/base-commit graphs. It starts a local Qwen3.8-27B vLLM server, then
 mini-SWE-agent launches the deterministic
-[labeling runner](../scripts/label_all_graphify.py) using native `graphify label`.
+[labeling runner](label_all_graphify.py) using native `graphify label`.
 
 Observed in the user's cluster screenshots:
 
@@ -38,7 +38,7 @@ Unix account is `beltrl`; `$USER` must expand there, not on the Mac. A prompt sh
 ```bash
 cd "/scratch/nca-course/$USER/agents-md-scout"
 mkdir -p logs
-sbatch run_graphify_labeling_all.slurm
+sbatch labeling/graphify_all.slurm
 ```
 
 Record the returned job ID. Submit only one labeling job at a time, and coordinate
@@ -170,7 +170,7 @@ same submission command each time:
 
 ```bash
 cd "/scratch/nca-course/$USER/agents-md-scout"
-sbatch run_graphify_labeling_all.slurm
+sbatch labeling/graphify_all.slurm
 ```
 
 Use the **new job ID** in subsequent status/log commands. The runner verifies saved
@@ -202,7 +202,7 @@ submit with:
 
 ```bash
 # Only if a 12-hour allocation is authorized and supported by the cluster:
-sbatch --time=12:00:00 run_graphify_labeling_all.slurm
+sbatch --time=12:00:00 labeling/graphify_all.slurm
 ```
 
 Changing the file or using `sbatch --time` affects a new submission, not job 32890
@@ -222,7 +222,7 @@ thinking. The local model alias is `cluster-qwen`.
 The job adapts the supplied `template_nca_cluster.zip`; its `run.slurm` and
 `eval.sh` matched the checked-in [course template](../guides/mini-swe-agent-cluster/).
 The benchmark workload is replaced with the
-[labeling task](../scripts/label_graphs_task.md). mini orchestrates the command;
+[labeling task](label_graphs_task.md). mini orchestrates the command;
 Graphify constructs prompts and Qwen generates community names. The OpenAI backend
 is the protocol for localhost vLLM with a dummy credential, not a paid OpenAI model.
 No private API key is required.
@@ -240,7 +240,7 @@ After mini exits, the job independently verifies all completion markers and hash
 To run that final verification manually without model calls:
 
 ```bash
-.venv-labeling/bin/python scripts/label_all_graphify.py \
+.venv-labeling/bin/python labeling/label_all_graphify.py \
   --output-dir data/graphify_labeled/all --verify-complete
 ```
 
@@ -259,9 +259,9 @@ job scripts or inputs while a run is in progress.
 ```bash
 cd /Users/luca/Documents/Master/Semester3/NCA/agents-md-scout
 R=bre.usi.ch:/scratch/nca-course/beltrl/agents-md-scout
-ssh -o User=beltrl@usi.ch bre.usi.ch 'mkdir -p /scratch/nca-course/beltrl/agents-md-scout/{scripts,data/graphs,logs}'
-scp -o User=beltrl@usi.ch run_graphify_labeling_all.slurm "$R/"
-scp -o User=beltrl@usi.ch scripts/label_all_graphify.py scripts/label_graphs_task.md "$R/scripts/"
+ssh -o User=beltrl@usi.ch bre.usi.ch 'mkdir -p /scratch/nca-course/beltrl/agents-md-scout/{labeling,data/graphs,logs}'
+scp -o User=beltrl@usi.ch labeling/graphify_all.slurm "$R/"
+scp -o User=beltrl@usi.ch labeling/label_all_graphify.py labeling/label_graphs_task.md "$R/labeling/"
 scp -o User=beltrl@usi.ch data/selected_issues.csv data/graphify_results.csv "$R/data/"
 rsync -av -e 'ssh -o User=beltrl@usi.ch' data/graphs/ "$R/data/graphs/"
 ```
@@ -276,8 +276,8 @@ The 12–13 November attempts used the old workspace `/scratch/beltrl/agents-md-
 | Attempt | Script/job | Result recorded at the time |
 |---|---|---|
 | Interactive GPU shell | `srun`, job 28427 | Pending for Priority; no inference observed. |
-| Custom Python client | [run_labeling.slurm](../run_labeling.slurm), job 29700 | Pending for Resources; successful labeling was not established. Writes to `data/labeled_graphs_cluster/`. |
-| Native single-Gin trial | [run_graphify_labeling.slurm](../run_graphify_labeling.slurm), job 30079 | Submission confirmed; successful inference/output validation was not established. Writes to `data/graphify_labeled/gin-gonic__gin-1805-JOB_ID/`. |
+| Custom Python client | [labeling/custom_client.slurm](custom_client.slurm), job 29700 | Pending for Resources; successful labeling was not established. Writes to `data/labeled_graphs_cluster/`. |
+| Native single-Gin trial | [labeling/graphify_one.slurm](graphify_one.slurm), job 30079 | Submission confirmed; successful inference/output validation was not established. Writes to `data/graphify_labeled/gin-gonic__gin-1805-JOB_ID/`. |
 
 These trials did not establish a working full labeling workflow. Use the all-graphs
 script documented above; the old ten-minute jobs and old scratch path are not the

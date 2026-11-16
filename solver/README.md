@@ -1,5 +1,5 @@
 # Solver
-Everything about the solver, the coding agent that tries to solve the issues (mini-swe-agent, bash only, with the model chosen in [IDEA.md](IDEA.md)). For the generator of the instruction files, see [GENERATOR.md](GENERATOR.md). This file covers the runs on the Mac; the experiment's runs are on the USI bre cluster, see [SOLVER_CLUSTER.md](SOLVER_CLUSTER.md).
+Everything about the solver, the coding agent that tries to solve the issues (mini-swe-agent, bash only, with the model chosen in [IDEA.md](../docs/IDEA.md)). For the generator of the instruction files, see [GENERATOR.md](../generator/README.md). This file covers the runs on the Mac; the experiment's runs are on the USI bre cluster, see [SOLVER_CLUSTER.md](SOLVER_CLUSTER.md).
 
 **Status (16 November 2026).** Only the condition without an instruction file is implemented (folder `no_agents_md`). Tested on the Mac with Docker on `gin-gonic__gin-1805` and `django__django-14404`: the gold patches resolve both, a scripted agent that applies the fix is resolved and one that submits an unrelated edit is not, and a real model (`qwen3.5:4b` in Ollama) runs until the step limit (§3 for the times). Not run on bre yet.
 
@@ -12,11 +12,11 @@ For each issue of [selected_issues.csv](../data/selected_issues.csv), the agent 
 | | |
 |---|---|
 | Agent | mini-swe-agent 2.4.6, bash only, with the prompt and settings of its SWE-bench config `swebench.yaml` |
-| Model | experiment: **Qwen3.6-27B** ([IDEA.md](IDEA.md)), served by vLLM on bre. On the Mac: a smaller Qwen served by Ollama (default `qwen3.5:4b`), to test the setup; Qwen3.6-27B does not fit in 24 GB next to Docker. No OpenAI or other paid model |
+| Model | experiment: **Qwen3.6-27B** ([IDEA.md](../docs/IDEA.md)), served by vLLM on bre. On the Mac: a smaller Qwen served by Ollama (default `qwen3.5:4b`), to test the setup; Qwen3.6-27B does not fit in 24 GB next to Docker. No OpenAI or other paid model |
 | Limits | 75 steps (model calls) per run, as the course template; 60 s per command (`swebench.yaml`); 32,768 tokens of context on both machines. The models are local, so there is no cost cap: the cost of a run is its tokens and its time |
 | Issues | the 134 of `selected_issues.csv`, read from [swebench_instances.jsonl](../data/swebench_instances.jsonl) |
 | Where the commands run | the issue's SWE-bench image: Docker on the Mac, Apptainer on bre |
-| Runner | [solver/solve_issues.py](../solver/solve_issues.py), started by [solve_local.sh](../solver/solve_local.sh) on the Mac and [solve_cluster.slurm](../solver/solve_cluster.slurm) on bre, with the same agent settings; evaluation [solver/evaluate.py](../solver/evaluate.py); summary [solver/summarize.py](../solver/summarize.py) |
+| Runner | [solver/solve_issues.py](solve_issues.py), started by [solve_local.sh](solve_local.sh) on the Mac and [solve_cluster.slurm](solve_cluster.slurm) on bre, with the same agent settings; evaluation [solver/evaluate.py](evaluate.py); summary [solver/summarize.py](summarize.py) |
 | Output | `data/solver_runs/MODEL/no_agents_md/run_K/INSTANCE/` (not tracked by git) |
 
 ## 2. Setup
@@ -36,7 +36,7 @@ Then the agent, with a small Qwen in Ollama (the Ollama app must be running, and
 solver/solve_local.sh --instances gin-gonic__gin-1805            # the arguments go to solve_issues.py
 MODEL=OTHER_QWEN_TAG solver/solve_local.sh --language Go         # another Ollama model with tool calls
 ```
-[solve_local.sh](../solver/solve_local.sh) uses the agent settings of the bre job (temperature 1.0, 75 steps, the `hosted_vllm/` provider of litellm: Ollama serves the same OpenAI-compatible API as vLLM). Ollama serves 4,096 tokens of context by default, so the script creates once a variant of the model with the 32,768 of bre (`qwen3.5:4b-ctx32768`, same weights, no extra disk; `CONTEXT=...` to change it). One difference remains: past the context, Ollama cuts the prompt, while vLLM on bre refuses it and the run ends with `ContextWindowExceededError`.
+[solve_local.sh](solve_local.sh) uses the agent settings of the bre job (temperature 1.0, 75 steps, the `hosted_vllm/` provider of litellm: Ollama serves the same OpenAI-compatible API as vLLM). Ollama serves 4,096 tokens of context by default, so the script creates once a variant of the model with the 32,768 of bre (`qwen3.5:4b-ctx32768`, same weights, no extra disk; `CONTEXT=...` to change it). One difference remains: past the context, Ollama cuts the prompt, while vLLM on bre refuses it and the run ends with `ContextWindowExceededError`.
 
 The log prints a `Start` and an `End` line per run; the `End` line gives the exit status, the steps, the size of the patch, the time and whether it was resolved.
 
@@ -76,7 +76,7 @@ It is mini's SWE-bench setup (`mini-extra swebench`, used by the course template
 On Docker the agent's commands run as root; on Apptainer as your user (see [SOLVER_CLUSTER.md](SOLVER_CLUSTER.md) §1). All the experiment's runs are on bre, so the two conditions are run the same way.
 
 ## 5. Evaluation
-[evaluate.py](../solver/evaluate.py) does what SWE-bench's harness does (`run_instance` in `swebench.harness.run_evaluation`), with Docker or Apptainer (the official harness needs Docker, which bre does not have):
+[evaluate.py](evaluate.py) does what SWE-bench's harness does (`run_instance` in `swebench.harness.run_evaluation`), with Docker or Apptainer (the official harness needs Docker, which bre does not have):
 1. a fresh container of the issue's image
 2. the patch applied with the harness's commands, in order: `git apply --verbose`, `--3way`, `--reject`, then `patch --fuzz=5`. An empty or unappliable patch is not resolved and the tests are not run
 3. the issue's eval script from the dataset: it applies the test patch and runs the tests, with 1800 s at most
@@ -117,7 +117,7 @@ python solver/summarize.py
 One line per model, condition and language: final runs, runs still to retry, evaluated, resolved (and their share of the evaluated), and means of steps, input and output tokens and minutes; then the exit statuses of each group and the gold-patch check. It writes `data/solver_runs/summary.csv`, one row per run, for the analysis.
 
 ## 8. Next: the condition with AGENTS.md
-Not implemented yet. What it has to change, and only this, so that the two conditions differ only by the file (see [IDEA.md](IDEA.md)):
+Not implemented yet. What it has to change, and only this, so that the two conditions differ only by the file (see [IDEA.md](../docs/IDEA.md)):
 - copy `data/generated_agents_md/INSTANCE/AGENTS.md` to `/testbed/AGENTS.md` before the agent starts. As an untracked file it stays out of the agent's `git diff`, and the evaluation starts from a fresh container without it
 - mention the file in the prompt
 - write to `data/solver_runs/MODEL/agents_md/` instead of `no_agents_md/`, with the same model, limits and runs

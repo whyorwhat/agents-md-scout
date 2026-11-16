@@ -1,6 +1,6 @@
 # Generator on USI bre
 
-How to run the AGENTS.md generator of [GENERATOR.md](GENERATOR.md) on the USI bre cluster: one instance per job
+How to run the AGENTS.md generator of [GENERATOR.md](README.md) on the USI bre cluster: one instance per job
 (§3 to §10), or all the instances with a job array (§12). It follows the course guides in [guides/](../guides/):
 [usi-bre.md](../guides/usi-bre.md),
 [mini-swe-agent-cluster.md](../guides/mini-swe-agent-cluster.md) and the job template
@@ -14,10 +14,10 @@ run in Apptainer instead of Docker, in the instance's SWE-bench image.
 - `django__django-14404` works with its SWE-bench image and the report from before the labeling: job 31263 wrote
   `AGENTS.md`. It was run to measure the costs of a large instance: its graph report is the largest, and django is
   the repo with the most files and instances. §11 uses both runs to estimate the full run.
-- The job array for all the instances, [generate_all.slurm](../generator/generate_all.slurm) (§12), is not run yet.
+- The job array for all the instances, [generate_all.slurm](generate_all.slurm) (§12), is not run yet.
 - The two jobs before 31226 failed. Job 30105: `--fakeroot` failed in `golang:1.12`; the runner and the job script no
   longer use it. Job 30115: every agent command failed because Apptainer could not mount the sandbox at `/work`,
-  which does not exist in the image; [apptainer_env.py](../generator/apptainer_env.py) now creates it. Its final copy
+  which does not exist in the image; [apptainer_env.py](apptainer_env.py) now creates it. Its final copy
   to `/projects` also failed: `/projects` does not exist on bre.
 
 ## 1. Course rules that apply here
@@ -37,12 +37,12 @@ From the course guides:
 
 ## 2. What changes compared with the Mac and the course template
 
-| | Mac ([GENERATOR.md](GENERATOR.md)) | bre (this file) |
+| | Mac ([GENERATOR.md](README.md)) | bre (this file) |
 |---|---|---|
-| Runner, prompt, model, cost cap | [generate_agents_md.py](../generator/generate_agents_md.py), [generate_agents_md.md](../generator/generate_agents_md.md), `openai/gpt-6-luna`, $1 | the same, with a cost cap of $0.025 per instance (`COST_LIMIT` in the job scripts) |
+| Runner, prompt, model, cost cap | [generate_agents_md.py](generate_agents_md.py), [generate_agents_md.md](generate_agents_md.md), `openai/gpt-6-luna`, $1 | the same, with a cost cap of $0.025 per instance (`COST_LIMIT` in the job scripts) |
 | Input | `data/labeled_graphs/INSTANCE/GRAPH_REPORT.md` (or another report with `--report`), the repo in `repos/` at `base_commit` | `data/labeled_graphs_cluster/INSTANCE/graphify-out/GRAPH_REPORT.md`, the layout of the cluster labeling output, copied to bre (the job clones the repo). With `unlabeled` (§6), `data/graphs/INSTANCE/GRAPH_REPORT.md` |
 | Agent's commands run in | Docker (`--image`) or the host | Apptainer: `--runtime apptainer --image swebench`, the instance's SWE-bench image, downloaded from Docker Hub by each job |
-| Started by | `python generator/generate_agents_md.py ...` in a terminal | Slurm batch job [generate_agents_md.slurm](../generator/generate_agents_md.slurm) |
+| Started by | `python generator/generate_agents_md.py ...` in a terminal | Slurm batch job [generate_agents_md.slurm](generate_agents_md.slurm) |
 
 The job script is adapted from the course template. It keeps `module load uv/0.12.7`, Python 3.12 in `.venv`, the uv
 caches in `/scratch/nca-course/$USER` (`UV_CACHE_DIR`, `UV_PYTHON_INSTALL_DIR`), the setup inside the job,
@@ -69,7 +69,7 @@ uses for that instance (for the Python repos, a conda environment called `testbe
 installed dependencies use the copy and the image's git history stays hidden.
 
 **Apptainer.** Like the template, the runner uses mini-swe-agent's singularity environment with the `apptainer`
-executable. It goes through a small subclass ([apptainer_env.py](../generator/apptainer_env.py)) that adds:
+executable. It goes through a small subclass ([apptainer_env.py](apptainer_env.py)) that adds:
 - the system variables the prompt of `mini.yaml` needs; the template's `swebench.yaml` does not use them
 - the folders `/work` and your home inside the writable sandbox, which Apptainer cannot create itself (job 30115)
 - in the Python images, the `testbed` conda environment first on `PATH`. The images activate it only for root, in
@@ -210,7 +210,7 @@ node's temporary directory (for django about 1.2 GB compressed).
 `COST_LIMIT=0.05 sbatch -p batch generator/generate_agents_md.slurm ...`. mini checks the cap before each model
 call, so a run can end slightly above it (by one call). If the cap stops the agent before it writes `AGENTS.md`, the
 run produces no `AGENTS.md`. Cluster tariffs are unknown (the budget is $15, see
-[CLUSTER_LABELING.md](CLUSTER_LABELING.md) §5): the time limit caps the runtime, not the dollars. §8 says where to
+[CLUSTER_LABELING.md](../labeling/CLUSTER_LABELING.md) §5): the time limit caps the runtime, not the dollars. §8 says where to
 read each cost of a run; §11 estimates the costs of all 134 instances.
 
 ## 7. Follow the job
@@ -236,7 +236,7 @@ container is broken: cancel the job (`scancel JOB_ID`) and look it up in §10. I
 first `python` command the agent runs works (no `ModuleNotFoundError` for the repo's dependencies). The `.err` log
 always shows `Warning: Input is not a terminal (fd=0).`, which is harmless.
 
-What the [job script](../generator/generate_agents_md.slurm) does:
+What the [job script](generate_agents_md.slurm) does:
 1. loads uv, sets the caches and variables as in the template, and creates a private temporary directory on the
    node, deleted at the end (also when the time limit stops the job); the image download cache goes there
 2. checks that the instance is in `data/selected_issues.csv` and that its report exists
@@ -251,7 +251,7 @@ What the [job script](../generator/generate_agents_md.slurm) does:
 
 ## 8. Get the results
 
-The output (`AGENTS.md`, `trajectory.json`, `COMPLETE.json`, as in [GENERATOR.md](GENERATOR.md) §5) is in the workspace,
+The output (`AGENTS.md`, `trajectory.json`, `COMPLETE.json`, as in [GENERATOR.md](README.md) §5) is in the workspace,
 in `/scratch/nca-course/$USER/agents-md-scout/data/generated_agents_md/INSTANCE/`. If `/projects/nca-course` exists,
 the job also copies it to `/projects/nca-course/$USER/agents-md-scout/generated_agents_md/`. A new run of the same
 instance replaces both. `COMPLETE.json` records which report the agent got (`"report"`).
@@ -267,7 +267,7 @@ scp -r -o User=$U@usi.ch "bre.usi.ch:/scratch/nca-course/$U/agents-md-scout/data
 scp -o User=$U@usi.ch "bre.usi.ch:/scratch/nca-course/$U/agents-md-scout/logs/generator-JOB_ID.*" "data/generated_agents_md_cluster/$I/"
 ```
 
-To count the reads of the report, run the command of [GENERATOR.md](GENERATOR.md) §6 on
+To count the reads of the report, run the command of [GENERATOR.md](README.md) §6 on
 `data/generated_agents_md_cluster/INSTANCE/trajectory.json`.
 
 **Where to read the costs of a run:**
@@ -308,8 +308,8 @@ du -sh "/scratch/nca-course/$USER"
 | `OpenAI API not reachable from this node` | the compute node has no internet | ask the course staff (the template installs packages inside the job, so the nodes should have it) |
 | an error in `uv pip install` or `git clone` | no internet, or the disk quota is full | check with `du -sh` as in §9, then ask the course staff |
 | `Error building image` (in mini's log, before any model call) | mini could not download or unpack the image | check the free space printed at the start of the log (`No space left on device` means the node's temporary directory is too small) and the internet access; ask the course staff with the log |
-| `FATAL: exec /.singularity.d/libs/fakeroot failed: a shared library is likely missing in the image` | `--fakeroot` in an old runner (job 30105) | copy the current [generate_agents_md.py](../generator/generate_agents_md.py) to bre (§4) |
-| `can't create /work destination automatically` and `destination /work doesn't exist in container` as output of every agent command | an old [apptainer_env.py](../generator/apptainer_env.py) (job 30115) | copy the current `apptainer_env.py` to bre (§4) |
+| `FATAL: exec /.singularity.d/libs/fakeroot failed: a shared library is likely missing in the image` | `--fakeroot` in an old runner (job 30105) | copy the current [generate_agents_md.py](generate_agents_md.py) to bre (§4) |
+| `can't create /work destination automatically` and `destination /work doesn't exist in container` as output of every agent command | an old [apptainer_env.py](apptainer_env.py) (job 30115) | copy the current `apptainer_env.py` to bre (§4) |
 | other `FATAL` or `WARNING` lines from Apptainer as output of the agent's commands | the writable sandbox does not work on the node | cancel the job (`scancel JOB_ID`), then ask the course staff with the log |
 | `ModuleNotFoundError` for the repo's dependencies, or a Python version different from the repo's, in a Python repo | the `testbed` conda environment is not on `PATH` | check that bre has the current `apptainer_env.py` (§4); otherwise paste the log |
 | `Read-only file system` or `Permission denied` in the first commands of `trajectory.json` | the container sandbox is not writable without `--fakeroot` | cancel the job (`scancel JOB_ID`) and ask the course staff |
@@ -352,7 +352,7 @@ $0.13 without the cap), is stopped by the cap, possibly before it writes `AGENTS
 of $1 the hard cap would be $134.
 
 The main unknown is the size of the labeled reports. The labeling now uses graphify's `label` command with
-`--min-community-size=0` ([CLUSTER_LABELING.md](CLUSTER_LABELING.md)), which adds the thin communities that the
+`--min-community-size=0` ([CLUSTER_LABELING.md](../labeling/CLUSTER_LABELING.md)), which adds the thin communities that the
 unlabeled report leaves out (django-14404: 1,297 of 1,887). The gin labeled report above is from the earlier custom
 format, so it does not tell how much longer the new reports are. Check the billed amount in the OpenAI usage
 dashboard: litellm's cost is computed from its own price table.
@@ -383,12 +383,12 @@ layers within each repo and can log in to Docker Hub.
 - The node's temporary directory, for each running job: the sandbox (2.9 GB for django) and the downloaded image,
   deleted at the end. Jobs running on the same node add up
 
-**Cluster cost.** Cluster tariffs are unknown; the group budget is $15 ([CLUSTER_LABELING.md](CLUSTER_LABELING.md)
+**Cluster cost.** Cluster tariffs are unknown; the group budget is $15 ([CLUSTER_LABELING.md](../labeling/CLUSTER_LABELING.md)
 §5). The full run uses the CPU time above, on the `batch` partition, without a GPU.
 
 ## 12. Run all the instances
 
-[generate_all.slurm](../generator/generate_all.slurm) runs all the instances that have a report, with the runner and
+[generate_all.slurm](generate_all.slurm) runs all the instances that have a report, with the runner and
 the image of §2. Not run yet.
 
 | | How |

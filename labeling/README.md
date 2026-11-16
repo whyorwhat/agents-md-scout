@@ -1,11 +1,11 @@
 # Graph Extraction
-How we turn each repo into a compact Graphify knowledge graph and label its communities: the input of the generator that writes the instruction file, described in [GENERATOR.md](GENERATOR.md).
+How we turn each repo into a compact Graphify knowledge graph and label its communities: the input of the generator that writes the instruction file, described in [GENERATOR.md](../generator/README.md).
 
 ## 1. Why we do not pass the entire repo
 The simplest way to write an AGENTS.md would be to give the whole repo to the LLM. This is **not feasible**, so the input has to be compacted. We use [Graphify](https://github.com/Graphify-Labs/graphify) for this.
 
 ### How much would it take
-We counted the tokens of the 14 selected repos (see [REPO_SELECTION.md](REPO_SELECTION.md)) with [count_repo_tokens.py](../scripts/count_repo_tokens.py). The full results are in [data/repo_tokens.csv](../data/repo_tokens.csv).
+We counted the tokens of the 14 selected repos (see [REPO_SELECTION.md](../selection/REPO_SELECTION.md)) with [count_repo_tokens.py](../selection/count_repo_tokens.py). The full results are in [data/repo_tokens.csv](../data/repo_tokens.csv).
 
 | | |
 |---|---|
@@ -34,7 +34,7 @@ We counted the tokens of the 14 selected repos (see [REPO_SELECTION.md](REPO_SEL
 
 "All files" = code + tests + docs. The tests column is in [repo_tokens.csv](../data/repo_tokens.csv). The docs column is what Graphify could send to a model (see [section 2](#2-graphify)).
 
-Each file counted by [count_repo_tokens.py](../scripts/count_repo_tokens.py) is put in one category, decided only from its path (the first matching rule wins). Binary files (images, compiled files) are skipped.
+Each file counted by [count_repo_tokens.py](../selection/count_repo_tokens.py) is put in one category, decided only from its path (the first matching rule wins). Binary files (images, compiled files) are skipped.
 - **Tests**: files in a folder named `test`, `tests`, `testdata`, `testing`, `__tests__`, `spec` or `specs`, or with a name like `test_*.py`, `*_test.go` or `*.test.js`.
 - **Docs**: files ending in `.md`, `.rst`, `.txt` or `.adoc`, or in a folder named `doc`, `docs` or `documentation`.
 - **Code**: everything else. This is not only source code: it also contains config, build, data and generated files, so it is an upper bound for the source code.
@@ -113,14 +113,14 @@ We built the graphs twice, for two different reasons: first **one per repo**, to
 Before building anything we needed the count of tokens of the graphs: does the report fit in the input of the generator, and does `graph.json`? (The limit, 922K tokens, is in [section 1](#1-why-we-do-not-pass-the-entire-repo).) This is a measurement, and one graph per repo is enough for it and the cheapest way to get it: 14 builds instead of 134. The graphs of a repo come from the same code base, so the size of one is an approximate estimate of the size of the others (the per-issue build shows how much it moves: the graph of sympy goes from 34K to 55K nodes). These graphs are not given to the generator, we keep only their numbers.
 
 ### Why one per issue then
-The generator writes the instruction file of an issue from its graph, and the file has to describe the code the coding agent will start from: [IDEA.md](IDEA.md) asks for verified content only, that is commands that were run and paths that exist. The issues of a repo start from different commits (`base_commit`), more than five years apart in sympy (2017-10-18 to 2023-01-21), and the code changes a lot in between: in Django, 4,567 files differ between its oldest and its newest `base_commit` (`git diff --name-only`). So one graph per repo does not work, whatever commit it is built from:
+The generator writes the instruction file of an issue from its graph, and the file has to describe the code the coding agent will start from: [IDEA.md](../docs/IDEA.md) asks for verified content only, that is commands that were run and paths that exist. The issues of a repo start from different commits (`base_commit`), more than five years apart in sympy (2017-10-18 to 2023-01-21), and the code changes a lot in between: in Django, 4,567 files differ between its oldest and its newest `base_commit` (`git diff --name-only`). So one graph per repo does not work, whatever commit it is built from:
 - **From the oldest commit** (what the first build did), the graph, and the file written from it, would list paths that do not exist at the commit of the later issues. For those issues the content is not verified.
 - **From a newer commit**, the graph would contain the fixes of the older issues, and the generator must not see them.
 
-A graph at the issue's own `base_commit` avoids both: it is the code before the fix, so no fix can leak, and it is exactly the code the coding agent starts from. It costs little because no model is called: 134 graphs in 52 minutes, and 165 MB on disk, since only `GRAPH_REPORT.md` and a gzipped `graph.json` are kept (see the second build below). The instruction file is then generated per issue too (see [GENERATOR.md](GENERATOR.md)).
+A graph at the issue's own `base_commit` avoids both: it is the code before the fix, so no fix can leak, and it is exactly the code the coding agent starts from. It costs little because no model is called: 134 graphs in 52 minutes, and 165 MB on disk, since only `GRAPH_REPORT.md` and a gzipped `graph.json` are kept (see the second build below). The instruction file is then generated per issue too (see [GENERATOR.md](../generator/README.md)).
 
 ### First build: one graph per repo (code only, no model)
-We built the graph of the 14 repos with a first version of [run_graphify.py](../scripts/run_graphify.py) (commit `9c67e18`). For each repo it:
+We built the graph of the 14 repos with a first version of [run_graphify.py](run_graphify.py) (commit `9c67e18`). For each repo it:
 1. deleted `graphify-out/` if it existed;
 2. **checked out the oldest `base_commit` among the selected issues of the repo** (`git checkout`, by commit date). A repo with changes to tracked files was skipped;
 3. ran `graphify extract . --code-only` and then `graphify cluster-only . --no-label` inside the repo.
@@ -150,7 +150,7 @@ The results are in [data/graphify_results_per_repo.csv](../data/graphify_results
 - **`graph.json` is not.** It has 0.3M to 12.6M tokens, and only gin and jq are under the limit. It cannot be given to the generator as it is: it can only be used through the `query`, `path` and `explain` commands.
 
 ### Second build: one graph per issue (code only, no model)
-The graphs actually used are one per issue, built by the current [run_graphify.py](../scripts/run_graphify.py). For each issue it:
+The graphs actually used are one per issue, built by the current [run_graphify.py](run_graphify.py). For each issue it:
 1. deletes `graphify-out/` in the repo, if it exists;
 2. checks out the issue's `base_commit`;
 3. runs `graphify extract . --code-only` and then `graphify cluster-only . --no-label`, as in the first build;
@@ -184,7 +184,7 @@ Ranges are over the issues of each repo; time is the sum over its issues.
 
 ## 4. Labeling the communities
 The cluster workflow now also uses native **`graphify label`**, through
-[run_graphify_labeling.slurm](../run_graphify_labeling.slurm), submitted on bre as
+[labeling/graphify_one.slurm](graphify_one.slurm), submitted on bre as
 job **30079**. This connects to local vLLM with `--backend=openai --model=cluster-qwen`,
 reads a separate copy of the saved JSON and regenerates Graphify's Markdown report
 and label map. The backend name selects the local server protocol, not a paid OpenAI
@@ -193,7 +193,7 @@ See the [cluster command record](CLUSTER_LABELING.md#9-native-graphify-labeling-
 for installation, submission, monitoring and output paths. Model startup and completed
 cluster outputs remain unverified. The OpenAI script below is a separate method.
 
-The graphs were built with `--no-label`. [label_communities.py](../scripts/label_communities.py)
+The graphs were built with `--no-label`. [label_communities.py](label_communities.py)
 labels **all communities in the saved JSON**, including thin communities omitted from the
 Graphify report. For example, `django__django-16315` has 1,737 communities in JSON but only
 549 in its report. No repository checkout, extraction or dataset clone changes are needed.
@@ -214,21 +214,21 @@ Run these commands from the project root:
 .venv/bin/python -m pip install -r requirements.txt
 
 # Entirely offline: no key, SDK import, API calls or output writes.
-.venv/bin/python scripts/label_communities.py gin-gonic__gin-1805 --dry-run
+.venv/bin/python labeling/label_communities.py gin-gonic__gin-1805 --dry-run
 
 # Fill OPENAI_API_KEY= in the project-root .env file, then run one small graph.
 # Keep .env private; do not commit the key.
-.venv/bin/python scripts/label_communities.py gin-gonic__gin-1805
+.venv/bin/python labeling/label_communities.py gin-gonic__gin-1805
 
 # Resume: repeat exactly the same command.
-.venv/bin/python scripts/label_communities.py gin-gonic__gin-1805
+.venv/bin/python labeling/label_communities.py gin-gonic__gin-1805
 
 # Inspect all saved issues for one repository, or every saved graph.
-.venv/bin/python scripts/label_communities.py gin-gonic/gin --dry-run
-.venv/bin/python scripts/label_communities.py --dry-run
+.venv/bin/python labeling/label_communities.py gin-gonic/gin --dry-run
+.venv/bin/python labeling/label_communities.py --dry-run
 
 # Label all saved graphs (paid).
-.venv/bin/python scripts/label_communities.py
+.venv/bin/python labeling/label_communities.py
 ```
 
 Multiple repo/issue selectors may be combined. Unknown selectors fail explicitly.

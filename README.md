@@ -1,6 +1,22 @@
 # agents-md-scout
 
-[Project proposal](docs/PROPOSAL.md)
+[Project idea](docs/IDEA.md)
+
+## Layout
+| Folder | Content | Docs |
+|---|---|---|
+| `selection/` | repo ranking and quotas (`select_py_repos.py`), issue sampling (`select_issues.py`), token counts (`count_repo_tokens.py`), cloning (`clone_repos.py`) | [REPO_SELECTION](selection/REPO_SELECTION.md), [ISSUE_SELECTION](selection/ISSUE_SELECTION.md) |
+| `labeling/` | graph extraction (`run_graphify.py`) and community labeling (`label_*.py`, `graphify_*.slurm`, `custom_client.slurm`) | [GRAPH_EXTRACTION](labeling/README.md), [CLUSTER_LABELING](labeling/CLUSTER_LABELING.md) |
+| `generator/` | AGENTS.md generation, local and on bre | [GENERATOR](generator/README.md), [GENERATOR_CLUSTER](generator/GENERATOR_CLUSTER.md) |
+| `solver/` | issue solving and evaluation, local and on bre | [SOLVER](solver/README.md), [SOLVER_CLUSTER](solver/SOLVER_CLUSTER.md) |
+| `guides/` | course material (usi bre, mini-SWE-agent template) | |
+| `repos/` | the cloned repos (git-ignored) | |
+| `data/` | selected issues, graphs, labels, results | |
+| `docs/` | project-wide notes: [IDEA](docs/IDEA.md), [BENCHMARKS](docs/BENCHMARKS.md), [LANGUAGES](docs/LANGUAGES.md) | |
+
+Each folder documents itself (its `README.md`, plus the `*_CLUSTER.md` files for bre).
+
+Run every script from the repo root, e.g. `python3 selection/select_issues.py`.
 
 ## Set up the repo
 ```
@@ -20,7 +36,7 @@ Create an access token on public repositories on GitHub and paste it in the `.en
 
 ### 3. Clone locally the repos
 ```
-python3 repos/clone_repos.py
+python3 selection/clone_repos.py
 ```
 
 ## Set up SWE-Bench Verified

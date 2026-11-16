@@ -1,7 +1,7 @@
 # How did we select the issues
 The repos are explained in [REPO_SELECTION.md](REPO_SELECTION.md). This file explains which issues of those repos are used in the experiment.
 
-The final list is [data/selected_issues.csv](../data/selected_issues.csv) (134 issues), created by [select_issues.py](../scripts/select_issues.py).
+The final list is [data/selected_issues.csv](../data/selected_issues.csv) (134 issues), created by [select_issues.py](select_issues.py).
 
 ## Terminology
 SWE-bench calls each task an *instance*: a GitHub issue together with the pull request (PR) that fixed it. In this project "issue" and "instance" are the same thing. Each one is identified by its `instance_id`, which has the form `{owner}__{repo}-{PR number}` (for example `django__django-14404` is PR #14404 of django/django).
@@ -15,7 +15,7 @@ SWE-bench calls each task an *instance*: a GitHub issue together with the pull r
 | C/C++ | SWE-Bench Multilingual | 6 | 42 | all of them |
 
 ### Python
-For each repo and difficulty bin, `select_issues.py` takes a random sample of the quota computed by [select_py_repos.py](../scripts/select_py_repos.py):
+For each repo and difficulty bin, `select_issues.py` takes a random sample of the quota computed by [select_py_repos.py](select_py_repos.py):
 
 | Repo | Easy | Medium | Hard | Total |
 |---|---|---|---|---|
@@ -34,7 +34,7 @@ The Multilingual split has exactly 42 issues for each of the two languages, so n
 | Column | Meaning |
 |---|---|
 | `language` | Python, Go or C/C++ |
-| `repo` | `owner/repo`, matches the folders cloned by [clone_repos.py](../repos/clone_repos.py) |
+| `repo` | `owner/repo`, matches the folders cloned by [clone_repos.py](clone_repos.py) |
 | `instance_id` | Unique id of the issue. Use it to load the rest of the data |
 | `difficulty` | easy / medium / hard (Python only) |
 | `difficulty_label` | The original Verified label (Python only) |
@@ -69,6 +69,6 @@ issue["FAIL_TO_PASS"]        # tests that must pass for the issue to count as so
 
 ## Reproduce
 ```
-python3 scripts/select_py_repos.py   # repo ranking and quotas
-python3 scripts/select_issues.py     # writes data/selected_issues.csv
+python3 selection/select_py_repos.py   # repo ranking and quotas
+python3 selection/select_issues.py     # writes data/selected_issues.csv
 ```

@@ -4,7 +4,7 @@ The environment, model server, inputs and deterministic labeling runner are alre
 Run this command in the current project directory, once, in the foreground:
 
 ```bash
-python scripts/label_all_graphify.py --output-dir "$LABEL_OUTPUT" > "$LABEL_RUN_LOG" 2>&1; status=$?; tail -n 20 "$LABEL_RUN_LOG"; exit "$status"
+python labeling/label_all_graphify.py --output-dir "$LABEL_OUTPUT" > "$LABEL_RUN_LOG" 2>&1; status=$?; tail -n 20 "$LABEL_RUN_LOG"; exit "$status"
 ```
 
 The command may take hours. Wait for it. Do not put it in the background or start another

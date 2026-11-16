@@ -22,10 +22,10 @@ To use graph.json with `graphify query/path/explain --graph`, unzip it first (gu
 Requires graphifyy and tiktoken (pip install graphifyy tiktoken).
 
 Usage:
-    python3 scripts/run_graphify.py                          # all issues
-    python3 scripts/run_graphify.py gin-gonic/gin            # only the issues of the listed repos
-    python3 scripts/run_graphify.py django__django-14404     # only the listed issues
-    python3 scripts/run_graphify.py --force gin-gonic/gin    # rebuild even if already built
+    python3 labeling/run_graphify.py                          # all issues
+    python3 labeling/run_graphify.py gin-gonic/gin            # only the issues of the listed repos
+    python3 labeling/run_graphify.py django__django-14404     # only the listed issues
+    python3 labeling/run_graphify.py --force gin-gonic/gin    # rebuild even if already built
 """
 import csv
 import gzip

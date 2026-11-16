@@ -10,3 +10,4 @@ data/generated_agents_md_cluster/
 data/graphify_labeled/
 data/solver_runs/
 data/solver_runs_cluster/
+data/labeled_graphs

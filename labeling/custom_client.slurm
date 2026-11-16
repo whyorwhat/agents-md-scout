@@ -48,5 +48,5 @@ if [[ "$ready" != true ]]; then
   exit 1
 fi
 
-python scripts/label_communities_cluster.py gin-gonic__gin-1805 \
+python labeling/label_communities_cluster.py gin-gonic__gin-1805 \
   --base-url "$url/v1" --model cluster-qwen --prompt-chars 3000

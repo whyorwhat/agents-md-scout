@@ -1,5 +1,5 @@
 # Generator
-How we write an AGENTS.md for a repo with a cheap bash-only agent ([mini-swe-agent](https://mini-swe-agent.com) + GPT-6 Luna), starting from the labeled graph described in [GRAPH_EXTRACTION.md](GRAPH_EXTRACTION.md).
+How we write an AGENTS.md for a repo with a cheap bash-only agent ([mini-swe-agent](https://mini-swe-agent.com) + GPT-6 Luna), starting from the labeled graph described in [GRAPH_EXTRACTION.md](../labeling/README.md).
 
 ## 1. What it does
 The generator is given the repo at the starting commit of an issue (`base_commit`) and the `GRAPH_REPORT.md` of its labeled graph. It explores the repo with bash, runs the build and test commands, and writes an `AGENTS.md` for a coding agent that will later work on that repo. It does not see the issue, its tests, or the fix.
@@ -9,8 +9,8 @@ The generator is given the repo at the starting commit of an issue (`base_commit
 | Agent | mini-swe-agent (bash only) |
 | Model | `openai/gpt-6-luna` |
 | Input | repo at `base_commit` (`repos/<name>`, commit from [selected_issues.csv](../data/selected_issues.csv)) and `data/labeled_graphs/<instance>/GRAPH_REPORT.md` |
-| Prompt | [generator/generate_agents_md.md](../generator/generate_agents_md.md) |
-| Runner | [generator/generate_agents_md.py](../generator/generate_agents_md.py) |
+| Prompt | [generator/generate_agents_md.md](generate_agents_md.md) |
+| Runner | [generator/generate_agents_md.py](generate_agents_md.py) |
 | Output | `data/generated_agents_md/<instance>/` (not tracked by git) |
 
 ## 2. Setup

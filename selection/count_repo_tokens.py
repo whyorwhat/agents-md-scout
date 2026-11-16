@@ -5,7 +5,7 @@ and what that costs as input, then write the result to data/repo_tokens.csv.
 The price and the context limit of the model are read from LiteLLM's public price table, so
 changing MODEL is enough to get the numbers of another model.
 
-The repos are the ones in data/selected_issues.csv, cloned in repos/ (see repos/clone_repos.py).
+The repos are the ones in data/selected_issues.csv, cloned in repos/ (see selection/clone_repos.py).
 The files counted are the ones tracked by git at the current checkout (not at each issue's
 base_commit), so the numbers are an approximation.
 
@@ -14,7 +14,7 @@ Tokens are split in: tests, docs, and code (everything else). Binary files are s
 Requires tiktoken (pip install tiktoken).
 
 Usage:
-    python3 scripts/count_repo_tokens.py
+    python3 selection/count_repo_tokens.py
 """
 import csv
 import json

@@ -1,10 +1,10 @@
 # Solver on USI bre
 
-How to run the solver of [SOLVER.md](SOLVER.md) on the USI bre cluster, without an instruction file, with the
-experiment's model: **Qwen3.6-27B** ([IDEA.md](IDEA.md)) served by vLLM on the job's GPU, set up as in the course
+How to run the solver of [SOLVER.md](README.md) on the USI bre cluster, without an instruction file, with the
+experiment's model: **Qwen3.6-27B** ([IDEA.md](../docs/IDEA.md)) served by vLLM on the job's GPU, set up as in the course
 template ([run.slurm](../guides/mini-swe-agent-cluster/run.slurm), [eval.sh](../guides/mini-swe-agent-cluster/eval.sh)),
 which uses Qwen3.8-27B. The
-course rules of [GENERATOR_CLUSTER.md](GENERATOR_CLUSTER.md) §1 apply: ssh and scp/rsync only, work in
+course rules of [GENERATOR_CLUSTER.md](../generator/GENERATOR_CLUSTER.md) §1 apply: ssh and scp/rsync only, work in
 `/scratch/nca-course/$USER`, one person of the group on the cluster at a time, at most 4 hours per job, models only
 from `/models`, clean up at the end.
 
@@ -18,11 +18,11 @@ bre had `models--Qwen--Qwen3.6-27B` (and `Qwen3.8-27B`, `Qwen3-VL-235B-A22B-Inst
 
 | | Course template | This setup | Why |
 |---|---|---|---|
-| Model | Qwen3.8-27B from `/models` | **Qwen3.6-27B** from `/models` (`MODEL=...` to change it) | the model of [IDEA.md](IDEA.md). It must be in `/models/hub` (§2) |
+| Model | Qwen3.8-27B from `/models` | **Qwen3.6-27B** from `/models` (`MODEL=...` to change it) | the model of [IDEA.md](../docs/IDEA.md). It must be in `/models/hub` (§2) |
 | vLLM | `--max-model-len 32768 --max-num-seqs 16`, qwen3 reasoning and tool-call parsers | the same | the course's settings; Qwen3.6 uses the same parsers |
-| Agent | `mini-extra swebench -c swebench.yaml`, mini 2.2.8 from git, temperature 1.0, reasoning `medium`, 75 steps | [solve_issues.py](../solver/solve_issues.py) with the same prompt and settings, mini 2.4.6 from PyPI | the experiment's issues and repetitions, Apptainer without `--fakeroot`, the fixes of [SOLVER.md](SOLVER.md) §4. 2.4.6 is the version the generator uses |
+| Agent | `mini-extra swebench -c swebench.yaml`, mini 2.2.8 from git, temperature 1.0, reasoning `medium`, 75 steps | [solve_issues.py](solve_issues.py) with the same prompt and settings, mini 2.4.6 from PyPI | the experiment's issues and repetitions, Apptainer without `--fakeroot`, the fixes of [SOLVER.md](README.md) §4. 2.4.6 is the version the generator uses |
 | Issues | `--subset verified --slice 0:10` | the 134 of `selected_issues.csv`, from `data/swebench_instances.jsonl` | no dataset download in the job |
-| Evaluation | none | each patch right after its run ([evaluate.py](../solver/evaluate.py)) | SWE-bench's harness needs Docker |
+| Evaluation | none | each patch right after its run ([evaluate.py](evaluate.py)) | SWE-bench's harness needs Docker |
 | vLLM port | 8200 | derived from the job id, checked free | another job on the node could use 8200 |
 | Python environments | one `.venv` with mini and vLLM | `.venv-solver` (mini, swebench) and a vLLM environment (`.venv-vllm`) | vLLM's pinned packages and swebench's never conflict; and no clash with the generator's `.venv` |
 | Images | downloaded by each sandbox build, cached in `/scratch` | one `.sif` per issue in the node's temporary directory, used by all its runs and evaluations, deleted after them | Docker Hub limits downloads (§9); the cache would fill the disk quota |
@@ -70,12 +70,12 @@ scp -o User=$U@usi.ch data/selected_issues.csv data/swebench_instances.jsonl "$R
 ```
 
 No key is needed: the model runs on the job's GPU. The jobs load `dockerhub.env` if it exists
-([GENERATOR_CLUSTER.md](GENERATOR_CLUSTER.md) §12, step 4), which raises Docker Hub's download limit (§9).
+([GENERATOR_CLUSTER.md](../generator/GENERATOR_CLUSTER.md) §12, step 4), which raises Docker Hub's download limit (§9).
 
 ## 4. Check the evaluation with the gold patches
 **What it is.** Each issue comes with the tests of the pull request that fixed it: the `FAIL_TO_PASS` tests fail on
 the original code and pass once the issue is fixed, the `PASS_TO_PASS` tests passed before and must keep passing. An
-issue is solved when all of them pass ([SOLVER.md](SOLVER.md) §5). This check applies the real fix of each issue
+issue is solved when all of them pass ([SOLVER.md](README.md) §5). This check applies the real fix of each issue
 (its *gold patch*, from the dataset) and runs those tests, with no model and no agent. The real fix is correct, so
 every issue should come out resolved: one that does not shows a problem of the setup on bre, which would also make
 the agent's patches fail. Only once all of them pass does a failed agent patch mean that the agent did not solve the
@@ -109,8 +109,8 @@ affected the agent's runs as well as the evaluations:
 
 | Job | Result | Cause | Fix |
 |---|---|---|---|
-| 34047 | gin-gonic__gin-1805 not resolved: all its tests passed, but the test command exited with 1 | Go could not write its build cache (`no space left on device`): in Apptainer, `$HOME` was a small in-memory folder | each container gets a home folder on the node's disk (`--home`, in [common.py](../solver/common.py)); resolved in job 34056 |
-| 34057 | 129 of 131 resolved; redis__redis-10095 and redis__redis-11279 not resolved | `couldn't open socket: address already in use`: the test suites of redis and valkey always use port 21079, and Apptainer's containers share the node's network (Docker's do not), so two redis evaluations at the same time collide | the evaluations of redis and valkey issues take turns, and the solver interleaves the issues across repos so that two redis or valkey agents rarely run at the same time ([evaluate.py](../solver/evaluate.py), [solve_issues.py](../solver/solve_issues.py)) |
+| 34047 | gin-gonic__gin-1805 not resolved: all its tests passed, but the test command exited with 1 | Go could not write its build cache (`no space left on device`): in Apptainer, `$HOME` was a small in-memory folder | each container gets a home folder on the node's disk (`--home`, in [common.py](common.py)); resolved in job 34056 |
+| 34057 | 129 of 131 resolved; redis__redis-10095 and redis__redis-11279 not resolved | `couldn't open socket: address already in use`: the test suites of redis and valkey always use port 21079, and Apptainer's containers share the node's network (Docker's do not), so two redis evaluations at the same time collide | the evaluations of redis and valkey issues take turns, and the solver interleaves the issues across repos so that two redis or valkey agents rarely run at the same time ([evaluate.py](evaluate.py), [solve_issues.py](solve_issues.py)) |
 | 34057 | valkey-io__valkey-790, -928 and -1842 not evaluated | the image download was refused (probably Docker Hub's limit, §9) | retried |
 
 The 5 issues of the last two rows were redone with
@@ -149,7 +149,7 @@ weights on the GPU shows at the start of the vLLM log, and long contexts slow th
 Decide it before the full run and keep it the same in both conditions.
 
 ## 6. Runs
-**Cluster terminal**, examples (the arguments go to `solve_issues.py`, see [SOLVER.md](SOLVER.md) §3):
+**Cluster terminal**, examples (the arguments go to `solve_issues.py`, see [SOLVER.md](README.md) §3):
 
 ```bash
 sbatch solver/solve_cluster.slurm --language Go --runs 1 2 3                  # one language, 3 runs each
@@ -225,7 +225,7 @@ rm -rf .venv-solver .venv-vllm data/solver_runs logs/solver-* logs/vllm-solver-*
 du -sh "/scratch/nca-course/$USER"
 ```
 
-For the rest of the workspace (caches, generator files) see [GENERATOR_CLUSTER.md](GENERATOR_CLUSTER.md) §9.
+For the rest of the workspace (caches, generator files) see [GENERATOR_CLUSTER.md](../generator/GENERATOR_CLUSTER.md) §9.
 
 ## 11. If something fails
 
@@ -237,7 +237,7 @@ For the rest of the workspace (caches, generator files) see [GENERATOR_CLUSTER.m
 | `vLLM did not start` with `CUDA out of memory` | the GPU is shared, or the context is too long | `VLLM_ARGS="--gpu-memory-utilization 0.75 --enforce-eager"` (the labeling job's), or a lower `MAX_MODEL_LEN` |
 | `Stopped: the container could see the project folder` | bre's Apptainer configuration mounts `/scratch` (or another parent of the workspace) into every container, so the agent could read the gold patches and the repo history | do not run until fixed: ask the course staff how to run Apptainer without that mount. The generator's containers would see the same, so its runs need the same check |
 | `Failed ... apptainer ... pull ... failed` with `429` or `toomanyrequests` | Docker Hub's download limit (§9) | resubmit some hours later, or set up `dockerhub.env` |
-| `FATAL` or `WARNING` from Apptainer in the outputs of the commands in `trajectory.json` | the sandbox does not work on that node | cancel, and see [GENERATOR_CLUSTER.md](GENERATOR_CLUSTER.md) §10 for the cases already met |
+| `FATAL` or `WARNING` from Apptainer in the outputs of the commands in `trajectory.json` | the sandbox does not work on that node | cancel, and see [GENERATOR_CLUSTER.md](../generator/GENERATOR_CLUSTER.md) §10 for the cases already met |
 | many `ContextWindowExceededError` in the exit statuses | the served context is too short for the runs | §5 |
 | `... (not final: retried by the next invocation)` with `APIConnectionError` or similar | the model server stopped or did not answer | check `logs/vllm-solver-JOB_ID.out` |
 | `DUE TO TIME LIMIT` or `TIMEOUT` in `sacct` | expected for a long run | resubmit the same command (§6) |
