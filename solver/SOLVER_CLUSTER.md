@@ -8,12 +8,6 @@ course rules of [GENERATOR_CLUSTER.md](../generator/GENERATOR_CLUSTER.md) §1 ap
 `/scratch/nca-course/$USER`, one person of the group on the cluster at a time, at most 4 hours per job, models only
 from `/models`, clean up at the end.
 
-**Status (16 November 2026).** The gold-patch check (§4) is complete on bre: **134 of 134 resolved**, after two fixes
-of the setup (§4, *What the check found*). The pilot of the agent works after one more fix, with 65,536 tokens of
-context (§5); the full run is next (§6). On 16 November `/models/hub` on
-bre had `models--Qwen--Qwen3.6-27B` (and `Qwen3.8-27B`, `Qwen3-VL-235B-A22B-Instruct-FP8`,
-`perplexity-ai/pplx-decider-v1.3`). Update this file with what you observe.
-
 ## 1. What changes compared with the Mac and the course template
 
 | | Course template | This setup | Why |
@@ -182,6 +176,26 @@ conditions, and do not add `--redo` to a full run: the third pilot counts as run
 | `VLLM_VENV` | `.venv-vllm` | vLLM environment (§5) |
 | `VLLM_ARGS` | none | more flags for `vllm serve`, e.g. `"--gpu-memory-utilization 0.75 --enforce-eager"` as the labeling job used |
 | `MIN_FREE_GB` | 40 | free space needed in the node's temporary directory at the start |
+
+**Results of run 1 without AGENTS.md (16–17 November).** All 134 issues ran once (`--runs 1`, the defaults of
+§6), in two jobs: 34436 (3 h 50 min, stopped at the time limit after 85 issues, as expected) and 34756 (2 h 59 min,
+the other 49), so **6 h 49 min** of cluster time (+ 1 h 9 min for the three pilots (§5)). Every run ended by itself
+and every patch was evaluated. The agent solved **69 of 134 (51%)**:
+
+| Language | Benchmark | Solved | Mean steps | Mean minutes per run | Exit statuses |
+|---|---|---|---|---|---|
+| Python | SWE-bench Verified | 31 of 50 (62%) | 48.9 | 24.8 | Submitted 40, LimitsExceeded 10 |
+| C/C++ | SWE-bench Multilingual | 23 of 42 (55%) | 55.6 | 33.2 | Submitted 30, LimitsExceeded 11, ContextWindowExceededError 1 |
+| Go | SWE-bench Multilingual | 15 of 42 (36%) | 54.0 | 26.5 | Submitted 28, LimitsExceeded 13, ContextWindowExceededError 1 |
+
+All three languages are within the 20–80% range of [IDEA.md](../docs/IDEA.md). Only 2 runs stopped at the 65,536
+tokens of context; 34 used all 75 steps without submitting. Repetitions 2 and 3 should take about twice as long
+(about 14 hours, 4 jobs). One row per run: `data/solver_runs/summary.csv` (§8).
+The computation time was evaluated running
+```
+sacct -u $USER -S 2026-11-16 --name=solver --format=JobID,Start,End,Elapsed,State | grep -v "\."
+```
+in the cluster terminal.
 
 ## 7. Follow the job
 **Cluster terminal**, from the workspace; replace `JOB_ID`.
