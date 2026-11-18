@@ -183,107 +183,33 @@ Ranges are over the issues of each repo; time is the sum over its issues.
 - **Every report still fits in the prompt.** The largest is 44K tokens (micropython), 4.8% of the 922K input limit.
 
 ## 4. Labeling the communities
-The cluster workflow now also uses native **`graphify label`**, through
-[labeling/graphify_one.slurm](graphify_one.slurm), submitted on bre as
-job **30079**. This connects to local vLLM with `--backend=openai --model=cluster-qwen`,
-reads a separate copy of the saved JSON and regenerates Graphify's Markdown report
-and label map. The backend name selects the local server protocol, not a paid OpenAI
-model. Native `label` also reruns clustering, so membership/IDs can change.
-See the [cluster command record](CLUSTER_LABELING.md#9-native-graphify-labeling-job)
-for installation, submission, monitoring and output paths. Model startup and completed
-cluster outputs remain unverified. The OpenAI script below is a separate method.
+The retained workflow uses native **`graphify label`** with local Qwen/vLLM on
+USI bre. Submit [graphify_all.slurm](graphify_all.slurm); it starts the model and
+uses mini-SWE-agent to launch [label_all_graphify.py](label_all_graphify.py).
+The agent task is embedded in the Slurm launcher.
 
-The graphs were built with `--no-label`. [label_communities.py](label_communities.py)
-labels **all communities in the saved JSON**, including thin communities omitted from the
-Graphify report. For example, `django__django-16315` has 1,737 communities in JSON but only
-549 in its report. No repository checkout, extraction or dataset clone changes are needed.
+The successful cluster run (job **33104**) used `--batch-size=5`,
+`--max-concurrency=4` and vLLM `--max-num-seqs 4`. Graphs run sequentially,
+with up to four labeling requests in flight. The local scripts now match these
+settings. All 134 graphs were reported complete on 16 November 2026.
 
-The script calls OpenAI directly at `https://api.openai.com/v1`, using `gpt-6-luna`,
-Responses API, strict Structured Outputs and `reasoning.effort=none`. It reads only
-`OPENAI_API_KEY` for authentication, never prints it, and ignores `OPENAI_BASE_URL`.
-It loads `.env` from the project root automatically; already exported environment
-variables take precedence. The `.env` file is ignored by Git.
-The endpoint/model capabilities and schema format follow the official
-[GPT-6 Luna documentation](https://developers.openai.com/api/docs/models/gpt-6-luna) and
-[Structured Outputs guide](https://developers.openai.com/api/docs/guides/structured-outputs).
+Inputs in `data/graphs/` are preserved. Outputs default to
+`data/graphify_labeled/all/INSTANCE/`: `graphify-out/graph.json`,
+`graphify-out/GRAPH_REPORT.md`, `graphify-out/.graphify_labels.json`,
+`label.log` and a hashed `COMPLETE.json` marker. Completed graphs are verified and
+skipped on resubmission; an unfinished graph restarts from the original input.
+Native labeling reruns clustering, so community IDs and membership can change.
+The runner checks label coverage and known failures, not semantic correctness.
 
-### Installation and first trial
-Run these commands from the project root:
+The downloaded `data/labeling-results.zip` contains all 134 completion bundles
+and 88,255 labeled communities. Their input and output hashes were verified
+against the selected base commits and local source graphs on 18 November 2026.
+The archive does not record concurrency; the setting above comes from the
+confirmed cluster run in the chat “Find ways to parallelize labeling”.
 
-```bash
-.venv/bin/python -m pip install -r requirements.txt
-
-# Entirely offline: no key, SDK import, API calls or output writes.
-.venv/bin/python labeling/label_communities.py gin-gonic__gin-1805 --dry-run
-
-# Fill OPENAI_API_KEY= in the project-root .env file, then run one small graph.
-# Keep .env private; do not commit the key.
-.venv/bin/python labeling/label_communities.py gin-gonic__gin-1805
-
-# Resume: repeat exactly the same command.
-.venv/bin/python labeling/label_communities.py gin-gonic__gin-1805
-
-# Inspect all saved issues for one repository, or every saved graph.
-.venv/bin/python labeling/label_communities.py gin-gonic/gin --dry-run
-.venv/bin/python labeling/label_communities.py --dry-run
-
-# Label all saved graphs (paid).
-.venv/bin/python labeling/label_communities.py
-```
-
-Multiple repo/issue selectors may be combined. Unknown selectors fail explicitly.
-`--graphs-dir` and `--output-dir` accept separate, non-nested directories;
-`--input-budget` defaults to 48,000 estimated input tokens, minimum 12,000.
-`--model` overrides the model explicitly; the default remains `gpt-6-luna`.
-
-### Inputs, coverage and estimates
-Each community receives every node's ID, name, source file and location, and every
-incident link's endpoints, relation and community IDs. Links between communities are
-included on both sides. Only these compact properties are sent: source code and other
-Graphify properties are not read. A bounded 1,000-byte opening excerpt of the report is
-secondary context, never the community inventory.
-
-Large communities are divided into chunks without sampling away records. Every chunk
-gets a partial label/description, followed by recursive synthesis over all child summaries.
-Independent tasks are grouped within the input budget, at most eight per request.
-A single oversized record fails explicitly and requires a larger budget in a new output
-directory. Labels and descriptions are English. Evidence references must identify nodes
-from the supplied task in the same community; the final map resolves them to original
-node IDs, paths and locations. Duplicate, missing or foreign task IDs, wrong community IDs,
-and invalid evidence reject the whole response before it becomes reusable output.
-
-Token planning uses UTF-8 byte counts as a conservative upper estimate, with room for
-schema and instructions. It needs no tokenizer download and works offline. Dry run prints
-node/community coverage, chunk and synthesis tasks, estimated requests, estimated input
-and an output planning allowance. Synthesis estimates use maximum-length synthetic
-summaries, so actual requests and token usage may be substantially smaller. These are
-**not a price quote** and exclude retries. Actual usage comes from each API response.
-Summaries are lossy; evidence validation checks references, not the semantic truth of a label.
-
-### Outputs, recovery and provenance
-Originals in `data/graphs/` are preserved. Results go to the git-ignored
-`data/labeled_graphs/<instance_id>/`:
-
-- `checkpoint.json`: every valid task, API attempt, response ID/model, input hash and usage,
-  plus graph/report/plan/schema/prompt hashes, prompt version, model and budget.
-- `community_labels.json`: complete community-to-label/description/evidence map and
-  cumulative input/output/total token usage (including returned invalid responses).
-- `graph.json.gz`: a copy with only node `community_name` fields updated semantically.
-- `GRAPH_REPORT.md`: a labeled entry for every community, followed by the original report
-  clearly marked as unmodified context. Old names inside that appended context remain.
-- `COMPLETE.json`: written last, with output file hashes. Require this marker before
-  consuming the bundle; individual files and checkpoints are replaced atomically.
-
-Resume revalidates saved results and refuses changed input, prompt, model or budget;
-use a new `--output-dir` for a different configuration. One process per graph is enforced
-with an OS lock. Ctrl-C/SIGTERM retain completed checkpoints; an in-flight call may still
-be billed and cannot be recovered if interrupted before its response is saved.
-Transient network errors, HTTP 408/409/429/5xx and invalid model output use bounded
-exponential backoff (`--retries 3`, in addition to the first attempt); authentication and
-other non-retryable errors fail immediately. SDK retries are disabled. Failed graphs
-are reported, later graphs continue, and the command exits nonzero if any failed.
-Responses are requested with `store=False`. HTTP error bodies and secrets are not logged.
-If the API supplies no response/usage, its possible billable usage cannot be measured locally.
+See [CLUSTER_LABELING.md](CLUSTER_LABELING.md) for submission, monitoring,
+resume and report paths. The earlier custom API clients and single-Gin launchers
+have been removed; `run_graphify.py` remains the extraction script.
 
 ## 5. `GRAPH_REPORT.md` and `graph.json`: size and role
 Both files are written by Graphify in each repo's `graphify-out/` (the first graphs, one per repo at its oldest `base_commit`, see above; sizes from [graphify_results_per_repo.csv](../data/graphify_results_per_repo.csv); tokens as in section 1; the limit is the 922K input tokens of `gpt-6-luna`).

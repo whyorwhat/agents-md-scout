@@ -100,7 +100,7 @@ def main():
             with log.open("w") as stream:
                 proc = subprocess.run([
                     "graphify", "label", str(work), "--backend=openai", "--model=cluster-qwen",
-                    "--batch-size=5", "--max-concurrency=1", "--no-viz", "--min-community-size=0",
+                    "--batch-size=5", "--max-concurrency=4", "--no-viz", "--min-community-size=0",
                 ], stdout=stream, stderr=subprocess.STDOUT)
             try:
                 if proc.returncode:

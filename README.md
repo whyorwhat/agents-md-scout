@@ -6,7 +6,7 @@
 | Folder | Content | Docs |
 |---|---|---|
 | `selection/` | repo ranking and quotas (`select_py_repos.py`), issue sampling (`select_issues.py`), token counts (`count_repo_tokens.py`), cloning (`clone_repos.py`) | [REPO_SELECTION](selection/REPO_SELECTION.md), [ISSUE_SELECTION](selection/ISSUE_SELECTION.md) |
-| `labeling/` | graph extraction (`run_graphify.py`) and community labeling (`label_*.py`, `graphify_*.slurm`, `custom_client.slurm`) | [GRAPH_EXTRACTION](labeling/README.md), [CLUSTER_LABELING](labeling/CLUSTER_LABELING.md) |
+| `labeling/` | graph extraction (`run_graphify.py`) and community labeling (`label_all_graphify.py`, `graphify_all.slurm`) | [GRAPH_EXTRACTION](labeling/README.md), [CLUSTER_LABELING](labeling/CLUSTER_LABELING.md) |
 | `generator/` | AGENTS.md generation, local and on bre | [GENERATOR](generator/README.md), [GENERATOR_CLUSTER](generator/GENERATOR_CLUSTER.md) |
 | `solver/` | issue solving and evaluation, local and on bre | [SOLVER](solver/README.md), [SOLVER_CLUSTER](solver/SOLVER_CLUSTER.md) |
 | `guides/` | course material (usi bre, mini-SWE-agent template) | |
