@@ -64,7 +64,9 @@ much information repeats the README/configuration files, and the file length. (c
 Clarity and completeness: an LLM will score the files with a fixed criteria, that we will
 score to measure the agreement with the LLM (Cohen’s kappa?).
 - **Analysis**. Agent activity: check the run logs to see whether agents use the listed
-commands, open the listed files/folders, and where they spend their steps. Statistics: to
+commands, open the listed files/folders, and where they spend their steps.
+NEW, still to be defined: Look at the differences between the solver without AGENTS.md and with AGENTS.md. The result of a patch can be 0 (not solved) or 1 (solved). We want to compare the two results for the same issue and inspect, using an LLM-as-judge, the quality of the AGENTS.md that allowed to transform a 0 (solver with no file) to a 1 (solver with file). See [the schema drawn by the professor](schema-of-analysis.HEIC).
+Statistics: to
 be defined.
 
 ## Schedule of the activities
