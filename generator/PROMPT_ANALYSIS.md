@@ -42,11 +42,13 @@ Why each line of [generate_agents_md.md](generate_agents_md.md) is there.
 - **22.** A code map from behavior to files and functions, without what `ls` shows, because the reader loses its steps searching [R3] and plain overviews do not help [G].
 - **23.** Where the tests of a given file live, their helpers and one model test, the most common content of real files [C]; a path is a cheap example [A-ce].
 - **24.** Pitfalls such as generated files, variants, global state and exact messages are the non-standard content that makes files useful [G].
-- **27.** Only commands run and paths that exist (IDEA.md), relative to the root because the generator works in `/work/repo` and the reader in `/testbed`.
-- **28.** State facts plainly and never mention the sandbox, the report or the task: showing the wanted form works better than a ban [A-pr], and it prevents labels like "Verified" that only describe how the file was made.
-- **29.** Describe the repository, do not prescribe a workflow: advice such as "add regression tests" conflicts with the reader's rules [R2], and conflicting instructions are costly [O-g5].
-- **30.** Only tools a bash-only agent can use, because the reader tries every tool the file names [G].
-- **31.** No generic advice or standard conventions, which the model already knows [A-bp, G].
-- **32.** At most 120 lines and about 800 words, cutting the code map first: within [A-mem] and [GH-doc], and near the 641-word average of developer files [G].
-- **33.** No files outside the repo and no git history, so the generator never sees the fix.
-- **35.** Submit with the command alone, after the check, because mini only recognizes it alone [R1].
+- **27.** Only commands run and paths that exist (IDEA.md).
+- **28.** Every path in full from the root, because the generator works in `/work/repo` and the reader in `/testbed`, and a bare name like `form.go` makes the reader search for the file, which is where it loses its steps [R3]. The example shows the case where names get shortened, a list of files of one directory, since showing the wanted form works better than a ban [A-pr].
+- **29.** Commands without the `time` and `timeout` used to measure them, because the reader runs commands as written (line 3) and its own 60 s limit already stops long commands [R2]; the duration goes in the text instead.
+- **30.** State facts plainly and never mention the sandbox, the report or the task: showing the wanted form works better than a ban [A-pr], and it prevents labels like "Verified" that only describe how the file was made.
+- **31.** Describe the repository, do not prescribe a workflow: advice such as "add regression tests" conflicts with the reader's rules [R2], and conflicting instructions are costly [O-g5].
+- **32.** Only tools a bash-only agent can use, because the reader tries every tool the file names [G].
+- **33.** No generic advice or standard conventions, which the model already knows [A-bp, G].
+- **34.** At most 120 lines and about 800 words, cutting the code map first: within [A-mem] and [GH-doc], and near the 641-word average of developer files [G].
+- **35.** No files outside the repo and no git history, so the generator never sees the fix.
+- **37.** Submit with the command alone, after the check, because mini only recognizes it alone [R1].

@@ -24,7 +24,9 @@ AGENTS.md contents, in this order (one `##` section each, commands in code block
 5. Pitfalls you observed that make a fix wrong or a test fail: generated files (and the file to edit instead), behavior implemented in several variants (build tags, platforms, versions), global state, exact messages or formats that tests compare, conventions that differ from the language's defaults.
 
 Rules:
-- Include only commands you ran and saw work and paths that exist; write paths relative to the repository root.
+- Include only commands you ran and saw work and paths that exist.
+- Write every path in full from the repository root, also when you list several files of one directory (`binding/json.go`, `binding/form.go`, not `binding/json.go`, `form.go`).
+- Write commands without the `time` and `timeout` you used to measure them, and give how long they took next to them.
 - State facts plainly, for example "One test: `...`". Do not label commands as verified, and do not mention your sandbox, the report, the graph or this task: the reader has none of them.
 - Describe the repository; do not prescribe a workflow (such as "add regression tests" or "always run the linter"), since it would conflict with the reader's own instructions.
 - Name only what a bash-only agent can use: no IDE features or agent-specific tools. The reader tries to use every tool the file names.
