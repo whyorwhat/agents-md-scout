@@ -14,10 +14,17 @@ It is mini's singularity environment with these additions:
 - one sandbox build at a time per image cache (APPTAINER_CACHEDIR): parallel runs of the same repo share the cache,
   so the layers their images have in common are downloaded once, and do not write to it at the same time
 - cleanup that also deletes read-only files (such as Go's module cache), which mini's cleanup would leave behind
+- Apptainer's own WARNING and INFO lines removed from the start of each command's output. mini recognizes the
+  submission only when the first line of the output is COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT, and on bre Apptainer
+  printed "WARNING: Skipping mount /etc/localtime ..." before every output: in the 8 gin runs of 28 November 2026 the
+  agent submitted 3 to 9 times without being heard, until the cost limit or a RepeatedFormatError stopped it. The
+  agent also sees the output without these lines. FATAL lines (real failures) are kept. solver/common.py does the
+  same in its subclass (commit 03246ec); stripping twice changes nothing
 """
 import fcntl
 import os
 import platform
+import re
 import subprocess
 import tempfile
 import time
@@ -27,11 +34,23 @@ from minisweagent.environments.singularity import SingularityEnvironment
 from minisweagent.utils.serialize import recursive_merge
 
 TESTBED_ENV = "opt/miniconda3/envs/testbed"
+# Apptainer's own messages, which it prints before the command's output (e.g. "WARNING: ..." or "INFO:    ...")
+APPTAINER_MESSAGE = re.compile(r"^(WARNING|INFO):\s")
 
 
 class ApptainerEnvironment(SingularityEnvironment):
     def get_template_vars(self, **kwargs):
         return recursive_merge(self.config.model_dump(), platform.uname()._asdict(), kwargs)
+
+    def _check_finished(self, output: dict):
+        # execute() returns this same dict, so the agent also sees the output without Apptainer's messages
+        lines = output.get("output", "").splitlines(keepends=True)
+        n = 0
+        while n < len(lines) and APPTAINER_MESSAGE.match(lines[n]):
+            n += 1
+        if n:
+            output["output"] = "".join(lines[n:])
+        super()._check_finished(output)
 
     def _build_sandbox(self) -> Path:
         cache = Path(os.environ.get("APPTAINER_CACHEDIR") or tempfile.gettempdir())

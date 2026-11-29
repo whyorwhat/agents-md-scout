@@ -32,7 +32,7 @@ Why each line of [generate_agents_md.md](generate_agents_md.md) is there.
 - **11.** Run and time the build the tests need, one test, one package and the whole suite (capped at 5 minutes), because the reader needs exact test commands [A-bp, O-md] and has 60 s per command [R2]. "If any" prevents useless builds, such as `python setup.py build` for a Python repo.
 - **12.** Install nothing: the reader works in the same image [R2], so an install would make commands that fail for it.
 - **13.** A command whose tests fail still works and the failing tests are noted. This prevents dropping the main test command, and the reader will not chase failures that are not its bug.
-- **14.** Work around failures of the machine (for example a Go module cache out of disk space) and keep the form that worked, so the main commands are not lost to the sandbox; [GH-doc] asks to record workarounds.
+- **14.** Work around failures of the machine (for example a Go build cache out of disk space) and keep the form that worked, so the main commands are not lost to the sandbox; [GH-doc] asks to record workarounds.
 - **15.** Never replace a main command with one for a minor package, which would leave the reader with a command it cannot use.
 - **16.** Write the file early, so it survives a cost limit reached during exploration.
 - **17.** Check every path and command before finishing, which is exactly what RQ3 measures; [C] proposes such checks.

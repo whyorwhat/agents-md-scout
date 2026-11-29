@@ -8,13 +8,19 @@ How to run the AGENTS.md generator of [GENERATOR.md](README.md) on the USI bre c
 The runner, prompt and model (`openai/gpt-6-luna` through the OpenAI API) are those of the Mac; the agent's commands
 run in Apptainer instead of Docker, in the instance's SWE-bench image.
 
-**Status (14 November 2026).** Update this file with what you observe.
+**Status (29 November 2026).** Update this file with what you observe.
+- The gin pilot of the job array (§12, job 43276) and django (job 43277) ran on 28 November: all 9 wrote `AGENTS.md`,
+  but none of the 8 gin runs ended with `Submitted`. Two runner problems, both fixed on 29 November as in the solver:
+  Apptainer printed a warning before every command's output, which hid the agent's submission, so it submitted 3 to 9
+  times until the cost limit or a `RepeatedFormatError` stopped it; and the container's home was a small in-memory
+  filesystem, so Go's build cache filled it and every gin `AGENTS.md` put `GOCACHE=/tmp/...` in its commands (§2,
+  §10). Rerun them with the current files as in §12, "Rerun after a change".
 - `gin-gonic__gin-1805` works: job 31226 wrote `AGENTS.md`. It ran with a `golang:1.12` image pulled by hand; the job
   script now uses the instance's SWE-bench image instead, so that every instance gets its toolchain and dependencies.
 - `django__django-14404` works with its SWE-bench image and the report from before the labeling: job 31263 wrote
   `AGENTS.md`. It was run to measure the costs of a large instance: its graph report is the largest, and django is
   the repo with the most files and instances. §11 uses both runs to estimate the full run.
-- The job array for all the instances, [generate_all.slurm](generate_all.slurm) (§12), is not run yet.
+- The job array for all the instances, [generate_all.slurm](generate_all.slurm) (§12), has run only for gin.
 - The two jobs before 31226 failed. Job 30105: `--fakeroot` failed in `golang:1.12`; the runner and the job script no
   longer use it. Job 30115: every agent command failed because Apptainer could not mount the sandbox at `/work`,
   which does not exist in the image; [apptainer_env.py](apptainer_env.py) now creates it. Its final copy
@@ -54,7 +60,7 @@ in:
 | GPU, partition | `--partition=gpu`, `--gres=gpu:1`, `module load cuda/13.2`, vLLM serving Qwen | no GPU, submitted to the `batch` partition (CPU nodes) with `sbatch -p batch` (§6) | the model runs at OpenAI, so a GPU would sit idle and the job would wait for the 2 GPU nodes |
 | HF cache | `HF_HOME`, `HF_HUB_CACHE`, `HF_DATASETS_CACHE` set | not set | no local model is loaded |
 | mini-swe-agent | cloned at `bc85a45` (version 2.2.8), with `uv init` | 2.4.6 from PyPI, pinned by `requirements.txt` | the same version as the Mac runs, so the same `mini.yaml` prompt. The singularity environment is the same in both versions |
-| Apptainer flags | mini's default `--contain --cleanenv --fakeroot` | `--contain --cleanenv`, without `--fakeroot` | on bre `--fakeroot` runs a fakeroot binary inside the container, which fails in old images (job 30105). The agent's commands run as your user, not as root as in Docker |
+| Apptainer flags | mini's default `--contain --cleanenv --fakeroot` | `--contain --cleanenv --workdir DIR --home DIR/home:$HOME`, without `--fakeroot` | on bre `--fakeroot` runs a fakeroot binary inside the container, which fails in old images (job 30105). The agent's commands run as your user, not as root as in Docker. With `--contain` alone the container's `/tmp` and home are a 64 MB in-memory filesystem: `--workdir` and `--home` put them in a folder of the run's temporary directory, on disk (without `--home`, Go's build cache filled the home in job 43276) |
 | Image cache (`APPTAINER_CACHEDIR`) | in `/scratch/nca-course/$USER/.apptainer` | in the job's temporary directory on the node, deleted at the end | each instance has its own SWE-bench image (0.2 to 1.2 GB compressed): keeping them would fill the disk quota |
 | Cost tracking | `MSWEA_COST_TRACKING=ignore_errors` | default | keeps the runner's `--cost-limit` enforced; litellm knows the price of `gpt-6-luna` |
 | What runs | `mini-extra swebench --environment-class singularity` | `generate_agents_md.py --runtime apptainer` | our runner and prompt, on mini's singularity environment |
@@ -75,6 +81,9 @@ executable. It goes through a small subclass ([apptainer_env.py](apptainer_env.p
 - in the Python images, the `testbed` conda environment first on `PATH`. The images activate it only for root, in
   `/root/.bashrc`, which Apptainer does not read; without this, `python` would lack the repo's dependencies
 - the line `Sandbox built from IMAGE in ... s, ... on disk` in the log
+- Apptainer's own `WARNING:` and `INFO:` lines removed from the start of each command's output. mini recognizes the
+  submission only when `COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT` is the first line of the output, and on bre every
+  output started with `WARNING: Skipping mount /etc/localtime ...` (job 43276). `FATAL` lines are kept
 
 As with Docker, the container sees only the sandbox (`repo/` and `GRAPH_REPORT.md`) at `/work`, and the image's own
 files, and has network access. `--cleanenv` keeps the host environment out of the agent's commands, including the
@@ -310,10 +319,12 @@ du -sh "/scratch/nca-course/$USER"
 | `Error building image` (in mini's log, before any model call) | mini could not download or unpack the image | check the free space printed at the start of the log (`No space left on device` means the node's temporary directory is too small) and the internet access; ask the course staff with the log |
 | `FATAL: exec /.singularity.d/libs/fakeroot failed: a shared library is likely missing in the image` | `--fakeroot` in an old runner (job 30105) | copy the current [generate_agents_md.py](generate_agents_md.py) to bre (§4) |
 | `can't create /work destination automatically` and `destination /work doesn't exist in container` as output of every agent command | an old [apptainer_env.py](apptainer_env.py) (job 30115) | copy the current `apptainer_env.py` to bre (§4) |
-| other `FATAL` or `WARNING` lines from Apptainer as output of the agent's commands | the writable sandbox does not work on the node | cancel the job (`scancel JOB_ID`), then ask the course staff with the log |
+| other `FATAL` lines from Apptainer as output of the agent's commands (its `WARNING` and `INFO` lines at the start of an output are removed) | the writable sandbox does not work on the node | cancel the job (`scancel JOB_ID`), then ask the course staff with the log |
+| `COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT` run several times in `trajectory.json`, each output starting with `WARNING: Skipping mount /etc/localtime`, and the run ending with `LimitsExceeded` or `RepeatedFormatError` | an old [apptainer_env.py](apptainer_env.py), which leaves the warning before the submission (job 43276) | copy the current `apptainer_env.py` (§4) and rerun those instances (§12, "Rerun after a change") |
+| `no space left on device` in Go commands, or `GOCACHE=/tmp/...` in the commands of `AGENTS.md` | an old [generate_agents_md.py](generate_agents_md.py) without `--home`: the container's home is in memory (job 43276) | copy the current runner (§4) and rerun those instances (§12, "Rerun after a change") |
 | `ModuleNotFoundError` for the repo's dependencies, or a Python version different from the repo's, in a Python repo | the `testbed` conda environment is not on `PATH` | check that bre has the current `apptainer_env.py` (§4); otherwise paste the log |
 | `Read-only file system` or `Permission denied` in the first commands of `trajectory.json` | the container sandbox is not writable without `--fakeroot` | cancel the job (`scancel JOB_ID`) and ask the course staff |
-| `RepeatedFormatError` at the end | the model answered three times in a row without a command, usually because all its commands failed | look at the output of the first commands in the `.out` log |
+| `RepeatedFormatError` at the end | the model answered three times in a row without a command, usually because all its commands failed, or because its submission was not recognized (the `COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT` row above) | look at the output of the first and the last commands in the `.out` log |
 | `mkdir: cannot create directory '/projects': Permission denied` | an old job script, from before the `/projects` check; `/projects` does not exist on bre | copy the current job script (§4); the results are in the workspace (§8) |
 | `dial tcp` or `cannot find module` in `trajectory.json` | the container cannot download dependencies | as for the OpenAI check: the node needs internet (proxy variables, if set, are passed to the container) |
 | `429 Too Many Requests` or `toomanyrequests` near `Error building image` | Docker Hub's download limit (§11) | resubmit after a few hours: the instances done are skipped (§12); or set up a Docker Hub account (§12) |
@@ -389,7 +400,7 @@ layers within each repo and can log in to Docker Hub.
 ## 12. Run all the instances
 
 [generate_all.slurm](generate_all.slurm) runs all the instances that have a report, with the runner and
-the image of §2. Not run yet.
+the image of §2. So far it has run only the gin pilot (see the status at the top).
 
 | | How |
 |---|---|
@@ -398,7 +409,7 @@ the image of §2. Not run yet.
 | Disk | everything of a task on the node is in its temporary directory: the clone, the image cache and the sandboxes. Each sandbox is deleted when its instance ends, everything else when the task ends (also at the time limit). Only the outputs (`data/generated_agents_md/`) and the logs stay in scratch. A clone already in `repos/` from an earlier job is used instead of a new one |
 | OpenAI budget | at most $0.025 per instance (`COST_LIMIT`), about $3.40 for all 134 (§11) |
 | Time | each agent starts no new step after 30 minutes (`WALL_TIME_LIMIT`), so that the largest task (django, 18 instances, 4 at a time) fits in the 4 hours of a job |
-| Reruns | a new submission skips the instances whose last run used the same report and wrote `AGENTS.md`, or was stopped by the cost or time limit (it would stop again and cost as much). It retries the others, such as those whose image download failed |
+| Reruns | a new submission skips the instances whose last run used the same report and wrote `AGENTS.md`, or was stopped by the cost or time limit (it would stop again and cost as much). It retries the others, such as those whose image download failed. It does not look at the prompt or the runner: after changing them, move the outputs aside first ("Rerun after a change", below) |
 
 Each task requests 8 CPUs, 32 GB and 4 hours on `batch`: 2 CPUs and 8 GB per instance, as for one instance. The
 memory per instance is not measured (django's `MaxRSS` in §11 is probably an overcount).
@@ -495,5 +506,22 @@ cd ~/Developer/usi_code/agents-md-scout
 rsync -a -e "ssh -o User=$U@usi.ch" "bre.usi.ch:/scratch/nca-course/$U/agents-md-scout/data/generated_agents_md/" data/generated_agents_md_cluster/
 rsync -a -e "ssh -o User=$U@usi.ch" "bre.usi.ch:/scratch/nca-course/$U/agents-md-scout/logs/" data/generated_agents_md_cluster/logs/
 ```
+
+### Rerun after a change
+
+After a change of the prompt or the runner, the instances already done would be skipped. **Cluster terminal**, to
+move their outputs into a dated folder (here the gin pilot; use `data/generated_agents_md/*` for all):
+
+```bash
+cd "/scratch/nca-course/$USER/agents-md-scout"
+old="data/generated_agents_md_$(date +%Y%m%d-%H%M)"; mkdir -p "$old"
+mv data/generated_agents_md/gin-gonic__gin-* "$old/"
+```
+
+Then copy the current files from the Mac (§4) and submit as above, for example `sbatch --array=7
+generator/generate_all.slurm`. A single instance with [generate_agents_md.slurm](generate_agents_md.slurm) (§6) is
+never skipped, so django needs no move: `sbatch -p batch generator/generate_agents_md.slurm django__django-14404
+unlabeled`. On the Mac, keep the earlier results apart before copying the new ones, for example by renaming
+`data/generated_agents_md_cluster/` to `data/generated_agents_md_cluster_DATE/`.
 
 Then clean up as in §9.

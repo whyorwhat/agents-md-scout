@@ -156,13 +156,17 @@ def main():
             run_args = ["--rm"] + [arg for src, dest in mounts for arg in ("-v", f"{src}:{dest}")]
             cmd += ["--environment-class", "docker", "-c", f"environment.run_args={json.dumps(run_args)}"]
         elif image:
-            # --workdir keeps the container's /tmp and $HOME on disk, outside /work: with --contain alone they are a
-            # small in-memory filesystem (64 MB by default). --cleanenv keeps the host environment, and so the API
-            # key, out of the agent's commands. No --fakeroot (one of mini's defaults): on bre it runs a fakeroot
-            # binary inside the container, which fails in old images such as golang:1.12 (missing shared library).
+            # --workdir keeps the container's /tmp on disk, outside /work, and --home gives it a home folder on disk:
+            # with --contain alone both are a small in-memory filesystem (64 MB by default). Without --home, Go's build
+            # cache filled the home ("no space left on device") in all 8 gin runs of 28 November 2026, and the agent
+            # wrote GOCACHE=/tmp/... into every command of AGENTS.md (the solver had the same fix, commit a9a6d27).
+            # --cleanenv keeps the host environment, and so the API key, out of the agent's commands. No --fakeroot
+            # (one of mini's defaults): on bre it runs a fakeroot binary inside the container, which fails in old
+            # images such as golang:1.12 (missing shared library).
             container_tmp = Path(tmp) / "container"
-            container_tmp.mkdir()
-            exec_args = ["--contain", "--cleanenv", "--workdir", str(container_tmp)]
+            (container_tmp / "home").mkdir(parents=True)
+            exec_args = ["--contain", "--cleanenv", "--workdir", str(container_tmp),
+                         "--home", f"{container_tmp / 'home'}:{Path.home()}"]
             exec_args += [arg for src, dest in mounts for arg in ("--bind", f"{src}:{dest}")]
             cmd += ["--environment-class", "apptainer_env.ApptainerEnvironment",
                     "-c", "environment.executable=\"apptainer\"",
