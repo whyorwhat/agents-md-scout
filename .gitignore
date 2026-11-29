@@ -7,6 +7,7 @@ transfer-01a1cb2d.zip
 data/labeled_graphs_cluster/
 data/generated_agents_md/
 data/generated_agents_md_cluster/
+data/generated_agents_md_cluster_old/
 data/graphify_labeled/
 /labeling-results.zip
 data/solver_runs/
