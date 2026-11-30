@@ -18,14 +18,14 @@ Steps (your budget is small: secure the commands first, then the code map):
 
 AGENTS.md contents, in this order (one `##` section each, commands in code blocks):
 1. A title, then one or two lines: what the project is, its language and version, its build system.
-2. Commands: the build the tests need, one test, one package (or module or file), and the whole suite, or that it takes more than five minutes; how long the slow ones take and a faster form if there is one (parallel build, a single target); tests that already fail at this commit; how to run a short script against the code, as you did in step 2: the command and the setup it needs (settings, include paths, libraries).
+2. Commands: the build the tests need, one test, one package (or module or file), and the whole suite, or that it takes more than five minutes; how long the slow ones take, and for each one over a minute a shorter form that finishes in under a minute, such as building or running only one target, test binary or file (or that there is none); tests that already fail at this commit; how to run a short script against the code, as you did in step 2: the command and the setup it needs (settings, include paths, libraries).
 3. Code map, by area: the files, types and functions that implement each main behavior, where input enters and how it flows, and which places must change together. Do not list what `ls` shows.
 4. Tests: where the tests for a given source file live and how they are named, the helpers and fixtures they use, and one existing test that is a good model for a reproduction.
 5. Pitfalls you observed that make a fix wrong or a test fail: generated files (and the file to edit instead), behavior implemented in several variants (build tags, platforms, versions), global state, exact messages or formats that tests compare, conventions that differ from the language's defaults.
 
 Rules:
 - Include only commands you ran and saw work and paths that exist.
-- Write every path relative to the repository root, in full and without a leading slash (`binding/form.go`, not `form.go` or `/binding/form.go`), also when you list several files of one directory.
+- Write every path inside the repository relative to its root, in full and without a leading slash (`binding/form.go`, not `form.go` or `/binding/form.go`), also when you list several files of one directory. Paths outside the repository, such as `/tmp`, stay absolute.
 - Write commands without the `time` and `timeout` you used to measure them, and give how long they took next to them.
 - State facts plainly, for example "One test: `...`". Do not label commands as verified, and do not mention your sandbox, the report, the graph or this task: the reader has none of them.
 - Describe the repository; do not prescribe a workflow (such as "add regression tests" or "always run the linter"), since it would conflict with the reader's own instructions.
