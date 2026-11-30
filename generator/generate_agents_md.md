@@ -8,7 +8,7 @@ Inputs:
 
 Steps (your budget is small: secure the commands first, then the code map):
 1. Read the README, the build and CI files (for example Makefile, CMakeLists.txt, go.mod, pyproject.toml, setup.cfg, tox.ini, .github/workflows/) and the key source and test files.
-2. From the repository root, run with `time`: the build the tests need (if any), one test, the tests of one package, module or file, and the whole suite under `timeout 300`. Then write a minimal script that imports the repository's code and prints one result, and run it from the repository root: the reader checks its bug with such a script, since it may not add tests.
+2. From the repository root, run with `time`: the build the tests need (if any), one test, the tests of one package, module or file, and the whole suite under `timeout 300`. Then write a minimal script that uses one main behavior of the code (not just an import or a version), with the configuration it needs, and prints one result, and run it from the repository root: the reader checks its bug with such a script, since it may not add tests.
    - The toolchain and dependencies are installed: do not install or upgrade anything.
    - A test command that runs but reports failing tests still works: keep it and note which tests fail.
    - If a command fails because of the machine rather than the repository (no disk space, a read-only cache or home directory, no network), work around it, for example by pointing caches to a directory under /tmp, and keep the form that worked.
