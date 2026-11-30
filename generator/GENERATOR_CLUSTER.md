@@ -8,7 +8,18 @@ How to run the AGENTS.md generator of [GENERATOR.md](README.md) on the USI bre c
 The runner, prompt and model (`openai/gpt-6-luna` through the OpenAI API) are those of the Mac; the agent's commands
 run in Apptainer instead of Docker, in the instance's SWE-bench image.
 
-**Status (29 November 2026).** Update this file with what you observe.
+**Status (30 November 2026).** Update this file with what you observe.
+- The full run (§12, job 44112, with `COST_LIMIT=0.05` and a Docker Hub account) ran all 134 instances on 30
+  November: 132 wrote `AGENTS.md`, for $2.32 in total (median $0.016 per instance; 10 runs cost more than $0.025, up
+  to $0.051, so the default cap would have stopped them before they finished). The two without a file,
+  `jqlang__jq-2235` and `micropython__micropython-13039`, were stopped by the agent's 30-minute limit
+  (`TimeExceeded`) after only 3 and 4 model calls. Their time went to the OpenAI API, not to the repository: calls
+  that got no answer were cut by litellm after 600 s and retried, 3 times for jq and 5 for micropython, which also
+  got a `520` error page from `api.openai.com` and one request rejected as `invalid_prompt` (OpenAI's policy filter;
+  the retry was accepted). 17 other runs lost one or two calls the same way; two of them, `django__django-13121`
+  and `valkey-io__valkey-1842`, also reached the limit, but after writing a complete `AGENTS.md`. Job 44132 reran the
+  two failed instances as in §10 (the `litellm.Timeout` row): both submitted in under 5 minutes, for $0.025 and
+  $0.023, without timeouts, so all 134 instances now have an `AGENTS.md`.
 - The gin pilot of the job array (§12, job 43276) and django (job 43277) ran on 28 November: all 9 wrote `AGENTS.md`,
   but none of the 8 gin runs ended with `Submitted`. Two runner problems, both fixed on 29 November as in the solver:
   Apptainer printed a warning before every command's output, which hid the agent's submission, so it submitted 3 to 9
@@ -20,7 +31,6 @@ run in Apptainer instead of Docker, in the instance's SWE-bench image.
 - `django__django-14404` works with its SWE-bench image and the report from before the labeling: job 31263 wrote
   `AGENTS.md`. It was run to measure the costs of a large instance: its graph report is the largest, and django is
   the repo with the most files and instances. §11 uses both runs to estimate the full run.
-- The job array for all the instances, [generate_all.slurm](generate_all.slurm) (§12), has run only for gin.
 - The two jobs before 31226 failed. Job 30105: `--fakeroot` failed in `golang:1.12`; the runner and the job script no
   longer use it. Job 30115: every agent command failed because Apptainer could not mount the sandbox at `/work`,
   which does not exist in the image; [apptainer_env.py](apptainer_env.py) now creates it. Its final copy
@@ -332,6 +342,7 @@ du -sh "/scratch/nca-course/$USER"
 | `No .venv with mini` (job array) | the setup has not been done | run `generate_agents_md.slurm` once (§6), then resubmit |
 | `Nothing to run for ...` (job array) | all the instances of that repo are done, or have no report | `Skipped` lines above it say which |
 | `DUE TO TIME LIMIT`, or `TIMEOUT` in `sacct` | 1 hour was not enough | resubmit with `sbatch -p batch --time=02:00:00 generator/generate_agents_md.slurm ...` (maximum 4 h) |
+| `TimeExceeded` in `RUN.json` after only a few model calls, and `litellm.Timeout ... Read timed out. Timeout passed=600.0` in the instance's log (`logs/generate-all-ARRAY_ID/INSTANCE.log`) | the OpenAI API did not answer: litellm waits 600 s per call and then retries, so a few lost calls use up the agent's 30 minutes (`WALL_TIME_LIMIT`; job 44112) | a resubmission skips runs stopped by the time limit, so move the instance's folder aside (`mv data/generated_agents_md/INSTANCE "$old/"`, with `old` as in §12, "Rerun after a change") and resubmit its repo's array index; if many runs show it, check status.openai.com first |
 | `Agent did not produce AGENTS.md` | the agent stopped early (cost cap, time limit, error) | check `exit_status` in `RUN.json` (`LimitsExceeded`: the cost cap) and the last messages in `trajectory.json` |
 
 ## 11. Estimate for all 134 instances
@@ -400,7 +411,7 @@ layers within each repo and can log in to Docker Hub.
 ## 12. Run all the instances
 
 [generate_all.slurm](generate_all.slurm) runs all the instances that have a report, with the runner and
-the image of §2. So far it has run only the gin pilot (see the status at the top).
+the image of §2. It ran all 134 instances on 30 November (job 44112, see the status at the top).
 
 | | How |
 |---|---|
