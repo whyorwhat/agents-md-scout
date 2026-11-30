@@ -33,7 +33,7 @@ Without `--image` the commands run on the host, which needs the toolchain instal
 | Option | Default | |
 |---|---|---|
 | `--model` | `openai/gpt-6-luna` | model passed to mini |
-| `--cost-limit` | `1.0` | spending cap in dollars for one run |
+| `--cost-limit` | `0.025` | spending cap in dollars for one run |
 | `--image` | none (host) | container image in which the agent's commands run (a `.sif` file or `docker://...` with Apptainer). `swebench` uses the instance's SWE-bench image (`swebench/sweb.eval.x86_64.<instance>`, with `__` written as `_1776_`), which has the repo's toolchain and dependencies; the repo copy is also mounted over the image's `/testbed`, where those dependencies are installed |
 | `--runtime` | `docker` | container runtime for `--image`: `docker`, or `apptainer` on the bre cluster |
 | `--command-timeout` | `600` | seconds allowed per command in the container (mini's default is 30, too short for tests) |
@@ -64,7 +64,7 @@ If the agent does not write the file, the runner prints a message and the trajec
 
 After the run the runner prints cost, model calls, tokens and wall-clock time, and saves them in `RUN.json` (and in `COMPLETE.json` if `AGENTS.md` was written):
 ```json
-{"instance": "...", "model": "...", "image": "...", "report": "...", "cost_limit": 1.0, "agents_md_written": true,
+{"instance": "...", "model": "...", "image": "...", "report": "...", "cost_limit": 0.025, "agents_md_written": true,
  "duration_s": 0.0, "cost_usd": 0.0, "api_calls": 0, "exit_status": "Submitted", "prompt_tokens": 0,
  "completion_tokens": 0}
 ```

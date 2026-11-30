@@ -20,8 +20,9 @@
 #   PARALLEL=4           instances at the same time in a task; with more, also raise --cpus-per-task and --mem
 #   WALL_TIME_LIMIT=1800 seconds after which an agent starts no new step, so that a task fits in its 4 hours
 #   MIN_FREE_GB=25       free space needed in the node's temporary directory (0: no check)
-# A new submission skips the instances that are done (AGENTS.md written, or stopped by the cost or time limit):
-# resubmit to retry the others, for example after Docker Hub refused some image downloads.
+# A new submission skips the instances that are done (AGENTS.md written, or stopped by COST_LIMIT or WALL_TIME_LIMIT).
+# Resubmit to retry the others: for example after Docker Hub refused some image downloads, or those still running
+# when the task reached its 4 hours (they have no RUN.json).
 
 module load uv/0.12.7
 set -euo pipefail

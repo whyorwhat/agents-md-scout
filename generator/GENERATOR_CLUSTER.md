@@ -45,7 +45,7 @@ From the course guides:
 
 | | Mac ([GENERATOR.md](README.md)) | bre (this file) |
 |---|---|---|
-| Runner, prompt, model, cost cap | [generate_agents_md.py](generate_agents_md.py), [generate_agents_md.md](generate_agents_md.md), `openai/gpt-6-luna`, $1 | the same, with a cost cap of $0.025 per instance (`COST_LIMIT` in the job scripts) |
+| Runner, prompt, model, cost cap | [generate_agents_md.py](generate_agents_md.py), [generate_agents_md.md](generate_agents_md.md), `openai/gpt-6-luna`, a cost cap of $0.025 per run (the runner's default) | the same; the job scripts pass the cap as `COST_LIMIT` (default 0.025), which can raise it |
 | Input | `data/labeled_graphs/INSTANCE/GRAPH_REPORT.md` (or another report with `--report`), the repo in `repos/` at `base_commit` | `data/labeled_graphs_cluster/INSTANCE/graphify-out/GRAPH_REPORT.md`, the layout of the cluster labeling output, copied to bre (the job clones the repo). With `unlabeled` (§6), `data/graphs/INSTANCE/GRAPH_REPORT.md` |
 | Agent's commands run in | Docker (`--image`) or the host | Apptainer: `--runtime apptainer --image swebench`, the instance's SWE-bench image, downloaded from Docker Hub by each job |
 | Started by | `python generator/generate_agents_md.py ...` in a terminal | Slurm batch job [generate_agents_md.slurm](generate_agents_md.slurm) |
@@ -359,8 +359,8 @@ price (derived from the costs above): each call resends the whole conversation, 
 | every run stops at the cap of the job scripts | $0.025 (plus at most one model call) | about $3.40 (the hard cap) |
 
 A run that needs more than $0.025, for example because the agent reads 10 times as many input tokens ($0.10 to
-$0.13 without the cap), is stopped by the cap, possibly before it writes `AGENTS.md`. With the runner's default cap
-of $1 the hard cap would be $134.
+$0.13 without the cap), is stopped by the cap, possibly before it writes `AGENTS.md`. With `COST_LIMIT=0.05` the hard cap
+is about $6.70.
 
 The main unknown is the size of the labeled reports. The labeling now uses graphify's `label` command with
 `--min-community-size=0` ([CLUSTER_LABELING.md](../labeling/CLUSTER_LABELING.md)), which adds the thin communities that the
@@ -409,7 +409,7 @@ the image of §2. So far it has run only the gin pilot (see the status at the to
 | Disk | everything of a task on the node is in its temporary directory: the clone, the image cache and the sandboxes. Each sandbox is deleted when its instance ends, everything else when the task ends (also at the time limit). Only the outputs (`data/generated_agents_md/`) and the logs stay in scratch. A clone already in `repos/` from an earlier job is used instead of a new one |
 | OpenAI budget | at most $0.025 per instance (`COST_LIMIT`), about $3.40 for all 134 (§11) |
 | Time | each agent starts no new step after 30 minutes (`WALL_TIME_LIMIT`), so that the largest task (django, 18 instances, 4 at a time) fits in the 4 hours of a job |
-| Reruns | a new submission skips the instances whose last run used the same report and wrote `AGENTS.md`, or was stopped by the cost or time limit (it would stop again and cost as much). It retries the others, such as those whose image download failed. It does not look at the prompt or the runner: after changing them, move the outputs aside first ("Rerun after a change", below) |
+| Reruns | a new submission skips the instances whose last run used the same report and wrote `AGENTS.md`, or was stopped by the cost or time limit (it would stop again and cost as much). It retries the others, such as those whose image download failed and those still running when the task reached its 4 hours (they have no `RUN.json`). It does not look at the prompt or the runner: after changing them, move the outputs aside first ("Rerun after a change", below) |
 
 Each task requests 8 CPUs, 32 GB and 4 hours on `batch`: 2 CPUs and 8 GB per instance, as for one instance. The
 memory per instance is not measured (django's `MaxRSS` in §11 is probably an overcount).

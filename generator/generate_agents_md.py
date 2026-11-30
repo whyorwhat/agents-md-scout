@@ -100,7 +100,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("instance")
     p.add_argument("--model", default="openai/gpt-6-luna")
-    p.add_argument("--cost-limit", type=float, default=1.0)
+    p.add_argument("--cost-limit", type=float, default=0.025, help="spending cap in dollars for one run")
     p.add_argument("--image", help="container image to run the agent's commands in (default: run on the host); "
                                    "with --runtime apptainer a .sif file or docker://...; "
                                    "'swebench' for the instance's SWE-bench image")
