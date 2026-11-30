@@ -8,7 +8,7 @@ Inputs:
 
 Steps (your budget is small: secure the commands first, then the code map):
 1. Read the README, the build and CI files (for example Makefile, CMakeLists.txt, go.mod, pyproject.toml, setup.cfg, tox.ini, .github/workflows/) and the key source and test files.
-2. From the repository root, run with `time`: the build the tests need (if any), one test, the tests of one package, module or file, and the whole suite under `timeout 300`.
+2. From the repository root, run with `time`: the build the tests need (if any), one test, the tests of one package, module or file, and the whole suite under `timeout 300`. Then write a minimal script under /tmp that imports the repository's code and prints one result, and run it from the root: the reader checks its bug with such a script, since it may not add tests.
    - The toolchain and dependencies are installed: do not install or upgrade anything.
    - A test command that runs but reports failing tests still works: keep it and note which tests fail.
    - If a command fails because of the machine rather than the repository (no disk space, a read-only cache or home directory, no network), work around it, for example by pointing caches to a directory under /tmp, and keep the form that worked.
@@ -18,7 +18,7 @@ Steps (your budget is small: secure the commands first, then the code map):
 
 AGENTS.md contents, in this order (one `##` section each, commands in code blocks):
 1. A title, then one or two lines: what the project is, its language and version, its build system.
-2. Commands: the build the tests need, one test, one package (or module or file), and the whole suite, or that it takes more than five minutes; how long the slow ones take and a faster form if there is one (parallel build, a single target); tests that already fail at this commit; how to run a short script or test against the code, with the setup it needs (settings, include paths, libraries).
+2. Commands: the build the tests need, one test, one package (or module or file), and the whole suite, or that it takes more than five minutes; how long the slow ones take and a faster form if there is one (parallel build, a single target); tests that already fail at this commit; how to run a short script against the code, as you did in step 2: the command and the setup it needs (settings, include paths, libraries).
 3. Code map, by area: the files, types and functions that implement each main behavior, where input enters and how it flows, and which places must change together. Do not list what `ls` shows.
 4. Tests: where the tests for a given source file live and how they are named, the helpers and fixtures they use, and one existing test that is a good model for a reproduction.
 5. Pitfalls you observed that make a fix wrong or a test fail: generated files (and the file to edit instead), behavior implemented in several variants (build tags, platforms, versions), global state, exact messages or formats that tests compare, conventions that differ from the language's defaults.

@@ -29,7 +29,7 @@ Why each line of [generate_agents_md.md](generate_agents_md.md) is there.
 - **7.** The report only picks what to open, starting from its headings, summary and hubs, since it is inferred and too long to read whole on a small budget [A-ce].
 - **9.** Commands first, then the code map, because commands are the most useful part of the file [A-bp, GH-doc] and earlier instructions are followed better [I].
 - **10.** Read the README, the build and CI files, then the key code: CI shows how the project runs its tests [GH-doc], and reading the README lets the file avoid repeating it [G].
-- **11.** Run and time the build the tests need, one test, one package and the whole suite (capped at 5 minutes), because the reader needs exact test commands [A-bp, O-md] and has 60 s per command [R2]. "If any" prevents useless builds, such as `python setup.py build` for a Python repo.
+- **11.** Run and time the build the tests need ("if any" avoids useless builds such as `python setup.py build`), one test, one package and the whole suite (capped at 5 minutes), because the reader needs exact test commands [A-bp, O-md] and has 60 s per command [R2]. Then run a tiny script from /tmp, so the setup a script needs is tested: the reader checks its bug with a script and may not add tests [R2], and its scripts failed on setup it had to rediscover, Django's settings in 11 of 18 runs and fmt's linking in 9 of 11 [R3].
 - **12.** Install nothing: the reader works in the same image [R2], so an install would make commands that fail for it.
 - **13.** A command whose tests fail still works and the failing tests are noted. This prevents dropping the main test command, and the reader will not chase failures that are not its bug.
 - **14.** Work around failures of the machine (for example a Go build cache out of disk space) and keep the form that worked, so the main commands are not lost to the sandbox; [GH-doc] asks to record workarounds.
@@ -38,7 +38,7 @@ Why each line of [generate_agents_md.md](generate_agents_md.md) is there.
 - **17.** Check every path and command before finishing, which is exactly what RQ3 measures; [C] proposes such checks.
 - **19.** A fixed order with commands first and commands in code blocks [GH-blog, I], close to the usual structure of real files [C] and comparable across repos.
 - **20.** One or two lines on the project and its stack, because overviews do not help [G] but versions and tools do [GH-blog].
-- **21.** Commands with timings, faster forms, already failing tests and how to run a reproduction: the reader starts by writing a reproduction script [R2], refined guidance converged on reproducing first [P], and a "suite is slow" note cut blind full runs [K].
+- **21.** Commands with timings, faster forms, already failing tests and how to run a script against the code (the command and its setup): the reader starts by writing a reproduction script [R2], refined guidance converged on reproducing first [P], and a "suite is slow" note cut blind full runs [K]. It asks for a script, not a test, because a test is something the reader may not add.
 - **22.** A code map from behavior to files and functions, without what `ls` shows, because the reader loses its steps searching [R3] and plain overviews do not help [G].
 - **23.** Where the tests of a given file live, their helpers and one model test, the most common content of real files [C]; a path is a cheap example [A-ce].
 - **24.** Pitfalls such as generated files, variants, global state and exact messages are the non-standard content that makes files useful [G].
