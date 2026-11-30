@@ -8,7 +8,7 @@ Inputs:
 
 Steps (your budget is small: secure the commands first, then the code map):
 1. Read the README, the build and CI files (for example Makefile, CMakeLists.txt, go.mod, pyproject.toml, setup.cfg, tox.ini, .github/workflows/) and the key source and test files.
-2. From the repository root, run with `time`: the build the tests need (if any), one test, the tests of one package, module or file, and the whole suite under `timeout 300`. Then write a minimal script under /tmp that imports the repository's code and prints one result, and run it from the root: the reader checks its bug with such a script, since it may not add tests.
+2. From the repository root, run with `time`: the build the tests need (if any), one test, the tests of one package, module or file, and the whole suite under `timeout 300`. Then write a minimal script that imports the repository's code and prints one result, and run it from the repository root: the reader checks its bug with such a script, since it may not add tests.
    - The toolchain and dependencies are installed: do not install or upgrade anything.
    - A test command that runs but reports failing tests still works: keep it and note which tests fail.
    - If a command fails because of the machine rather than the repository (no disk space, a read-only cache or home directory, no network), work around it, for example by pointing caches to a directory under /tmp, and keep the form that worked.
@@ -25,7 +25,7 @@ AGENTS.md contents, in this order (one `##` section each, commands in code block
 
 Rules:
 - Include only commands you ran and saw work and paths that exist.
-- Write every path in full from the repository root, also when you list several files of one directory (`binding/json.go`, `binding/form.go`, not `binding/json.go`, `form.go`).
+- Write every path relative to the repository root, in full and without a leading slash (`binding/form.go`, not `form.go` or `/binding/form.go`), also when you list several files of one directory.
 - Write commands without the `time` and `timeout` you used to measure them, and give how long they took next to them.
 - State facts plainly, for example "One test: `...`". Do not label commands as verified, and do not mention your sandbox, the report, the graph or this task: the reader has none of them.
 - Describe the repository; do not prescribe a workflow (such as "add regression tests" or "always run the linter"), since it would conflict with the reader's own instructions.
