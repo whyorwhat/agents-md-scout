@@ -9,12 +9,14 @@
 #SBATCH --time=03:50:00
 #SBATCH --output=logs/solver-%j.out
 #SBATCH --error=logs/solver-%j.err
-# Run the coding agent on the selected issues without an instruction file, with Qwen3.6-27B (docs/IDEA.md) served by
-# vLLM on the job's GPU, and evaluate each patch; see solver/SOLVER_CLUSTER.md. Adapted from the course template
-# (guides/mini-swe-agent-cluster/run.slurm and eval.sh): same vLLM flags and agent settings, our model.
+# Run the coding agent on the selected issues, without an instruction file or with the generated AGENTS.md
+# (--agents-md), with Qwen3.6-27B (docs/IDEA.md) served by vLLM on the job's GPU, and evaluate each patch; see
+# solver/SOLVER_CLUSTER.md. Adapted from the course template (guides/mini-swe-agent-cluster/run.slurm and eval.sh):
+# same vLLM flags and agent settings, our model.
 # Submit from /scratch/nca-course/$USER/agents-md-scout; the arguments go to solver/solve_issues.py:
 #   sbatch solver/solve_cluster.slurm --instances gin-gonic__gin-1805      # pilot: one issue, one run
 #   sbatch solver/solve_cluster.slurm --runs 1                             # all 134 issues, one run each
+#   sbatch solver/solve_cluster.slurm --agents-md --runs 1                 # the same with data/generated_agents_md
 # A new submission skips the runs that ended, so resubmit the same command after a time limit.
 # The defaults are the settings chosen with the pilot (solver/SOLVER_CLUSTER.md, section 5): keep them the same for
 # the whole experiment, in both conditions. As environment variables (for example WORKERS=8 sbatch ...):

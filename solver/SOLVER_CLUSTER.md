@@ -1,7 +1,7 @@
 # Solver on USI bre
 
-How to run the solver of [SOLVER.md](README.md) on the USI bre cluster, without an instruction file, with the
-experiment's model: **Qwen3.6-27B** ([IDEA.md](../docs/IDEA.md)) served by vLLM on the job's GPU, set up as in the course
+How to run the solver of [SOLVER.md](README.md) on the USI bre cluster, without an instruction file and with the
+generated AGENTS.md (§6), with the experiment's model: **Qwen3.6-27B** ([IDEA.md](../docs/IDEA.md)) served by vLLM on the job's GPU, set up as in the course
 template ([run.slurm](../guides/mini-swe-agent-cluster/run.slurm), [eval.sh](../guides/mini-swe-agent-cluster/eval.sh)),
 which uses Qwen3.8-27B. The
 course rules of [GENERATOR_CLUSTER.md](../generator/GENERATOR_CLUSTER.md) §1 apply: ssh and scp/rsync only, work in
@@ -65,6 +65,10 @@ scp -o User=$U@usi.ch data/selected_issues.csv data/swebench_instances.jsonl "$R
 
 No key is needed: the model runs on the job's GPU. The jobs load `dockerhub.env` if it exists
 ([GENERATOR_CLUSTER.md](../generator/GENERATOR_CLUSTER.md) §12, step 4), which raises Docker Hub's download limit (§9).
+
+The condition with AGENTS.md (§6) reads the generated files from `data/generated_agents_md/INSTANCE/AGENTS.md`:
+the generator's job array writes them there, in the same workspace ([GENERATOR_CLUSTER.md](../generator/GENERATOR_CLUSTER.md)
+§12), so they need no copy.
 
 ## 4. Check the evaluation with the gold patches
 **What it is.** Each issue comes with the tests of the pull request that fixed it: the `FAIL_TO_PASS` tests fail on
@@ -191,6 +195,27 @@ and every patch was evaluated. The agent solved **69 of 134 (51%)**:
 All three languages are within the 20–80% range of [IDEA.md](../docs/IDEA.md). Only 2 runs stopped at the 65,536
 tokens of context; 34 used all 75 steps without submitting. Repetitions 2 and 3 should take about twice as long
 (about 14 hours, 4 jobs). One row per run: `data/solver_runs/summary.csv` (§8).
+
+### With AGENTS.md
+`--agents-md` runs the condition with the generated file ([SOLVER.md](README.md) §8): each issue's
+`data/generated_agents_md/INSTANCE/AGENTS.md` is copied to `/testbed/AGENTS.md`, the first step of the workflow that
+the prompt recommends asks the agent to read it, and the outputs go to `data/solver_runs/Qwen3.6-27B/agents_md/`.
+Everything else, the defaults of this section included, stays as without the file. **Cluster terminal**:
+
+```bash
+ls data/generated_agents_md/*/AGENTS.md | wc -l    # 134: a file for every issue
+sbatch solver/solve_cluster.slurm --agents-md --instances gin-gonic__gin-1805 fmtlib__fmt-3272 \
+    django__django-13121 prometheus__prometheus-9248   # pilot: four issues, one run each
+sbatch solver/solve_cluster.slurm --agents-md --runs 1   # all 134 issues, one run each
+```
+
+The pilot has one issue per language that run 1 without the file did not resolve (fmt-3272, django-13121,
+prometheus-9248) and gin-1805, which it resolved; the job runs them at the same time, in about 45 minutes. After the
+pilot, check in `data/solver_runs/Qwen3.6-27B/agents_md/run_1/INSTANCE/`: in `trajectory.json`, the first user message
+starts the recommended workflow with `1. Read /testbed/AGENTS.md` and the agent reads the file; `RUN.json` has
+`"condition": "agents_md"` and the path of the file; `patch.diff` does not contain `AGENTS.md`. The pilot counts as
+run 1 of those issues, so the full run skips them. As without the file, resubmit the same command after each job
+until `summarize.py` shows no run left; its table has one line per condition and language.
 The computation time was evaluated running
 ```
 sacct -u $USER -S 2026-11-16 --name=solver --format=JobID,Start,End,Elapsed,State | grep -v "\."

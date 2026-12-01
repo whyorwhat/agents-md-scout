@@ -1,7 +1,7 @@
 # Solver
 Everything about the solver, the coding agent that tries to solve the issues (mini-swe-agent, bash only, with the model chosen in [IDEA.md](../docs/IDEA.md)). For the generator of the instruction files, see [GENERATOR.md](../generator/README.md). This file covers the runs on the Mac; the experiment's runs are on the USI bre cluster, see [SOLVER_CLUSTER.md](SOLVER_CLUSTER.md).
 
-**Status (16 November 2026).** Only the condition without an instruction file is implemented (folder `no_agents_md`). Tested on the Mac with Docker on `gin-gonic__gin-1805` and `django__django-14404`: the gold patches resolve both, a scripted agent that applies the fix is resolved and one that submits an unrelated edit is not, and a real model (`qwen3.5:4b` in Ollama) runs until the step limit (§3 for the times). Not run on bre yet.
+**Status (1 December 2026).** Both conditions are implemented: without an instruction file (folder `no_agents_md`) and with the generated AGENTS.md (`--agents-md`, folder `agents_md`, §8). The condition without a file ran once on all 134 issues on bre ([SOLVER_CLUSTER.md](SOLVER_CLUSTER.md) §6). The condition with the file is not tested yet: start with the pilot of [SOLVER_CLUSTER.md](SOLVER_CLUSTER.md) §6.
 
 ## The instruction file matches the issue's commit
 We generate **one AGENTS.md per issue**, on the issue's own `base_commit`. So the paths and commands in the file were checked on the same code the agent starts from, and the prompt does not need to warn that the file may be out of date.
@@ -17,7 +17,7 @@ For each issue of [selected_issues.csv](../data/selected_issues.csv), the agent 
 | Issues | the 134 of `selected_issues.csv`, read from [swebench_instances.jsonl](../data/swebench_instances.jsonl) |
 | Where the commands run | the issue's SWE-bench image: Docker on the Mac, Apptainer on bre |
 | Runner | [solver/solve_issues.py](solve_issues.py), started by [solve_local.sh](solve_local.sh) on the Mac and [solve_cluster.slurm](solve_cluster.slurm) on bre, with the same agent settings; evaluation [solver/evaluate.py](evaluate.py); summary [solver/summarize.py](summarize.py) |
-| Output | `data/solver_runs/MODEL/no_agents_md/run_K/INSTANCE/` (not tracked by git) |
+| Output | `data/solver_runs/MODEL/CONDITION/run_K/INSTANCE/`, with `no_agents_md` or `agents_md` as CONDITION (not tracked by git) |
 
 ## 2. Setup
 1. Install the dependencies: `pip install -r requirements.txt` (now includes `swebench`, used to grade the tests).
@@ -46,6 +46,7 @@ The log prints a `Start` and an `End` line per run; the `End` line gives the exi
 |---|---|---|
 | `--instances`, `--language`, `--repo` | all 134 | which issues, e.g. `--language Go`, `--repo gin-gonic/gin` |
 | `--runs` | `1` | run numbers, e.g. `--runs 1 2 3` for the 3 repetitions; each goes to its own `run_K` folder |
+| `--agents-md [DIR]` | off | the condition with the instruction file: `DIR/INSTANCE/AGENTS.md` for each issue (`DIR` defaults to `data/generated_agents_md`, the generator's outputs; on the Mac the cluster's copy is `data/generated_agents_md_cluster`), §8 |
 | `--model` | (required) | litellm model name: `hosted_vllm/Qwen/Qwen3.6-27B` on bre, `hosted_vllm/OLLAMA_MODEL` on the Mac |
 | `--api-base` | none | the model server's OpenAI-compatible URL: vLLM on bre, Ollama (`http://localhost:11434/v1`) on the Mac |
 | `--temperature`, `--reasoning-effort` | the model's | both scripts use the template's temperature 1.0; bre also reasoning `medium` |
@@ -94,7 +95,8 @@ To cross-check with the official harness on the Mac, `preds.json` has the format
 ## 6. Outputs
 ```
 data/solver_runs/
-├── MODEL/no_agents_md/run_K/        MODEL: the last part of --model: Qwen3.6-27B (bre), qwen3.5_4b-ctx65536 (Mac)
+├── MODEL/CONDITION/run_K/           MODEL: the last part of --model: Qwen3.6-27B (bre), qwen3.5_4b-ctx65536 (Mac);
+│   │                                CONDITION: no_agents_md, or agents_md with --agents-md
 │   ├── preds.json                   the patches of the final runs, in SWE-bench's format
 │   └── INSTANCE/
 │       ├── trajectory.json          mini's log of the run: every message, command and output (saved after each step)
@@ -106,7 +108,7 @@ data/solver_runs/
 └── summary.csv                      one row per run, written by summarize.py
 ```
 
-`RUN.json`: `exit_status`, `final`, `submitted`, `patch_lines`, `steps` (model calls), `prompt_tokens` and `completion_tokens` (summed over the calls), `duration_s` (the agent, without the image download and the evaluation), `step_limit`, and `bash_env` (§4). With local models these tokens and times are the cost of a run. `EVAL.json`: `resolved`, `patch_exists`, `patch_successfully_applied`, `timed_out`, `tests_status` (which `FAIL_TO_PASS` and `PASS_TO_PASS` tests passed), `eval_duration_s`.
+`RUN.json`: `condition`, `agents_md` and `agents_md_sha256` (the file given to the agent and its hash, `null` without a file), `exit_status`, `final`, `submitted`, `patch_lines`, `steps` (model calls), `prompt_tokens` and `completion_tokens` (summed over the calls), `duration_s` (the agent, without the image download and the evaluation), `step_limit`, and `bash_env` (§4). With local models these tokens and times are the cost of a run. `EVAL.json`: `resolved`, `patch_exists`, `patch_successfully_applied`, `timed_out`, `tests_status` (which `FAIL_TO_PASS` and `PASS_TO_PASS` tests passed), `eval_duration_s`.
 
 The files of a run are replaced when the run is repeated (a non-final run, or with `--redo`).
 
@@ -116,8 +118,12 @@ python solver/summarize.py
 ```
 One line per model, condition and language: final runs, runs still to retry, evaluated, resolved (and their share of the evaluated), and means of steps, input and output tokens and minutes; then the exit statuses of each group and the gold-patch check. It writes `data/solver_runs/summary.csv`, one row per run, for the analysis.
 
-## 8. Next: the condition with AGENTS.md
-Not implemented yet. What it has to change, and only this, so that the two conditions differ only by the file (see [IDEA.md](../docs/IDEA.md)):
-- copy `data/generated_agents_md/INSTANCE/AGENTS.md` to `/testbed/AGENTS.md` before the agent starts. As an untracked file it stays out of the agent's `git diff`, and the evaluation starts from a fresh container without it
-- mention the file in the prompt
-- write to `data/solver_runs/MODEL/agents_md/` instead of `no_agents_md/`, with the same model, limits and runs
+## 8. The condition with AGENTS.md
+`--agents-md` changes three things, and only these, so that the two conditions differ only by the file (see [IDEA.md](../docs/IDEA.md)):
+- **The file.** Before the agent starts, the runner copies `DIR/INSTANCE/AGENTS.md` (default `data/generated_agents_md/`) to `/testbed/AGENTS.md`, the repository root, and checks that the container sees it. As an untracked file it stays out of the agent's `git diff`, and the evaluation starts from a fresh container without it. None of the 134 repos has an `AGENTS.md` of its own at its `base_commit`, so nothing is overwritten. The runner stops before any run if a selected issue has no file.
+- **The prompt.** `swebench.yaml`'s prompt recommends a workflow of five steps. The first one, `1. Analyze the codebase by finding and reading relevant files`, becomes (`AGENTS_MD_STEP` in [solve_issues.py](solve_issues.py)):
+  ```
+  1. Read /testbed/AGENTS.md, which describes this repository: how to build it and run its tests, where the code and the tests of each behavior are, and pitfalls. Then analyze the codebase by finding and reading relevant files
+  ```
+  This line is the only change to the prompt; the other four steps and the rest of the prompt are the same in both conditions. The step asks the agent to read the file first because agents that load AGENTS.md by themselves (Claude Code, Codex) have it in their context from the start; mini does not load it. Reading it costs the agent one step. The runner stops if the prompt does not have that first step exactly once.
+- **The outputs** go to `data/solver_runs/MODEL/agents_md/` instead of `no_agents_md/`, and `RUN.json` records which file was given (`agents_md`, `agents_md_sha256`). The model, limits and run numbers are the same as without the file.
