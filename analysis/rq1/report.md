@@ -1,14 +1,14 @@
 # Statistical analysis of RQ1
 
-RQ1 ([IDEA.md](../docs/IDEA.md)): does a generated AGENTS.md change the share of solved issues and the running cost, and is the effect different in Python and in the two other languages?
+RQ1 ([IDEA.md](../../docs/IDEA.md)): does a generated AGENTS.md change the share of solved issues and the running cost, and is the effect different in Python and in the two other languages?
 
-The analysis reuses the methods of Lecture 07 ([evaluation_lecture.md](../evaluation_lecture.md)): pass@1, GEE, and logistic and linear mixed-effects models, with the small adjustments listed in §2.3. The results in §4 come from the scripts in this folder (§3); the counts in §1–2 and the parts marked *(check)* were computed once from the same data, outside the scripts.
+The analysis reuses the methods of Lecture 07 ([evaluation_lecture.md](../../evaluation_lecture.md)): pass@1, GEE, and logistic and linear mixed-effects models, with the small adjustments listed in §2.3. The results in §4 come from the scripts in this folder (§3); the counts in §1–2 and the parts marked *(check)* were computed once from the same data, outside the scripts.
 
-Not covered here: RQ2 (steps, exploration, use of the file), RQ3 (accuracy of the files) and the qualitative analysis of the trajectories ([TODO.md](../TODO.md)).
+Not covered here: RQ2 (steps, exploration, use of the file: [rq2/report.md](../rq2/report.md)), RQ3 (accuracy of the files) and the qualitative analysis of the trajectories ([TODO.md](../../TODO.md)).
 
 ## 1. Data
 
-- Source: [data/solver_runs_cluster/summary.csv](../data/solver_runs_cluster/summary.csv), one row per run.
+- Source: [data/solver_runs_cluster/summary.csv](../../data/solver_runs_cluster/summary.csv), one row per run.
 - 134 issues: 50 Python (3 repositories), 42 Go (5), 42 C/C++ (6); 14 repositories in all.
 - 2 conditions (`no_agents_md`, `agents_md`) × 3 runs × 134 issues = 804 runs, all final and evaluated.
 - Solver: mini-swe-agent with Qwen3.6-27B, served locally by vLLM on bre.
@@ -21,7 +21,7 @@ Not covered here: RQ2 (steps, exploration, use of the file), RQ3 (accuracy of th
 | LimitsExceeded (75 steps) | 105 | 101 |
 | ContextWindowExceededError | 10 | 21 |
 
-**Cost.** The solver's model runs locally and has no price: mini-swe-agent records a cost per step and per run (`trajectory.json`), but it is 0. As in [solver/README.md](../solver/README.md), the cost of a run is its tokens and its time: `prompt_tokens` (input, summed over the calls), `completion_tokens` (output) and `duration_s` (the agent, without the evaluation).
+**Cost.** The solver's model runs locally and has no price: mini-swe-agent records a cost per step and per run (`trajectory.json`), but it is 0. As in [solver/README.md](../../solver/README.md), the cost of a run is its tokens and its time: `prompt_tokens` (input, summed over the calls), `completion_tokens` (output) and `duration_s` (the agent, without the evaluation).
 
 ## 2. Methods
 
@@ -63,7 +63,7 @@ The GEE groups the 6 runs of an issue (`id = task_id`, exchangeable correlation,
 
 ## 3. Scripts and how to run them
 
-Run every script from the repository root, e.g. `Rscript analysis/gee.R`. R 4.6.2, packages `readr`, `dplyr`, `geepack`, `lme4`, `lmerTest`.
+Run every script from the repository root, e.g. `Rscript analysis/rq1/gee.R`. R 4.6.2, packages `readr`, `dplyr`, `geepack`, `lme4`, `lmerTest`.
 
 | Script | Analysis |
 |---|---|
@@ -164,7 +164,7 @@ Linear mixed-effects model with the interaction, `cost ~ model * language + (1 |
 
 ### 4.5 Cost of generating the files *(check)*
 
-The generator (mini-swe-agent with `openai/gpt-6-luna`) has a price, recorded in `info.model_stats.instance_cost` of each `trajectory.json` in `data/generated_agents_md_cluster/`: $2.36 for the 134 files, $0.018 per file on average, $0.051 at most. It is paid once per issue, not per run, and has no condition to compare with, so it is only reported. Reruns of the generator are not in that folder; [generator/summarize_runs.py](../generator/summarize_runs.py) counts them too.
+The generator (mini-swe-agent with `openai/gpt-6-luna`) has a price, recorded in `info.model_stats.instance_cost` of each `trajectory.json` in `data/generated_agents_md_cluster/`: $2.36 for the 134 files, $0.018 per file on average, $0.051 at most. It is paid once per issue, not per run, and has no condition to compare with, so it is only reported. Reruns of the generator are not in that folder; [generator/summarize_runs.py](../../generator/summarize_runs.py) counts them too.
 
 ## 5. Summary of RQ1
 

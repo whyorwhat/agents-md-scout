@@ -2,7 +2,7 @@
 # Inspired by Lecture 07, slides 8-11 and 13.
 # In the slides pass@k is applied to compare models; here, we compare the
 # 2 conditions: no_agents_md (reference) vs agents_md.
-# Run the script from the repo root: Rscript analysis/pass_at_one.R
+# Run the script from the repo root: Rscript analysis/rq1/pass_at_one.R
 
 library(readr)
 library(dplyr)

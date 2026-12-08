@@ -2,7 +2,7 @@
 # Inspired by Lecture 07, slides 12-14.
 # In the slides GEE is applied to compare models; here, we compare the
 # 2 conditions: no_agents_md (reference) vs agents_md.
-# Run the script from the repo root: Rscript analysis/gee.R
+# Run the script from the repo root: Rscript analysis/rq1/gee.R
 
 library(readr)
 library(dplyr)

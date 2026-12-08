@@ -6,7 +6,7 @@
 # languages (in place of the benchmarks) and repositories.
 # The solver's model runs locally (vLLM on bre), so a run has no price: its cost
 # is its tokens (input and output) and its time (solver/README.md).
-# Run the script from the repo root: Rscript analysis/mixed_effects_cost.R
+# Run the script from the repo root: Rscript analysis/rq1/mixed_effects_cost.R
 
 library(readr)
 library(dplyr)

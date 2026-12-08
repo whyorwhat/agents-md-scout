@@ -3,7 +3,7 @@
 # issues of each language, to test the effect of the file within that language.
 # In the slides GEE is applied to compare models; here, we compare the
 # 2 conditions: no_agents_md (reference) vs agents_md.
-# Run the script from the repo root: Rscript analysis/gee_per_language.R
+# Run the script from the repo root: Rscript analysis/rq1/gee_per_language.R
 
 library(readr)
 library(dplyr)

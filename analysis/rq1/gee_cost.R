@@ -4,7 +4,7 @@
 # 2 conditions: no_agents_md (reference) vs agents_md.
 # The solver's model runs locally (vLLM on bre), so a run has no price: its cost
 # is its tokens (input and output) and its time (solver/README.md).
-# Run the script from the repo root: Rscript analysis/gee_cost.R
+# Run the script from the repo root: Rscript analysis/rq1/gee_cost.R
 
 library(readr)
 library(dplyr)

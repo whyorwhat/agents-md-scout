@@ -3,7 +3,7 @@
 # In the slides the models compare LLMs across benchmarks and repositories; here,
 # we compare the 2 conditions, no_agents_md (reference) vs agents_md, across
 # languages (in place of the benchmarks) and repositories.
-# Run the script from the repo root: Rscript analysis/mixed_effects.R
+# Run the script from the repo root: Rscript analysis/rq1/mixed_effects.R
 
 library(readr)
 library(dplyr)
