@@ -1,0 +1,125 @@
+# Qualitative analysis: issues whose result changes with the file
+
+The qualitative analysis ([TODO.md](../../TODO.md), [IDEA.md](../../docs/IDEA.md) "Analysis") looks in detail at the issues whose result changes with the file: those solved only with it and those solved only without it. This report:
+- lists them (§3);
+- gathers, for each of their runs, what RQ2 and RQ3 already measure, plus the outcome of the commands of the file that the agent runs (§4).
+
+The aim of §4 is to show which trajectories to open and where to look in them. Reading them is still to do (§5).
+
+## 1. Data and definitions
+
+- Source: [data/solver_runs_cluster/summary.csv](../../data/solver_runs_cluster/summary.csv), one row per run: 134 issues × 2 conditions × 3 runs (details in [rq1/report.md](../rq1/report.md) §1). For §4, the trajectories of the runs (`trajectory.json`) and the measures of [RQ2](../rq2/report.md) and [RQ3](../rq3/report.md).
+- **An issue is solved in a condition** if at least one of its 3 runs is solved.
+- **Gained:** never solved without the file, solved at least once with it.
+- **Lost:** solved at least once without the file, never with it.
+- **A command of the file run by the agent** is defined as in RQ2 ([rq2/report.md](../rq2/report.md) §2.2), also in the runs without the file, with the same issue's file. When an agent's command contains several listed commands, the longest one is kept (e.g. `make check TESTS=tests/jqtest` rather than `make check`).
+- **It fails** if its exit code is not 0, or if the last line of its output reports an error or failing tests (`error`, `fail`, `Traceback`, `not found`, `No such file`, `No rule to make`, `cannot`, `usage:`). The exit code is that of the whole command: with a pipe (`make check 2>&1 | tail`) it is the exit code of `tail`, so a failure can show only in the output.
+
+## 2. Scripts and how to run them
+
+Run them from the repository root, in this order (R, packages `readr`, `dplyr`; Python 3, standard library only). `flipped_runs.py` uses the CSV files of RQ2 and RQ3 and the functions of [rq2/extract_file_use.py](../rq2/extract_file_use.py).
+
+```
+Rscript analysis/qualitative/flipped_issues.R
+python3 analysis/qualitative/flipped_runs.py
+```
+
+| Script | What it does |
+|---|---|
+| [flipped_issues.R](flipped_issues.R) | finds the two sets; for each issue, the solved runs out of 3 in each condition and which runs; writes [flipped_issues.csv](flipped_issues.csv) |
+| [flipped_runs.py](flipped_runs.py) | for the 120 runs of these issues (6 per issue), writes [flipped_runs.csv](flipped_runs.csv), one row per run (§4), and [flipped_listed_commands.csv](flipped_listed_commands.csv), one row per agent command that contains a command of the file: step, listed command, exit code, last line of the output, whether it fails, and the command. Prints the counts of §4 per set and per issue |
+
+## 3. The two sets
+
+20 of the 134 issues change result: 9 gained, 11 lost.
+
+| Set | Python | Go | C/C++ | All |
+|---|---:|---:|---:|---:|
+| Gained | 5 | 2 | 2 | 9 |
+| Lost | 8 | 2 | 1 | 11 |
+
+**Gained** (solved runs out of 3, and which runs):
+
+| Language | Issue | Without the file | With the file | Runs solved with the file |
+|---|---|---:|---:|---|
+| C/C++ | fmtlib__fmt-2457 | 0 | 2 | 1, 3 |
+| C/C++ | jqlang__jq-2681 | 0 | 1 | 1 |
+| Go | caddyserver__caddy-4774 | 0 | 1 | 1 |
+| Go | caddyserver__caddy-5995 | 0 | 1 | 2 |
+| Python | django__django-14053 | 0 | 1 | 3 |
+| Python | django__django-14534 | 0 | 1 | 2 |
+| Python | django__django-16315 | 0 | 2 | 2, 3 |
+| Python | sphinx-doc__sphinx-9591 | 0 | 2 | 1, 3 |
+| Python | sympy__sympy-13878 | 0 | 1 | 3 |
+
+**Lost:**
+
+| Language | Issue | Without the file | With the file | Runs solved without the file |
+|---|---|---:|---:|---|
+| C/C++ | fmtlib__fmt-3750 | 1 | 0 | 3 |
+| Go | caddyserver__caddy-6051 | 1 | 0 | 1 |
+| Go | gohugoio__hugo-12204 | 1 | 0 | 3 |
+| Python | django__django-13121 | 1 | 0 | 2 |
+| Python | django__django-13297 | 2 | 0 | 1, 2 |
+| Python | django__django-13401 | 1 | 0 | 1 |
+| Python | django__django-15503 | 1 | 0 | 2 |
+| Python | sphinx-doc__sphinx-8056 | 2 | 0 | 1, 2 |
+| Python | sphinx-doc__sphinx-8548 | 1 | 0 | 3 |
+| Python | sphinx-doc__sphinx-9258 | 2 | 0 | 1, 2 |
+| Python | sympy__sympy-20916 | 1 | 0 | 1 |
+
+- **Mostly a change of one run.** 14 of the 20 issues change by one solved run out of three, which can come from the non-determinism of the agent. Only 6 change by two runs: `fmt-2457`, `django-16315` and `sphinx-9591` gained; `django-13297`, `sphinx-8056` and `sphinx-9258` lost. No issue goes from 0 to 3 or from 3 to 0.
+- **The lost issues are mostly in Python** (8 of 11), as in RQ1, where the file goes with fewer solved runs in Python ([rq1/report.md](../rq1/report.md)).
+
+## 4. The runs of these issues
+
+[flipped_runs.csv](flipped_runs.csv) has one row per run.
+
+| Group | Columns | Source |
+|---|---|---|
+| Result | `resolved`, `exit_status`, `steps` | summary.csv |
+| Reading the file | `first_agents_md_step` (empty if never) | RQ2, exploration.csv |
+| Running the tests | `ran_tests` | RQ2, tests.csv |
+| Commands of the file | `listed_commands`, `used_commands` | RQ2, file_use.csv |
+| | `listed_command_runs`, `listed_command_failures` | the trajectory |
+| The file to change | `lists_gold_file`: the file lists a file of the reference patch | RQ3, file_features.csv |
+| | `reached_gold`, `first_gold_step`, `read_before_gold` | RQ2, exploration.csv |
+
+As in RQ2, `read_before_gold` is 1 also when the agent reads the file and never names a gold file. In the counts below, "after reading the file" also requires `reached_gold` = 1.
+
+Per set and condition (runs; "after reading the file": runs that read AGENTS.md before naming a gold file):
+
+| Set | Condition | Solved | Read the file | Run its commands | Times (failing) | Reach a gold file | …after reading the file | At the step limit |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Gained | no_agents_md | 0 of 27 | — | 5 | 20 (3) | 24 | — | 16 |
+| | agents_md | 12 of 27 | 14 | 12 | 50 (9) | 26 | 10 | 9 |
+| Lost | no_agents_md | 14 of 33 | — | 9 | 69 (7) | 32 | — | 11 |
+| | agents_md | 0 of 33 | 20 | 11 | 82 (18) | 32 | 16 | 23 |
+
+What the table suggests to look for:
+
+- **The file to change is found anyway.** In every group, almost all runs name a file of the reference patch (24 to 32 of 27 to 33), with or without the file. The change of result comes mostly after that: in the fix, or in running out of steps.
+- **The runs of the lost issues with the file run out of steps.** 23 of 33 stop at the step limit, against 11 of 33 without the file; in the gained issues it is the reverse (9 against 16 of 27). A run at the limit is rarely solved, so this partly restates the result: what to read is what fills the steps. For example, in `django-15503` the agent runs the file's test command (`python tests/runtests.py`) 42 times in its 3 runs with the file, against 21 without; in `sphinx-9258`, `sympy-20916` and `hugo-12204` every run with the file stops at the limit.
+- **Not every gain can come from the content of the file.** 4 of the 12 solved runs with the file never read it: `fmt-2457` run 1, `caddy-4774` run 1, `django-14534` run 2, `sympy-13878` run 3. In `caddy-4774` and `django-14534` no run with the file reads it. These gains come from chance or, at most, from the prompt line that mentions the file.
+- **Candidates for "the file guides the agent to the right file"**: solved runs that read the file before naming a file of the reference patch that the file lists.
+  - `jq-2681` run 1: reads the file at step 1, names the gold file at step 4.
+  - `django-16315` run 2: steps 3 and 7.
+  - `sphinx-9591` runs 1 and 3 read the file at steps 2 and 1 but reach the gold file only at steps 23 and 25, so the link is weaker there.
+
+  Only the trajectory says whether the agent followed the file's code map or found the file with its own search.
+- **Commands of the file that fail: mostly tests that fail.** 37 of the 221 runs of a command of the file fail ([flipped_listed_commands.csv](flipped_listed_commands.csv)). Most are test runs that report failing tests before the fix (`FAILED (failures=1)`, `1 failed, 44 passed`), or errors in the arguments the agent adds (`--verbosity` without a value, `--settings=tests.…` → `No module named 'tests'`).
+- **One case of a command of the file that does not work as the agent uses it: `jq-2681`.**
+  - The file gives `make check TESTS=tests/jqtest` to run one test module, after the build line `./configure --with-oniguruma=no --disable-valgrind --disable-docs`.
+  - The agent never runs `./configure`.
+  - In all 3 runs with the file, `make check TESTS=tests/jqtest` fails. The recursive `make` also enters `modules/oniguruma/test`, where it cannot create `tests/jqtest.log`, and ends with `make: *** [Makefile:1685: check] Error 2`. The exit code is 0 because of `| tail`.
+  - In run 1, the only one solved, the agent then runs the test script directly (`tests/jqtest`, step 65), which works.
+  - The command probably depends on the configuration step of the file that the agent skips; to confirm in the trajectories.
+
+## 5. Still to do
+
+- Read the generated file and the trajectories of these issues, starting from:
+  - the 6 issues that change by two runs (§3);
+  - the cases of §4: `jq-2681`, the candidates for guidance, and the lost runs that stop at the step limit.
+- As in [TODO.md](../../TODO.md), note when:
+  - the agent runs a command listed in AGENTS.md that does not work;
+  - the file guides the agent to the right file.
