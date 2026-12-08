@@ -11,7 +11,7 @@ The analysis reuses the methods of Lecture 07 ([evaluation_lecture.md](../../eva
 - Source: [data/solver_runs_cluster/summary.csv](../../data/solver_runs_cluster/summary.csv), one row per run: 134 issues × 2 conditions × 3 runs = 804 runs (details in [rq1/report.md](../rq1/report.md) §1).
 - `steps`: the model calls of a run. A run stops at 75 steps (`LimitsExceeded`): for those runs, 75 is a lower bound, not their real number of steps. Runs that end with `ContextWindowExceededError` stop before the limit.
 - **Trajectories.** [extract_exploration.py](extract_exploration.py) reads the bash command of every step from each run's `trajectory.json` (41,821 commands) and writes [exploration.csv](exploration.csv), one row per run. Almost every step has exactly one command. A model call that returns no command is still a step (mini-swe-agent adds a "Tool call error" message), and so is the failed last call of a `ContextWindowExceededError` run: counted this way, the steps of every run match `summary.csv`. [extract_tests.py](extract_tests.py) reads the same commands, counting the steps in the same way, and writes [tests.csv](tests.csv); [extract_file_use.py](extract_file_use.py) reads them too and writes [file_use.csv](file_use.csv).
-- **Generated files.** [extract_file_use.py](extract_file_use.py) reads the commands and paths listed in each issue's AGENTS.md (`data/generated_agents_md_cluster/ISSUE/AGENTS.md`, the file given to the agent) and writes them to [agents_md_items.csv](agents_md_items.csv): 2 to 14 commands and 16 to 55 paths per file. All files have the same four sections: Commands, Code map, Tests, Pitfalls.
+- **Generated files.** [extract_file_use.py](extract_file_use.py) reads the commands and paths listed in each issue's AGENTS.md (`data/generated_agents_md_cluster/ISSUE/AGENTS.md`, the file given to the agent) and writes them to [agents_md_items.csv](agents_md_items.csv): 2 to 14 commands and 16 to 52 paths per file. All files have the same four sections: Commands, Code map, Tests, Pitfalls.
 - **Reference patch.** The files changed by the issue's reference fix (field `patch` of [data/swebench_instances.jsonl](../../data/swebench_instances.jsonl)), available for all 134 issues. They are the same target in both conditions, whatever the agent's own patch.
 
 ## 2. Methods
@@ -44,7 +44,7 @@ RQ2 compares the conditions on several measures of behavior. To keep the number 
 - **The steps that read AGENTS.md** (a read-only command naming it) are left out of `explore_share` and are not counted in `first_gold_step`: the prompt with the file asks to read it first, so that step is not a search. `first_agents_md_step` is the first of them, counted from the first model call as `steps`: step 1 is the agent's first call.
 - **A step runs the repository's tests** if one of its commands runs the repository's test runner or test suite: `pytest`, `python -m pytest/unittest`, `tox`; Django's `tests/runtests.py`, Sympy's `bin/test`; `go test`; `make test/check`, `ctest`; Redis's and Valkey's `runtest`; jq's `tests/*test` and MicroPython's `tests/run-tests.py`; the test binaries of the C/C++ builds (`format-test`, `test-udt_cpp11`); and Python code that calls the test runner (`sympy.test(...)`, `pytest.main(...)`) or imports a test function from the repository's test modules. A test the agent adds to the repository and runs with its runner counts. The scripts the agent writes to reproduce the issue (e.g. `python /tmp/test_fix.py`) are not the repository's tests, and the prompt asks for them in both conditions.
 - **The commands listed in a file** are, in its sections Commands and Tests, the lines of the shell code blocks (```` ```sh ````, ```` ```bash ````) and the inline code spans that start like a command (`./`, `make`, `go`, `python`, `ctest`, `cmake`, a variable assignment, …), with at least two words. The bodies of heredoc scripts and their first line (e.g. `python3 - <<'PY'`) are left out, and so is the one code block in another language (```` ```go ````). **The agent ran a listed command** if one of its commands contains it whole, with the same words (spaces normalized): `cd /testbed && make check TESTS=tests/jqtest 2>&1 | tail` contains `make check TESTS=tests/jqtest`, and also `make check`. So a listed command also counts when the agent adds arguments after it (e.g. a test name after `python tests/runtests.py`), but not when it changes its words (`go test .` is not in `go test ./caddyconfig`).
-- **The paths listed in a file** are the inline code spans of the whole file that contain a `/` and no space, `*` or `://`, without temporary paths (`/tmp/…`); a leading `/testbed/` or `./` and a trailing `/` are removed (e.g. `caddyconfig/caddyfile/lexer.go`, `modules/caddyhttp`). **The agent names a listed path** as it names a file of the reference patch (above). A folder counts as named also when the agent names a path inside it.
+- **The paths listed in a file** are the inline code spans of the whole file that contain a `/` and no space, `*` or `://`, without temporary paths (`/tmp/…`) and Go comments (`//go:generate`); a leading `/testbed/` or `./`, a trailing `/` and a symbol or test named after the path are removed (e.g. `caddyconfig/caddyfile/lexer.go`, `modules/caddyhttp`; `sympy/core/basic.py:Basic` and `tests/test_intl.py::test_x` are `sympy/core/basic.py` and `tests/test_intl.py`). **The agent names a listed path** as it names a file of the reference patch (above). A folder counts as named also when the agent names a path inside it.
 - **In both conditions** the measures of the file use the same issue's file: without the file they count the listed commands and paths that the agent uses anyway, which is the baseline. The commands that name AGENTS.md are left out (reading the file is not using what it lists).
 
 ### 2.3 Adjustments to the lecture
@@ -207,18 +207,18 @@ GEE, one per measure (in both conditions, with the same issue's file):
 | Measure | Intercept | agents_md | Std. err. | p | OR |
 |---|---:|---:|---:|---:|---:|
 | `ran_listed_command` (logistic) | −1.440 | 1.220 | 0.161 | <0.001 | 3.39 |
-| `path_share` (gaussian) | 0.0666 | +0.0052 | 0.0021 | 0.013 | — |
+| `path_share` (gaussian) | 0.0691 | +0.0054 | 0.0021 | 0.012 | — |
 
-Within-issue correlation: α = 0.50 and 0.78.
+Within-issue correlation: α = 0.50 and 0.77.
 
 The measures per run (descriptive; "share of commands" is the share of the file's listed commands that the agent ran):
 
 | | Ran a listed command, no_agents_md | agents_md | Share of commands, no_agents_md | agents_md | Share of paths named, no_agents_md | agents_md |
 |---|---:|---:|---:|---:|---:|---:|
-| All | 19.2% | 44.5% | 0.045 | 0.128 | 0.067 | 0.072 |
-| Python | 22.7% | 34.0% | 0.062 | 0.096 | 0.056 | 0.064 |
-| Go | 27.8% | 42.9% | 0.058 | 0.095 | 0.062 | 0.060 |
-| C/C++ | 6.3% | 58.7% | 0.012 | 0.199 | 0.084 | 0.093 |
+| All | 19.2% | 44.5% | 0.045 | 0.128 | 0.069 | 0.075 |
+| Python | 22.7% | 34.0% | 0.062 | 0.096 | 0.059 | 0.069 |
+| Go | 27.8% | 42.9% | 0.058 | 0.095 | 0.063 | 0.061 |
+| C/C++ | 6.3% | 58.7% | 0.012 | 0.199 | 0.087 | 0.096 |
 
 Ran a listed command, per repository (runs per condition):
 
@@ -241,7 +241,7 @@ Ran a listed command, per repository (runs per condition):
 
 - **The agent uses the file's commands.** With the file, 44.5% of the runs run at least one of its commands, against 19.2% that run them anyway without it: 3.4 times the odds (p < 0.001), the largest effect in RQ2. Since only half of the runs with the file read it (§4.4), the share among the runs that read it is higher.
 - **Above all in C/C++** (6.3% → 58.7%): without the file the agent almost never writes these commands (0% in fmt, MicroPython and Redis), with it more than half of the runs do. In Python and Go part of the listed commands are the ones the agent runs anyway (`python tests/runtests.py` in Django, `go test ./...`), so the baseline is higher and the increase smaller. This matches the tests (§4.3): the file is used for how to build and test the repository, where that is not obvious.
-- **The agent does not follow the file's code map.** The share of the listed paths that the agent names grows from 6.7% to 7.2%: statistically significant (p = 0.013), but about 0.2 of the ~34 paths of a file. As for the exploration (§4.2), the agent finds the code it needs by itself.
+- **The agent does not follow the file's code map.** The share of the listed paths that the agent names grows from 6.9% to 7.5%: statistically significant (p = 0.012), but about 0.2 of the ~33 paths of a file. As for the exploration (§4.2), the agent finds the code it needs by itself.
 
 ## 5. Summary
 
@@ -250,7 +250,7 @@ Ran a listed command, per repository (runs per condition):
 3. **Exploration.** The file does not help the agent find the code to change, which it finds early anyway (97% of the runs, by the third step in the median run). It slightly lowers the share of exploration steps (−1.2 points, p = 0.017).
 4. **Tests.** The file makes the agent run the repository's tests more often (75.9% → 86.8% of the runs, OR 2.09, p < 0.001), above all in C/C++ (47.6% → 73.0%), where the test commands are less obvious. It does not make it solve more issues.
 5. **The file is often ignored:** half of the runs with the file never read it, fewer in Python (39%) than in C/C++ (67%). The runs that read it do so early (median step 2) and, in 155 of 200, before reaching the code to change.
-6. **The file is used as a manual of commands, not as a map.** The agent runs the file's commands (19.2% → 44.5% of the runs, OR 3.39, p < 0.001; in C/C++ 6.3% → 58.7%), but does not follow its code map (paths named 6.7% → 7.2%).
+6. **The file is used as a manual of commands, not as a map.** The agent runs the file's commands (19.2% → 44.5% of the runs, OR 3.39, p < 0.001; in C/C++ 6.3% → 58.7%), but does not follow its code map (paths named 6.9% → 7.5%).
 
 ## 6. Caveats
 
@@ -264,7 +264,7 @@ Ran a listed command, per repository (runs per condition):
 - **Test detection.** The runners are recognized per repository (§2.2), so a run of the tests through an unusual command (e.g. a shell script that calls the runner) is missed. The rule was refined after a first look at a sample, which showed missed Sympy tests run from Python code (`sympy.test(...)`, test functions imported from the repository); [tests_check.csv](tests_check.csv) was drawn again after that. In a first reading, its 50 commands classified as running the tests are all correct, and its 50 other commands show no missed run; the manual check to report is still to do (§7).
 - **Extraction from the files.** The commands and paths of the files are read from Markdown with heuristics (§2.2). A few extracted commands are fragments of multi-line scripts (e.g. `tmp=$(mktemp -d /tmp/hugo-smoke.XXXXXX)`), which an agent hardly ever runs whole; bare file names without a folder (e.g. `caddy.go`) are not counted as paths. A listed command counts as run also when the agent adds arguments after it, so a short listed command (`make check`, `go test ./...`) is matched more easily: the baseline without the file absorbs this, since the same match applies to both conditions. The extracted items are in [agents_md_items.csv](agents_md_items.csv), to check against the files (§7).
 - **The condition is the file and a prompt line.** With the file, the prompt's first step says that AGENTS.md describes "how to build it and run its tests" ([solver/README.md](../../solver/README.md)). Even an agent that does not open the file reads that line, so part of the effects (e.g. on running the tests) may come from it rather than from the file.
-- **Many tests.** RQ2 has eight tests. `ran_tests` and `ran_listed_command` (p < 0.001) pass even the stricter threshold 0.05 / 8 ≈ 0.006; `explore_share`, `test_steps` (p = 0.017) and `path_share` (p = 0.013) do not.
+- **Many tests.** RQ2 has eight tests. `ran_tests` and `ran_listed_command` (p < 0.001) pass even the stricter threshold 0.05 / 8 ≈ 0.006; `explore_share`, `test_steps` (p = 0.017) and `path_share` (p = 0.012) do not.
 
 ## 7. Still to do
 

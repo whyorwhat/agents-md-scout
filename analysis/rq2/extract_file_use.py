@@ -6,7 +6,9 @@ For each issue it reads the generated file (data/generated_agents_md_cluster/ISS
   heredoc scripts and their first line (e.g. `python3 - <<'PY'`) are left out, and so are code blocks in other
   languages (one ```go block)
 - the listed paths: every inline code span of the whole file that contains a `/` and no space, `*` or `://`
-  (e.g. `caddyconfig/caddyfile/lexer.go`, `modules/caddyhttp/`), without temporary paths (/tmp)
+  (e.g. `caddyconfig/caddyfile/lexer.go`, `modules/caddyhttp/`), without temporary paths (/tmp) and Go comments
+  (`//go:generate`); a symbol or test named after the path is removed (`sympy/core/basic.py:Basic` is
+  `sympy/core/basic.py`, `tests/test_intl.py::test_x` is `tests/test_intl.py`)
 
 Then, for every run of both conditions (the runs without the file are the baseline: the commands and paths of the
 same issue's file that the agent uses anyway), it writes analysis/rq2/file_use.csv with:
@@ -78,8 +80,9 @@ def listed_paths(text):
     paths = []
     for span in re.findall(r"`([^`\n]+)`", text):
         p = span.strip()
-        if "/" not in p or any(c in p for c in " *${}<>|") or "://" in p or p.startswith(("-", "/tmp")):
+        if "/" not in p or any(c in p for c in " *${}<>|") or "://" in p or p.startswith(("-", "/tmp", "//")):
             continue
+        p = re.sub(r":.*$", "", p)  # a symbol or test after the path: sympy/core/basic.py:Basic, tests/test_x.py::test_y
         p = p.removeprefix("/testbed/").removeprefix("./").rstrip("/")
         if len(p) >= 3 and "/" in p or re.search(r"\.[A-Za-z0-9]+$", p):
             paths.append(p)

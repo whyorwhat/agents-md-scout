@@ -270,12 +270,10 @@ caddyserver__caddy-6115,path,cmd/main.go
 caddyserver__caddy-6115,path,modules/standard/imports.go
 caddyserver__caddy-6115,path,caddyconfig/caddyfile/parse_test.go
 caddyserver__caddy-6115,path,caddyconfig/caddyfile/testdata
-caddyserver__caddy-6115,path,caddyconfig/caddyfile/parse_test.go:TestParseAll
-caddyserver__caddy-6115,path,caddyconfig/httpcaddyfile/httptype_test.go:TestMatcherSyntax
+caddyserver__caddy-6115,path,caddyconfig/httpcaddyfile/httptype_test.go
 caddyserver__caddy-6115,path,caddytest/caddytest.go
-caddyserver__caddy-6115,path,caddytest/integration/caddyfile_adapt_test.go:TestCaddyfileAdaptToJSON
-caddyserver__caddy-6115,path,caddytest/integration/caddyfile_adapt
 caddyserver__caddy-6115,path,caddytest/integration/caddyfile_adapt_test.go
+caddyserver__caddy-6115,path,caddytest/integration/caddyfile_adapt
 caddyserver__caddy-6288,command,go run /tmp/caddy-replacer-smoke.go
 caddyserver__caddy-6288,command,rm /tmp/caddy-replacer-smoke.go
 caddyserver__caddy-6288,command,go build ./cmd/caddy
@@ -373,7 +371,7 @@ caddyserver__caddy-6350,path,modules/standard/imports.go
 caddyserver__caddy-6350,path,caddyconfig/caddyfile/lexer_test.go
 caddyserver__caddy-6350,path,caddyconfig/caddyfile/parse_test.go
 caddyserver__caddy-6350,path,modules/caddyhttp/matchers_test.go
-caddyserver__caddy-6350,path,caddytest/integration/caddyfile_adapt_test.go::TestCaddyfileAdaptToJSON
+caddyserver__caddy-6350,path,caddytest/integration/caddyfile_adapt_test.go
 caddyserver__caddy-6350,path,caddytest/integration/caddyfile_adapt
 caddyserver__caddy-6370,command,"go build -tags nobdger -trimpath -ldflags=""-w -s"" -o /tmp/caddy-agent-check ./cmd/caddy"
 caddyserver__caddy-6370,command,go test -run '^TestReplacer$' .
@@ -511,7 +509,7 @@ django__django-12325,path,django/template/loader_tags.py
 django__django-12325,path,tests/template_tests
 django__django-12325,path,tests/template_backends
 django__django-12325,path,tests/runtests.py
-django__django-12325,path,tests/validators/tests.py::TestValidators.test_validators
+django__django-12325,path,tests/validators/tests.py
 django__django-13121,command,python tests/runtests.py basic.tests.ModelTest.test_not_equal_and_equal_operators_behave_as_expected_on_instances
 django__django-13121,command,python tests/runtests.py basic
 django__django-13121,command,python tests/runtests.py
@@ -662,10 +660,9 @@ django__django-13401,path,tests/forms_tests
 django__django-13401,path,tests/template_tests
 django__django-13401,path,tests/admin_views
 django__django-13401,path,tests/README.rst
-django__django-13401,path,tests/urlpatterns/tests.py::SimplifiedURLTests.test_path_lookup_with_typed_parameters
+django__django-13401,path,tests/urlpatterns/tests.py
 django__django-13401,path,tests/urlpatterns/path_urls.py
 django__django-13401,path,tests/utils_tests/test_html.py
-django__django-13401,path,tests/urlpatterns/tests.py
 django__django-13449,command,"python -c 'from django.conf import settings; settings.configure(SECRET_KEY=""script"", USE_I18N=False, TEMPLATES=[{""BACKEND"": ""django.template.backends.django.DjangoTemplates"", ""APP_DIRS"": True}]); import django; django.setup(); from django import forms; class_source = type(""ExampleForm"", (forms.Form,), {""count"": forms.IntegerField(min_value=1)}); form = class_source({""count"": ""7""}); print(form.is_valid(), form.cleaned_data[""count""])'"
 django__django-13449,command,python tests/runtests.py forms_tests.tests.test_forms.FormsTestCase.test_form
 django__django-13449,command,python tests/runtests.py forms_tests.tests.test_forms
@@ -715,31 +712,29 @@ django__django-14053,command,python tests/runtests.py validators -k test_validat
 django__django-14053,command,python tests/runtests.py validators
 django__django-14053,path,tests/runtests.py
 django__django-14053,path,django/conf/__init__.py
-django__django-14053,path,django/__init__.py::setup()
+django__django-14053,path,django/__init__.py
 django__django-14053,path,django/apps/registry.py
-django__django-14053,path,django/core/handlers/wsgi.py::WSGIHandler
-django__django-14053,path,django/core/handlers/asgi.py::ASGIHandler
-django__django-14053,path,django/core/handlers/base.py::BaseHandler
+django__django-14053,path,django/core/handlers/wsgi.py
+django__django-14053,path,django/core/handlers/asgi.py
+django__django-14053,path,django/core/handlers/base.py
 django__django-14053,path,django/http/request.py
 django__django-14053,path,django/http/response.py
-django__django-14053,path,django/urls/conf.py::path()
-django__django-14053,path,django/urls/resolvers.py::URLPattern
-django__django-14053,path,django/urls/base.py::reverse()
+django__django-14053,path,django/urls/conf.py
+django__django-14053,path,django/urls/resolvers.py
+django__django-14053,path,django/urls/base.py
 django__django-14053,path,django/urls/converters.py
-django__django-14053,path,django/db/models/base.py::ModelBase
-django__django-14053,path,django/db/models/query.py::QuerySet
+django__django-14053,path,django/db/models/base.py
+django__django-14053,path,django/db/models/query.py
 django__django-14053,path,django/db/models/expressions.py
 django__django-14053,path,django/db/models/sql
 django__django-14053,path,django/db/backends
 django__django-14053,path,django/core/validators.py
-django__django-14053,path,django/core/exceptions.py::ValidationError
+django__django-14053,path,django/core/exceptions.py
 django__django-14053,path,django/forms/fields.py
-django__django-14053,path,django/forms/forms.py::BaseForm
+django__django-14053,path,django/forms/forms.py
 django__django-14053,path,django/template/base.py
 django__django-14053,path,django/core/management/__init__.py
-django__django-14053,path,django/core/management/base.py::BaseCommand
-django__django-14053,path,django/urls/base.py
-django__django-14053,path,django/urls/resolvers.py
+django__django-14053,path,django/core/management/base.py
 django__django-14053,path,tests/urlpatterns
 django__django-14053,path,tests/urlpatterns_reverse
 django__django-14053,path,tests/urlpatterns_reverse/tests.py
@@ -805,7 +800,6 @@ django__django-14404,path,tests/forms_tests
 django__django-14404,path,tests/template_tests
 django__django-14404,path,tests/auth_tests
 django__django-14404,path,tests/sessions_tests
-django__django-14404,path,tests/basic/tests.py::ModelInstanceCreationTests.test_object_is_not_written_to_database_until_save_was_called
 django__django-14534,command,PYTHONPATH=.:tests python tests/runtests.py expressions.tests.FTests.test_deepcopy
 django__django-14534,command,PYTHONPATH=.:tests python tests/runtests.py expressions
 django__django-14534,command,env PYTHONPATH=.:tests python tests/runtests.py
@@ -846,7 +840,6 @@ django__django-14534,path,tests/aggregation
 django__django-14534,path,tests/forms_tests/tests/test_forms.py
 django__django-14534,path,tests/inspectdb/tests.py
 django__django-14534,path,tests/inspectdb/models.py
-django__django-14534,path,tests/inspectdb/tests.py::InspectDBTestCase.test_custom_fields
 django__django-14534,path,django/core/management/commands/inspectdb.py
 django__django-14580,command,python tests/runtests.py pagination.tests.PaginationTests.test_get_elided_page_range
 django__django-14580,command,python tests/runtests.py pagination
@@ -909,7 +902,7 @@ django__django-14725,path,tests/queries
 django__django-14725,path,tests/backends
 django__django-14725,path,django/contrib
 django__django-14725,path,tests/runtests.py
-django__django-14725,path,tests/httpwrappers/tests.py::HttpResponseTests.test_non_string_content
+django__django-14725,path,tests/httpwrappers/tests.py
 django__django-14725,path,django/contrib/admin
 django__django-14725,path,/work/repo/django/contrib/admin
 django__django-15104,command,"python -c ""from django.core.paginator import Paginator; print(list(Paginator(range(7), 3).page(2)))"""
@@ -1933,7 +1926,6 @@ gohugoio__hugo-12448,path,common/hugo/version_test.go
 gohugoio__hugo-12448,path,hugolib/404_test.go
 gohugoio__hugo-12448,path,hugolib/cascade_test.go
 gohugoio__hugo-12448,path,hugolib/integrationtest_builder.go
-gohugoio__hugo-12448,path,hugolib/404_test.go::Test404
 gohugoio__hugo-12448,path,hugolib/testhelpers_test.go
 gohugoio__hugo-12448,path,testscripts/commands/hugo.txt
 gohugoio__hugo-12448,path,testscripts/commands/mod_get.txt
@@ -1962,7 +1954,7 @@ gohugoio__hugo-12562,command,"exit ""$status"""
 gohugoio__hugo-12562,command,go test ./...
 gohugoio__hugo-12562,command,go mod get -u
 gohugoio__hugo-12562,path,TestCommands/mod
-gohugoio__hugo-12562,path,testscripts/commands/mod.txt:11
+gohugoio__hugo-12562,path,testscripts/commands/mod.txt
 gohugoio__hugo-12562,path,codegen.TestMethods/MethodsFromTypes
 gohugoio__hugo-12562,path,commands/commandeer.go
 gohugoio__hugo-12562,path,config/configLoader.go
@@ -2018,7 +2010,7 @@ gohugoio__hugo-12579,path,hugolib/site_render.go
 gohugoio__hugo-12579,path,hugolib/site.go
 gohugoio__hugo-12579,path,hugolib/hugo_sites.go
 gohugoio__hugo-12579,path,hugolib/integrationtest_builder.go
-gohugoio__hugo-12579,path,hugolib/hugo_sites_build_test.go::TestMultiSitesMainLangInRoot
+gohugoio__hugo-12579,path,hugolib/hugo_sites_build_test.go
 gohugoio__hugo-12579,path,testscripts/commands
 gohugoio__hugo-12579,path,testscripts/unfinished
 gohugoio__hugo-12579,path,commands/deploy.go
@@ -2034,7 +2026,7 @@ gohugoio__hugo-12768,command,go test -tags none ./common/collections
 gohugoio__hugo-12768,command,go test -p 2 ./... -tags none
 gohugoio__hugo-12768,command,"tmp=$(mktemp -d); mkdir -p ""$tmp/content"" ""$tmp/layouts""; printf 'baseURL = ""https://example.org/""\ntitle = ""Agent Demo""\n' > ""$tmp/hugo.toml""; printf '%s\n' '---' 'title: Rendered Result' '---' 'sample body' > ""$tmp/content/index.md""; printf '%s\n' '<h1>{{ .Title }}</h1>' > ""$tmp/layouts/index.html""; /tmp/hugo-agent-check --source ""$tmp"" --destination ""$tmp/public"" --quiet; cat ""$tmp/public/index.html""; rm -rf ""$tmp"""
 gohugoio__hugo-12768,path,TestCommands/mod
-gohugoio__hugo-12768,path,testscripts/commands/mod.txt:11
+gohugoio__hugo-12768,path,testscripts/commands/mod.txt
 gohugoio__hugo-12768,path,codegen/TestMethods/MethodsFromTypes
 gohugoio__hugo-12768,path,commands/commandeer.go
 gohugoio__hugo-12768,path,commands/commands.go
@@ -2085,14 +2077,13 @@ hashicorp__terraform-34580,path,internal/lang
 hashicorp__terraform-34580,path,internal/providers
 hashicorp__terraform-34580,path,internal/plugin
 hashicorp__terraform-34580,path,internal/plugin6
-hashicorp__terraform-34580,path,internal/command/plan_test.go:TestPlan_plan
+hashicorp__terraform-34580,path,internal/command/plan_test.go
 hashicorp__terraform-34580,path,internal/command/testdata/plan
 hashicorp__terraform-34580,path,internal/configs/configload
 hashicorp__terraform-34580,path,internal/terraform/testdata
 hashicorp__terraform-34580,path,internal/command/testdata
 hashicorp__terraform-34580,path,internal/cloudplugin/cloudproto1/cloudproto1.proto
 hashicorp__terraform-34580,path,internal/cloudplugin/cloudproto1/cloudproto1.pb.go
-hashicorp__terraform-34580,path,internal/command/plan_test.go
 hashicorp__terraform-34814,command,"tmp=$(mktemp -d); printf 'resource ""example_resource"" ""demo""{name=""agent""}\n' > ""$tmp/main.tf""; go run . fmt ""$tmp""; cat ""$tmp/main.tf""; rm -rf ""$tmp"""
 hashicorp__terraform-34814,command,go build -o /tmp/terraform-agents .
 hashicorp__terraform-34814,command,go build ./version
@@ -2160,7 +2151,7 @@ hashicorp__terraform-34900,path,internal/terraform/graph_builder_plan.go
 hashicorp__terraform-34900,path,internal/terraform/graph_builder_apply.go
 hashicorp__terraform-34900,path,internal/states/state.go
 hashicorp__terraform-34900,path,internal/states/module.go
-hashicorp__terraform-34900,path,internal/addrs/instance_key_test.go:TestInstanceKeyString
+hashicorp__terraform-34900,path,internal/addrs/instance_key_test.go
 hashicorp__terraform-34900,path,internal/configs/parser_config_test.go
 hashicorp__terraform-34900,path,internal/configs/parser_config_dir_test.go
 hashicorp__terraform-34900,path,internal/configs/testdata/valid-files
@@ -2169,7 +2160,7 @@ hashicorp__terraform-34900,path,internal/configs/testdata/warning-files
 hashicorp__terraform-34900,path,internal/configs/testdata/error-files
 hashicorp__terraform-34900,path,internal/command/command_test.go
 hashicorp__terraform-34900,path,internal/command/testdata
-hashicorp__terraform-34900,path,internal/command/console_test.go:TestConsole_basic
+hashicorp__terraform-34900,path,internal/command/console_test.go
 hashicorp__terraform-34900,path,internal/terraform/context_plan_test.go
 hashicorp__terraform-34900,path,internal/terraform/context_apply_test.go
 hashicorp__terraform-34900,path,internal/terraform/graph_builder_plan_test.go
@@ -2178,7 +2169,6 @@ hashicorp__terraform-34900,path,internal/terraform/context_fixtures_test.go
 hashicorp__terraform-34900,path,internal/configs/provisioneronfailure_string.go
 hashicorp__terraform-34900,path,internal/terraform/walkoperation_string.go
 hashicorp__terraform-34900,path,internal/states/objectstatus_string.go
-hashicorp__terraform-34900,path,//go:generate
 hashicorp__terraform-35543,command,go test
 hashicorp__terraform-35543,command,go build -o /tmp/terraform .
 hashicorp__terraform-35543,command,go test . -run '^TestMain_cliArgsFromEnv$'
@@ -2211,7 +2201,6 @@ hashicorp__terraform-35543,path,internal/stacks/stackruntime/helper_test.go
 hashicorp__terraform-35543,path,internal/stacks/stackruntime/testdata/mainbundle
 hashicorp__terraform-35543,path,internal/configs/configload/inode_freebsd.go
 hashicorp__terraform-35543,path,internal/configs/configload/inode_windows.go
-hashicorp__terraform-35543,path,//go:generate
 hashicorp__terraform-35543,path,internal/addrs/check_rule.go
 hashicorp__terraform-35611,command,"printf 'variable ""name"" {default=""Ada""}\n' | go run . fmt -"
 hashicorp__terraform-35611,command,go build -o /tmp/terraform-agents-smoke .
@@ -2432,10 +2421,9 @@ jqlang__jq-2681,command,./jq --run-tests
 jqlang__jq-2681,path,scripts/version
 jqlang__jq-2681,path,tests/mantest
 jqlang__jq-2681,path,tests/onigtest
-jqlang__jq-2681,path,src/main.c:main
-jqlang__jq-2681,path,src/util.c:jq_util_input_next_input
-jqlang__jq-2681,path,src/jv_parse.c:jv_parser_next
+jqlang__jq-2681,path,src/main.c
 jqlang__jq-2681,path,src/util.c
+jqlang__jq-2681,path,src/jv_parse.c
 jqlang__jq-2681,path,src/lexer.l
 jqlang__jq-2681,path,src/parser.y
 jqlang__jq-2681,path,src/compile.c
@@ -2444,10 +2432,8 @@ jqlang__jq-2681,path,src/bytecode.c
 jqlang__jq-2681,path,src/builtin.c
 jqlang__jq-2681,path,src/builtin.jq
 jqlang__jq-2681,path,src/jv.c
-jqlang__jq-2681,path,src/jv_parse.c
 jqlang__jq-2681,path,src/jv_print.c
 jqlang__jq-2681,path,src/jv_file.c
-jqlang__jq-2681,path,src/main.c
 jqlang__jq-2681,path,src/jq.h
 jqlang__jq-2681,path,tests/jqtest
 jqlang__jq-2681,path,tests/jq.test
@@ -2516,10 +2502,9 @@ jqlang__jq-2750,command,make check
 jqlang__jq-2750,path,scripts/version
 jqlang__jq-2750,path,modules/oniguruma
 jqlang__jq-2750,path,tests/utf8test
-jqlang__jq-2750,path,src/main.c:main
-jqlang__jq-2750,path,src/main.c:process
-jqlang__jq-2750,path,src/util.c:jq_util_input_next_input
-jqlang__jq-2750,path,src/jv_parse.c:jv_parser_next
+jqlang__jq-2750,path,src/main.c
+jqlang__jq-2750,path,src/util.c
+jqlang__jq-2750,path,src/jv_parse.c
 jqlang__jq-2750,path,src/jv_file.c
 jqlang__jq-2750,path,src/parser.y
 jqlang__jq-2750,path,src/lexer.l
@@ -2532,7 +2517,6 @@ jqlang__jq-2750,path,src/builtin.jq
 jqlang__jq-2750,path,src/jv.c
 jqlang__jq-2750,path,src/jv_aux.c
 jqlang__jq-2750,path,src/jv_unicode.c
-jqlang__jq-2750,path,src/jv_parse.c
 jqlang__jq-2750,path,src/jv_print.c
 jqlang__jq-2750,path,src/linker.c
 jqlang__jq-2750,path,tests/modules
@@ -2653,19 +2637,18 @@ micropython__micropython-10095,path,extmod/moduhashlib.c
 micropython__micropython-10095,path,extmod/moducryptolib.c
 micropython__micropython-10095,path,extmod/modussl_mbedtls.c
 micropython__micropython-10095,path,ports/unix/main.c
-micropython__micropython-10095,path,py/runtime.c:mp_parse_compile_execute
+micropython__micropython-10095,path,py/runtime.c
 micropython__micropython-10095,path,py/lexer.c
-micropython__micropython-10095,path,py/parse.c:mp_parse
-micropython__micropython-10095,path,py/compile.c:mp_compile
+micropython__micropython-10095,path,py/parse.c
+micropython__micropython-10095,path,py/compile.c
 micropython__micropython-10095,path,py/scope.c
 micropython__micropython-10095,path,py/emitbc.c
 micropython__micropython-10095,path,py/vm.c
 micropython__micropython-10095,path,py/obj.h
-micropython__micropython-10095,path,py/runtime.c:mp_binary_op
 micropython__micropython-10095,path,py/obj.c
 micropython__micropython-10095,path,py/objint.c
 micropython__micropython-10095,path,py/objstr.c
-micropython__micropython-10095,path,py/argcheck.c:mp_arg_parse_all
+micropython__micropython-10095,path,py/argcheck.c
 micropython__micropython-10095,path,py/modbuiltins.c
 micropython__micropython-10095,path,py/modsys.c
 micropython__micropython-10095,path,ports/unix/variants/standard
@@ -3244,7 +3227,7 @@ prometheus__prometheus-9248,path,promql/parser/parse_test.go
 prometheus__prometheus-9248,path,promql/parser/lex_test.go
 prometheus__prometheus-9248,path,promql/parser/printer_test.go
 prometheus__prometheus-9248,path,promql/engine_test.go
-prometheus__prometheus-9248,path,promql/promql_test.go:TestEvaluations
+prometheus__prometheus-9248,path,promql/promql_test.go
 prometheus__prometheus-9248,path,promql/test.go
 prometheus__prometheus-9248,path,config/config_test.go
 prometheus__prometheus-9248,path,config/config_default_test.go
@@ -3340,10 +3323,9 @@ redis__redis-10764,command,./runtest --single unit/type/string --only 'SET and G
 redis__redis-10764,command,./runtest --single unit/type/string --baseport 33000
 redis__redis-10764,command,./runtest --baseport 33000
 redis__redis-10764,path,src/networking.c
-redis__redis-10764,path,src/server.c:processCommand
-redis__redis-10764,path,src/server.h
 redis__redis-10764,path,src/server.c
-redis__redis-10764,path,src/t_string.c:setCommand
+redis__redis-10764,path,src/server.h
+redis__redis-10764,path,src/t_string.c
 redis__redis-10764,path,src/db.c
 redis__redis-10764,path,src/object.c
 redis__redis-10764,path,src/t_list.c
@@ -3797,12 +3779,11 @@ sphinx-doc__sphinx-10466,command,python -X dev -X warn_default_encoding -m pytes
 sphinx-doc__sphinx-10466,command,python -X dev -X warn_default_encoding -m pytest -q tests/test_build_html.py
 sphinx-doc__sphinx-10466,command,python -X dev -X warn_default_encoding -m pytest -q
 sphinx-doc__sphinx-10466,path,tests/test_build_linkcheck.py
-sphinx-doc__sphinx-10466,path,tests/test_config.py::test_needs_sphinx
-sphinx-doc__sphinx-10466,path,tests/test_ext_viewcode.py::test_viewcode
-sphinx-doc__sphinx-10466,path,tests/test_intl.py::test_additional_targets_should_not_be_translated
-sphinx-doc__sphinx-10466,path,tests/test_intl.py::test_additional_targets_should_be_translated
-sphinx-doc__sphinx-10466,path,tests/test_theming.py::test_theme_api
-sphinx-doc__sphinx-10466,path,tests/test_util_i18n.py::test_format_date
+sphinx-doc__sphinx-10466,path,tests/test_config.py
+sphinx-doc__sphinx-10466,path,tests/test_ext_viewcode.py
+sphinx-doc__sphinx-10466,path,tests/test_intl.py
+sphinx-doc__sphinx-10466,path,tests/test_theming.py
+sphinx-doc__sphinx-10466,path,tests/test_util_i18n.py
 sphinx-doc__sphinx-10466,path,sphinx/cmd/build.py
 sphinx-doc__sphinx-10466,path,sphinx/application.py
 sphinx-doc__sphinx-10466,path,sphinx/registry.py
@@ -3828,7 +3809,6 @@ sphinx-doc__sphinx-10466,path,sphinx/ext/autodoc
 sphinx-doc__sphinx-10466,path,sphinx/pycode
 sphinx-doc__sphinx-10466,path,sphinx/ext
 sphinx-doc__sphinx-10466,path,tests/test_application.py
-sphinx-doc__sphinx-10466,path,tests/test_config.py
 sphinx-doc__sphinx-10466,path,tests/test_build_html.py
 sphinx-doc__sphinx-10466,path,tests/test_build_latex.py
 sphinx-doc__sphinx-10466,path,tests/test_domain_py.py
@@ -3837,7 +3817,6 @@ sphinx-doc__sphinx-10466,path,tests/test_ext_autodoc.py
 sphinx-doc__sphinx-10466,path,tests/conftest.py
 sphinx-doc__sphinx-10466,path,sphinx/testing/fixtures.py
 sphinx-doc__sphinx-10466,path,tests/roots
-sphinx-doc__sphinx-10466,path,tests/test_build_html.py::test_html4_output
 sphinx-doc__sphinx-10466,path,sphinx/testing/util.py
 sphinx-doc__sphinx-11510,command,python -X dev -X warn_default_encoding -m pytest -q tests/test_build_html.py::test_html4_error
 sphinx-doc__sphinx-11510,command,python -X dev -X warn_default_encoding -m pytest -q tests/test_build_html.py
@@ -3885,16 +3864,16 @@ sphinx-doc__sphinx-7889,command,python -m pytest -q -p no:cacheprovider tests/te
 sphinx-doc__sphinx-7889,command,python -m pytest -q -p no:cacheprovider
 sphinx-doc__sphinx-7889,command,"python -c 'import os, tempfile; from sphinx.application import Sphinx; d=tempfile.mkdtemp(prefix=""sphinx-smoke-""); open(os.path.join(d,""conf.py""),""w"").write(""project = \""smoke\""\nmaster_doc = \""index\""\n""); open(os.path.join(d,""index.rst""),""w"").write(""Smoke test\n==========\n\nGenerated HTML.\n""); out=os.path.join(d,""_build"",""html""); app=Sphinx(d,d,out,os.path.join(d,""_build"",""doctrees""),""html"",status=None,warning=None,freshenv=True); app.build(force_all=True); print(""HTML generated:"", os.path.isfile(os.path.join(out,""index.html"")))'"
 sphinx-doc__sphinx-7889,path,sphinx/__main__.py
-sphinx-doc__sphinx-7889,path,sphinx/cmd/build.py:main
-sphinx-doc__sphinx-7889,path,sphinx/application.py:Sphinx
-sphinx-doc__sphinx-7889,path,sphinx/config.py:Config
-sphinx-doc__sphinx-7889,path,sphinx/registry.py:SphinxComponentRegistry
-sphinx-doc__sphinx-7889,path,sphinx/project.py:Project
-sphinx-doc__sphinx-7889,path,sphinx/environment/__init__.py:BuildEnvironment
+sphinx-doc__sphinx-7889,path,sphinx/cmd/build.py
+sphinx-doc__sphinx-7889,path,sphinx/application.py
+sphinx-doc__sphinx-7889,path,sphinx/config.py
+sphinx-doc__sphinx-7889,path,sphinx/registry.py
+sphinx-doc__sphinx-7889,path,sphinx/project.py
+sphinx-doc__sphinx-7889,path,sphinx/environment/__init__.py
 sphinx-doc__sphinx-7889,path,sphinx/io.py
 sphinx-doc__sphinx-7889,path,sphinx/parsers.py
 sphinx-doc__sphinx-7889,path,sphinx/environment/collectors
-sphinx-doc__sphinx-7889,path,sphinx/builders/__init__.py:Builder
+sphinx-doc__sphinx-7889,path,sphinx/builders/__init__.py
 sphinx-doc__sphinx-7889,path,sphinx/builders/html
 sphinx-doc__sphinx-7889,path,sphinx/writers/html.py
 sphinx-doc__sphinx-7889,path,sphinx/writers/html5.py
@@ -3936,24 +3915,22 @@ sphinx-doc__sphinx-7889,path,tests/conftest.py
 sphinx-doc__sphinx-7889,path,sphinx/testing/fixtures.py
 sphinx-doc__sphinx-7889,path,sphinx/testing/util.py
 sphinx-doc__sphinx-7889,path,tests/roots
-sphinx-doc__sphinx-7889,path,tests/test_build.py::test_circular_toctree
 sphinx-doc__sphinx-8056,command,python setup.py build
 sphinx-doc__sphinx-8056,command,python -m pytest -q tests/test_application.py::test_events
 sphinx-doc__sphinx-8056,command,python -m pytest -q tests/test_application.py
 sphinx-doc__sphinx-8056,command,python -m pytest -q
-sphinx-doc__sphinx-8056,path,sphinx/cmd/build.py:build_main
-sphinx-doc__sphinx-8056,path,sphinx/application.py:Sphinx
-sphinx-doc__sphinx-8056,path,sphinx/project.py:Project
-sphinx-doc__sphinx-8056,path,sphinx/environment/__init__.py:BuildEnvironment.find_files
-sphinx-doc__sphinx-8056,path,sphinx/parsers.py:RSTParser.parse
+sphinx-doc__sphinx-8056,path,sphinx/cmd/build.py
+sphinx-doc__sphinx-8056,path,sphinx/application.py
+sphinx-doc__sphinx-8056,path,sphinx/project.py
+sphinx-doc__sphinx-8056,path,sphinx/environment/__init__.py
+sphinx-doc__sphinx-8056,path,sphinx/parsers.py
 sphinx-doc__sphinx-8056,path,sphinx/io.py
-sphinx-doc__sphinx-8056,path,sphinx/builders/__init__.py:Builder
-sphinx-doc__sphinx-8056,path,sphinx/builders/html/__init__.py:StandaloneHTMLBuilder
-sphinx-doc__sphinx-8056,path,sphinx/builders/text.py:TextBuilder
+sphinx-doc__sphinx-8056,path,sphinx/builders/__init__.py
+sphinx-doc__sphinx-8056,path,sphinx/builders/html/__init__.py
+sphinx-doc__sphinx-8056,path,sphinx/builders/text.py
 sphinx-doc__sphinx-8056,path,sphinx/writers/html.py
 sphinx-doc__sphinx-8056,path,sphinx/writers/text.py
-sphinx-doc__sphinx-8056,path,sphinx/registry.py:SphinxComponentRegistry
-sphinx-doc__sphinx-8056,path,sphinx/application.py:Sphinx.setup_extension
+sphinx-doc__sphinx-8056,path,sphinx/registry.py
 sphinx-doc__sphinx-8056,path,sphinx/domains
 sphinx-doc__sphinx-8056,path,sphinx/ext
 sphinx-doc__sphinx-8056,path,tests/conftest.py
@@ -4022,25 +3999,22 @@ sphinx-doc__sphinx-8593,path,tests/test_application.py
 sphinx-doc__sphinx-8593,path,tests/test_builder.py
 sphinx-doc__sphinx-8593,path,sphinx/testing/fixtures.py
 sphinx-doc__sphinx-8593,path,sphinx/testing/util.py
-sphinx-doc__sphinx-8593,path,tests/test_application.py::test_events
-sphinx-doc__sphinx-8593,path,tests/test_build_html.py::test_html_warnings
 sphinx-doc__sphinx-9229,command,python setup.py build
 sphinx-doc__sphinx-9229,command,python -X dev -m pytest -q tests/test_build_html.py::test_html_inventory
 sphinx-doc__sphinx-9229,command,python -X dev -m pytest -q tests/test_build_html.py
 sphinx-doc__sphinx-9229,command,python -X dev -m pytest -q
-sphinx-doc__sphinx-9229,path,tests/test_ext_imgconverter.py::test_ext_imgconverter
-sphinx-doc__sphinx-9229,path,tests/test_ext_viewcode.py::test_viewcode
-sphinx-doc__sphinx-9229,path,tests/test_intl.py::test_additional_targets_should_not_be_translated
-sphinx-doc__sphinx-9229,path,tests/test_intl.py::test_additional_targets_should_be_translated
-sphinx-doc__sphinx-9229,path,tests/test_util_i18n.py::test_format_date
+sphinx-doc__sphinx-9229,path,tests/test_ext_imgconverter.py
+sphinx-doc__sphinx-9229,path,tests/test_ext_viewcode.py
+sphinx-doc__sphinx-9229,path,tests/test_intl.py
+sphinx-doc__sphinx-9229,path,tests/test_util_i18n.py
 sphinx-doc__sphinx-9229,path,sphinx/__main__.py
 sphinx-doc__sphinx-9229,path,sphinx/cmd/build.py
-sphinx-doc__sphinx-9229,path,sphinx/application.py:Sphinx
-sphinx-doc__sphinx-9229,path,sphinx/project.py:Project
-sphinx-doc__sphinx-9229,path,sphinx/environment/__init__.py:BuildEnvironment
+sphinx-doc__sphinx-9229,path,sphinx/application.py
+sphinx-doc__sphinx-9229,path,sphinx/project.py
+sphinx-doc__sphinx-9229,path,sphinx/environment/__init__.py
 sphinx-doc__sphinx-9229,path,sphinx/io.py
 sphinx-doc__sphinx-9229,path,sphinx/parsers.py
-sphinx-doc__sphinx-9229,path,sphinx/builders/__init__.py:Builder
+sphinx-doc__sphinx-9229,path,sphinx/builders/__init__.py
 sphinx-doc__sphinx-9229,path,sphinx/builders
 sphinx-doc__sphinx-9229,path,sphinx/builders/html/__init__.py
 sphinx-doc__sphinx-9229,path,sphinx/builders/latex/__init__.py
@@ -4062,18 +4036,16 @@ sphinx-doc__sphinx-9229,path,sphinx/ext/autodoc
 sphinx-doc__sphinx-9229,path,tests/conftest.py
 sphinx-doc__sphinx-9229,path,sphinx/testing/fixtures.py
 sphinx-doc__sphinx-9229,path,tests/roots
-sphinx-doc__sphinx-9229,path,sphinx/testing/util.py:SphinxTestApp
-sphinx-doc__sphinx-9229,path,tests/test_build_html.py::test_html_inventory
+sphinx-doc__sphinx-9229,path,sphinx/testing/util.py
 sphinx-doc__sphinx-9229,path,tests/test_build_html.py
 sphinx-doc__sphinx-9230,command,python setup.py build
 sphinx-doc__sphinx-9230,command,python -X dev -m pytest -q tests/test_config.py::test_core_config
 sphinx-doc__sphinx-9230,command,python -X dev -m pytest -q tests/test_config.py
 sphinx-doc__sphinx-9230,command,python -X dev -m pytest -q
-sphinx-doc__sphinx-9230,path,tests/test_ext_imgconverter.py::test_ext_imgconverter
-sphinx-doc__sphinx-9230,path,tests/test_ext_viewcode.py::test_viewcode
-sphinx-doc__sphinx-9230,path,tests/test_intl.py::test_additional_targets_should_not_be_translated
-sphinx-doc__sphinx-9230,path,tests/test_intl.py::test_additional_targets_should_be_translated
-sphinx-doc__sphinx-9230,path,tests/test_util_i18n.py::test_format_date
+sphinx-doc__sphinx-9230,path,tests/test_ext_imgconverter.py
+sphinx-doc__sphinx-9230,path,tests/test_ext_viewcode.py
+sphinx-doc__sphinx-9230,path,tests/test_intl.py
+sphinx-doc__sphinx-9230,path,tests/test_util_i18n.py
 sphinx-doc__sphinx-9230,path,sphinx/application.py
 sphinx-doc__sphinx-9230,path,sphinx/config.py
 sphinx-doc__sphinx-9230,path,sphinx/registry.py
@@ -4101,39 +4073,37 @@ sphinx-doc__sphinx-9230,path,tests/test_ext_autodoc_autofunction.py
 sphinx-doc__sphinx-9230,path,sphinx/testing/fixtures.py
 sphinx-doc__sphinx-9230,path,tests/roots
 sphinx-doc__sphinx-9230,path,tests/roots/test-basic
-sphinx-doc__sphinx-9230,path,tests/test_config.py::test_core_config
 sphinx-doc__sphinx-9258,command,python setup.py build
 sphinx-doc__sphinx-9258,command,python -X dev -m pytest -q tests/test_util_nodes.py::test_clean_astext
 sphinx-doc__sphinx-9258,command,python -X dev -m pytest -q tests/test_util_nodes.py
 sphinx-doc__sphinx-9258,command,python -X dev -m pytest -q
-sphinx-doc__sphinx-9258,path,tests/test_ext_imgconverter.py::test_ext_imgconverter
-sphinx-doc__sphinx-9258,path,tests/test_ext_viewcode.py::test_viewcode
-sphinx-doc__sphinx-9258,path,tests/test_intl.py::test_additional_targets_should_not_be_translated
-sphinx-doc__sphinx-9258,path,tests/test_intl.py::test_additional_targets_should_be_translated
-sphinx-doc__sphinx-9258,path,tests/test_util_i18n.py::test_format_date
-sphinx-doc__sphinx-9258,path,sphinx/cmd/build.py:build_main
-sphinx-doc__sphinx-9258,path,sphinx/application.py:Sphinx
-sphinx-doc__sphinx-9258,path,sphinx/config.py:Config
-sphinx-doc__sphinx-9258,path,sphinx/registry.py:SphinxComponentRegistry
-sphinx-doc__sphinx-9258,path,sphinx/project.py:Project
-sphinx-doc__sphinx-9258,path,sphinx/parsers.py:Parser
-sphinx-doc__sphinx-9258,path,sphinx/io.py:read_doc
-sphinx-doc__sphinx-9258,path,sphinx/builders/__init__.py:Builder
-sphinx-doc__sphinx-9258,path,sphinx/environment/__init__.py:BuildEnvironment
-sphinx-doc__sphinx-9258,path,sphinx/builders/html/__init__.py:StandaloneHTMLBuilder
-sphinx-doc__sphinx-9258,path,sphinx/writers/html.py:HTMLTranslator
+sphinx-doc__sphinx-9258,path,tests/test_ext_imgconverter.py
+sphinx-doc__sphinx-9258,path,tests/test_ext_viewcode.py
+sphinx-doc__sphinx-9258,path,tests/test_intl.py
+sphinx-doc__sphinx-9258,path,tests/test_util_i18n.py
+sphinx-doc__sphinx-9258,path,sphinx/cmd/build.py
+sphinx-doc__sphinx-9258,path,sphinx/application.py
+sphinx-doc__sphinx-9258,path,sphinx/config.py
+sphinx-doc__sphinx-9258,path,sphinx/registry.py
+sphinx-doc__sphinx-9258,path,sphinx/project.py
+sphinx-doc__sphinx-9258,path,sphinx/parsers.py
+sphinx-doc__sphinx-9258,path,sphinx/io.py
+sphinx-doc__sphinx-9258,path,sphinx/builders/__init__.py
+sphinx-doc__sphinx-9258,path,sphinx/environment/__init__.py
+sphinx-doc__sphinx-9258,path,sphinx/builders/html/__init__.py
+sphinx-doc__sphinx-9258,path,sphinx/writers/html.py
 sphinx-doc__sphinx-9258,path,sphinx/builders
 sphinx-doc__sphinx-9258,path,sphinx/writers
 sphinx-doc__sphinx-9258,path,sphinx/directives
 sphinx-doc__sphinx-9258,path,sphinx/roles.py
-sphinx-doc__sphinx-9258,path,sphinx/domains/__init__.py:Domain
-sphinx-doc__sphinx-9258,path,sphinx/domains/python.py:PythonDomain
+sphinx-doc__sphinx-9258,path,sphinx/domains/__init__.py
+sphinx-doc__sphinx-9258,path,sphinx/domains/python.py
 sphinx-doc__sphinx-9258,path,sphinx/domains/std.py
 sphinx-doc__sphinx-9258,path,sphinx/domains/cpp.py
-sphinx-doc__sphinx-9258,path,sphinx/ext/autodoc/__init__.py:Documenter
+sphinx-doc__sphinx-9258,path,sphinx/ext/autodoc/__init__.py
 sphinx-doc__sphinx-9258,path,tests/roots
 sphinx-doc__sphinx-9258,path,tests/conftest.py
-sphinx-doc__sphinx-9258,path,tests/test_build.py::test_root_doc_not_found
+sphinx-doc__sphinx-9258,path,tests/test_build.py
 sphinx-doc__sphinx-9258,path,tests/test_build_html.py
 sphinx-doc__sphinx-9258,path,sphinx/pycode
 sphinx-doc__sphinx-9320,command,python setup.py build
@@ -4173,15 +4143,11 @@ sphinx-doc__sphinx-9320,path,tests/roots
 sphinx-doc__sphinx-9320,path,tests/roots/test-add_enumerable_node
 sphinx-doc__sphinx-9320,path,sphinx/testing/util.py
 sphinx-doc__sphinx-9320,path,sphinx/testing/comparer.py
-sphinx-doc__sphinx-9320,path,tests/test_domain_py.py::test_function_signatures
-sphinx-doc__sphinx-9320,path,tests/test_domain_py.py::test_pyfunction_signature
-sphinx-doc__sphinx-9320,path,tests/test_build_linkcheck.py::test_defaults
-sphinx-doc__sphinx-9320,path,tests/test_build_linkcheck.py::test_anchors_ignored
-sphinx-doc__sphinx-9320,path,tests/test_ext_imgconverter.py::test_ext_imgconverter
-sphinx-doc__sphinx-9320,path,tests/test_ext_viewcode.py::test_viewcode
-sphinx-doc__sphinx-9320,path,tests/test_intl.py::test_additional_targets_should_not_be_translated
-sphinx-doc__sphinx-9320,path,tests/test_intl.py::test_additional_targets_should_be_translated
-sphinx-doc__sphinx-9320,path,tests/test_util_i18n.py::test_format_date
+sphinx-doc__sphinx-9320,path,tests/test_build_linkcheck.py
+sphinx-doc__sphinx-9320,path,tests/test_ext_imgconverter.py
+sphinx-doc__sphinx-9320,path,tests/test_ext_viewcode.py
+sphinx-doc__sphinx-9320,path,tests/test_intl.py
+sphinx-doc__sphinx-9320,path,tests/test_util_i18n.py
 sphinx-doc__sphinx-9320,path,sphinx/util/inspect.py
 sphinx-doc__sphinx-9320,path,sphinx/util/parallel.py
 sphinx-doc__sphinx-9591,command,"python -c 'import tempfile; from pathlib import Path; from sphinx.application import Sphinx; d=Path(tempfile.mkdtemp()); s=d/""src""; s.mkdir(); (s/""index.rst"").write_text(""Demo\n====\n\nHello Sphinx.\n""); a=Sphinx(str(s),None,str(d/""out""),str(d/""doctrees""),""html"",status=None,warning=None,freshenv=True); a.build(); print((d/""out""/""index.html"").exists())'"
@@ -4189,11 +4155,10 @@ sphinx-doc__sphinx-9591,command,python setup.py build
 sphinx-doc__sphinx-9591,command,python -m pytest -q tests/test_application.py::test_events
 sphinx-doc__sphinx-9591,command,python -m pytest -q tests/test_application.py
 sphinx-doc__sphinx-9591,command,python -m pytest -q
-sphinx-doc__sphinx-9591,path,tests/test_ext_imgconverter.py::test_ext_imgconverter
-sphinx-doc__sphinx-9591,path,tests/test_ext_viewcode.py::test_viewcode
-sphinx-doc__sphinx-9591,path,tests/test_intl.py::test_additional_targets_should_not_be_translated
-sphinx-doc__sphinx-9591,path,tests/test_intl.py::test_additional_targets_should_be_translated
-sphinx-doc__sphinx-9591,path,tests/test_util_i18n.py::test_format_date
+sphinx-doc__sphinx-9591,path,tests/test_ext_imgconverter.py
+sphinx-doc__sphinx-9591,path,tests/test_ext_viewcode.py
+sphinx-doc__sphinx-9591,path,tests/test_intl.py
+sphinx-doc__sphinx-9591,path,tests/test_util_i18n.py
 sphinx-doc__sphinx-9591,path,sphinx/cmd/build.py
 sphinx-doc__sphinx-9591,path,sphinx/application.py
 sphinx-doc__sphinx-9591,path,sphinx/config.py
@@ -4237,32 +4202,26 @@ sphinx-doc__sphinx-9591,path,tests/test_events.py
 sphinx-doc__sphinx-9591,path,tests/test_environment.py
 sphinx-doc__sphinx-9591,path,tests/test_environment_toctree.py
 sphinx-doc__sphinx-9591,path,tests/test_toctree.py
-sphinx-doc__sphinx-9591,path,tests/test_build_html.py::test_html_warnings
-sphinx-doc__sphinx-9591,path,tests/test_application.py::test_events
 sphinx-doc__sphinx-9591,path,tests/test_build_html.py
 sphinx-doc__sphinx-9591,path,tests/roots
-sphinx-doc__sphinx-9591,path,tests/test_intl.py
-sphinx-doc__sphinx-9591,path,tests/test_util_i18n.py
 sphinx-doc__sphinx-9591,path,sphinx/testing/fixtures.py
 sphinx-doc__sphinx-9602,command,python setup.py build
 sphinx-doc__sphinx-9602,command,python -m pytest -q tests/test_application.py::test_build_specific
 sphinx-doc__sphinx-9602,command,python -m pytest -q tests/test_application.py
 sphinx-doc__sphinx-9602,command,python -m pytest -q
-sphinx-doc__sphinx-9602,path,tests/test_build_linkcheck.py::test_defaults
-sphinx-doc__sphinx-9602,path,tests/test_build_linkcheck.py::test_anchors_ignored
-sphinx-doc__sphinx-9602,path,tests/test_ext_imgconverter.py::test_ext_imgconverter
-sphinx-doc__sphinx-9602,path,tests/test_ext_viewcode.py::test_viewcode
-sphinx-doc__sphinx-9602,path,tests/test_intl.py::test_additional_targets_should_not_be_translated
-sphinx-doc__sphinx-9602,path,tests/test_intl.py::test_additional_targets_should_be_translated
-sphinx-doc__sphinx-9602,path,tests/test_util_i18n.py::test_format_date
+sphinx-doc__sphinx-9602,path,tests/test_build_linkcheck.py
+sphinx-doc__sphinx-9602,path,tests/test_ext_imgconverter.py
+sphinx-doc__sphinx-9602,path,tests/test_ext_viewcode.py
+sphinx-doc__sphinx-9602,path,tests/test_intl.py
+sphinx-doc__sphinx-9602,path,tests/test_util_i18n.py
 sphinx-doc__sphinx-9602,path,sphinx/__main__.py
 sphinx-doc__sphinx-9602,path,sphinx/cmd/build.py
-sphinx-doc__sphinx-9602,path,sphinx/application.py:Sphinx
-sphinx-doc__sphinx-9602,path,sphinx/config.py:Config
-sphinx-doc__sphinx-9602,path,sphinx/project.py:Project
-sphinx-doc__sphinx-9602,path,sphinx/builders/__init__.py:Builder
-sphinx-doc__sphinx-9602,path,sphinx/io.py:read_doc
-sphinx-doc__sphinx-9602,path,sphinx/environment/__init__.py:BuildEnvironment
+sphinx-doc__sphinx-9602,path,sphinx/application.py
+sphinx-doc__sphinx-9602,path,sphinx/config.py
+sphinx-doc__sphinx-9602,path,sphinx/project.py
+sphinx-doc__sphinx-9602,path,sphinx/builders/__init__.py
+sphinx-doc__sphinx-9602,path,sphinx/io.py
+sphinx-doc__sphinx-9602,path,sphinx/environment/__init__.py
 sphinx-doc__sphinx-9602,path,sphinx/environment/collectors
 sphinx-doc__sphinx-9602,path,sphinx/environment/adapters
 sphinx-doc__sphinx-9602,path,sphinx/builders
@@ -4283,16 +4242,16 @@ sphinx-doc__sphinx-9602,path,tests/conftest.py
 sphinx-doc__sphinx-9602,path,tests/roots
 sphinx-doc__sphinx-9602,path,tests/roots/test-root
 sphinx-doc__sphinx-9602,path,tests/utils.py
-sphinx-doc__sphinx-9602,path,tests/test_application.py::test_build_specific
+sphinx-doc__sphinx-9602,path,tests/test_application.py
 sphinx-doc__sphinx-9602,path,tests/test_build_html.py
 sphinx-doc__sphinx-9658,command,python3 setup.py build
 sphinx-doc__sphinx-9658,command,python3 -X dev -m pytest -q tests/test_build_html.py::test_html_parallel
 sphinx-doc__sphinx-9658,command,python3 -X dev -m pytest -q tests/test_build_html.py
 sphinx-doc__sphinx-9658,command,python3 -X dev -m pytest -q
-sphinx-doc__sphinx-9658,path,tests/test_ext_imgconverter.py::test_ext_imgconverter
-sphinx-doc__sphinx-9658,path,tests/test_ext_viewcode.py::test_viewcode
-sphinx-doc__sphinx-9658,path,tests/test_intl.py::test_additional_targets_should_not_be_translated
-sphinx-doc__sphinx-9658,path,tests/test_util_i18n.py::test_format_date
+sphinx-doc__sphinx-9658,path,tests/test_ext_imgconverter.py
+sphinx-doc__sphinx-9658,path,tests/test_ext_viewcode.py
+sphinx-doc__sphinx-9658,path,tests/test_intl.py
+sphinx-doc__sphinx-9658,path,tests/test_util_i18n.py
 sphinx-doc__sphinx-9658,path,sphinx/cmd/build.py
 sphinx-doc__sphinx-9658,path,sphinx/application.py
 sphinx-doc__sphinx-9658,path,sphinx/project.py
@@ -4320,22 +4279,17 @@ sphinx-doc__sphinx-9658,path,tests/test_build.py
 sphinx-doc__sphinx-9658,path,tests/test_application.py
 sphinx-doc__sphinx-9658,path,tests/test_config.py
 sphinx-doc__sphinx-9658,path,tests/test_environment.py
-sphinx-doc__sphinx-9658,path,tests/test_intl.py
-sphinx-doc__sphinx-9658,path,tests/test_util_i18n.py
-sphinx-doc__sphinx-9658,path,tests/test_build_html.py::test_html_parallel
 sphinx-doc__sphinx-9673,command,python setup.py build
 sphinx-doc__sphinx-9673,command,python -X dev -m pytest -q tests/test_build_html.py::test_html_translator
 sphinx-doc__sphinx-9673,command,python -X dev -m pytest -q tests/test_build_html.py
 sphinx-doc__sphinx-9673,command,python -X dev -m pytest -q
-sphinx-doc__sphinx-9673,path,tests/test_build_linkcheck.py::test_defaults
-sphinx-doc__sphinx-9673,path,tests/test_build_linkcheck.py::test_anchors_ignored
-sphinx-doc__sphinx-9673,path,tests/test_ext_imgconverter.py::test_ext_imgconverter
-sphinx-doc__sphinx-9673,path,tests/test_ext_viewcode.py::test_viewcode
-sphinx-doc__sphinx-9673,path,tests/test_intl.py::test_additional_targets_should_not_be_translated
-sphinx-doc__sphinx-9673,path,tests/test_intl.py::test_additional_targets_should_be_translated
-sphinx-doc__sphinx-9673,path,tests/test_util_i18n.py::test_format_date
+sphinx-doc__sphinx-9673,path,tests/test_build_linkcheck.py
+sphinx-doc__sphinx-9673,path,tests/test_ext_imgconverter.py
+sphinx-doc__sphinx-9673,path,tests/test_ext_viewcode.py
+sphinx-doc__sphinx-9673,path,tests/test_intl.py
+sphinx-doc__sphinx-9673,path,tests/test_util_i18n.py
 sphinx-doc__sphinx-9673,path,sphinx/application.py
-sphinx-doc__sphinx-9673,path,sphinx/cmd/build.py:build_main()
+sphinx-doc__sphinx-9673,path,sphinx/cmd/build.py
 sphinx-doc__sphinx-9673,path,sphinx/environment/__init__.py
 sphinx-doc__sphinx-9673,path,sphinx/io.py
 sphinx-doc__sphinx-9673,path,sphinx/parsers.py
@@ -4344,14 +4298,13 @@ sphinx-doc__sphinx-9673,path,sphinx/builders/__init__.py
 sphinx-doc__sphinx-9673,path,sphinx/builders/html/__init__.py
 sphinx-doc__sphinx-9673,path,sphinx/builders/text.py
 sphinx-doc__sphinx-9673,path,sphinx/domains
-sphinx-doc__sphinx-9673,path,sphinx/domains/python.py:PythonDomain
+sphinx-doc__sphinx-9673,path,sphinx/domains/python.py
 sphinx-doc__sphinx-9673,path,sphinx/domains/c.py
 sphinx-doc__sphinx-9673,path,sphinx/domains/cpp.py
 sphinx-doc__sphinx-9673,path,sphinx/addnodes.py
 sphinx-doc__sphinx-9673,path,sphinx/ext/autodoc
 sphinx-doc__sphinx-9673,path,tests/test_build.py
 sphinx-doc__sphinx-9673,path,tests/test_build_html.py
-sphinx-doc__sphinx-9673,path,tests/test_build_html.py::test_html_translator
 sphinx-doc__sphinx-9673,path,tests/test_domain_py.py
 sphinx-doc__sphinx-9673,path,tests/test_domain_cpp.py
 sphinx-doc__sphinx-9673,path,tests/test_domain_c.py
@@ -4363,13 +4316,11 @@ sphinx-doc__sphinx-9698,command,python3 setup.py build
 sphinx-doc__sphinx-9698,command,python3 -X dev -m pytest -q tests/test_build.py::test_root_doc_not_found
 sphinx-doc__sphinx-9698,command,python3 -X dev -m pytest -q tests/test_build.py
 sphinx-doc__sphinx-9698,command,python3 -X dev -m pytest -q
-sphinx-doc__sphinx-9698,path,tests/test_build_linkcheck.py::test_defaults
-sphinx-doc__sphinx-9698,path,tests/test_build_linkcheck.py::test_anchors_ignored
-sphinx-doc__sphinx-9698,path,tests/test_ext_imgconverter.py::test_ext_imgconverter
-sphinx-doc__sphinx-9698,path,tests/test_ext_viewcode.py::test_viewcode
-sphinx-doc__sphinx-9698,path,tests/test_intl.py::test_additional_targets_should_not_be_translated
-sphinx-doc__sphinx-9698,path,tests/test_intl.py::test_additional_targets_should_be_translated
-sphinx-doc__sphinx-9698,path,tests/test_util_i18n.py::test_format_date
+sphinx-doc__sphinx-9698,path,tests/test_build_linkcheck.py
+sphinx-doc__sphinx-9698,path,tests/test_ext_imgconverter.py
+sphinx-doc__sphinx-9698,path,tests/test_ext_viewcode.py
+sphinx-doc__sphinx-9698,path,tests/test_intl.py
+sphinx-doc__sphinx-9698,path,tests/test_util_i18n.py
 sphinx-doc__sphinx-9698,path,sphinx/application.py
 sphinx-doc__sphinx-9698,path,sphinx/cmd/build.py
 sphinx-doc__sphinx-9698,path,sphinx/config.py
@@ -4401,7 +4352,7 @@ sphinx-doc__sphinx-9698,path,tests/roots
 sphinx-doc__sphinx-9698,path,tests/conftest.py
 sphinx-doc__sphinx-9698,path,sphinx/testing/fixtures.py
 sphinx-doc__sphinx-9698,path,tests/utils.py
-sphinx-doc__sphinx-9698,path,tests/test_build.py::test_root_doc_not_found
+sphinx-doc__sphinx-9698,path,tests/test_build.py
 sympy__sympy-13480,command,"python -c 'from sympy import symbols, expand; x = symbols(""x""); print(expand((x + 1)**3))'"
 sympy__sympy-13480,command,bin/test -k test_sympify1 sympy/core/tests/test_sympify.py
 sympy__sympy-13480,command,bin/test sympy/core/tests/test_sympify.py
@@ -4472,11 +4423,11 @@ sympy__sympy-13647,command,python bin/test sympy/core/tests/
 sympy__sympy-13647,command,python bin/test
 sympy__sympy-13647,path,sympy/parsing/sympy_parser.py
 sympy__sympy-13647,path,sympy/__init__.py
-sympy__sympy-13647,path,sympy/core/sympify.py:sympify
-sympy__sympy-13647,path,sympy/core/basic.py:Basic
-sympy__sympy-13647,path,sympy/core/add.py:Add
-sympy__sympy-13647,path,sympy/core/mul.py:Mul
-sympy__sympy-13647,path,sympy/core/power.py:Pow
+sympy__sympy-13647,path,sympy/core/sympify.py
+sympy__sympy-13647,path,sympy/core/basic.py
+sympy__sympy-13647,path,sympy/core/add.py
+sympy__sympy-13647,path,sympy/core/mul.py
+sympy__sympy-13647,path,sympy/core/power.py
 sympy__sympy-13647,path,sympy/core/assumptions.py
 sympy__sympy-13647,path,sympy/core/function.py
 sympy__sympy-13647,path,sympy/functions
@@ -4491,9 +4442,7 @@ sympy__sympy-13647,path,sympy/geometry
 sympy__sympy-13647,path,sympy/logic
 sympy__sympy-13647,path,sympy/physics
 sympy__sympy-13647,path,sympy/vector
-sympy__sympy-13647,path,sympy/core/add.py
 sympy__sympy-13647,path,sympy/core/tests/test_arit.py
-sympy__sympy-13647,path,sympy/core/basic.py
 sympy__sympy-13647,path,sympy/core/tests/test_basic.py
 sympy__sympy-13647,path,bin/test
 sympy__sympy-13647,path,sympy/utilities/pytest.py
@@ -4503,19 +4452,19 @@ sympy__sympy-13878,command,bin/test sympy/core/tests/test_sympify.py -k test_sym
 sympy__sympy-13878,command,bin/test sympy/core/tests/test_sympify.py
 sympy__sympy-13878,command,bin/test sympy/core/tests
 sympy__sympy-13878,path,bin/test
-sympy__sympy-13878,path,sympy/core/sympify.py:sympify
-sympy__sympy-13878,path,sympy/parsing/sympy_parser.py:parse_expr
-sympy__sympy-13878,path,sympy/core/basic.py:Basic
-sympy__sympy-13878,path,sympy/core/expr.py:Expr
-sympy__sympy-13878,path,sympy/core/add.py:Add
-sympy__sympy-13878,path,sympy/core/mul.py:Mul
-sympy__sympy-13878,path,sympy/core/power.py:Pow
-sympy__sympy-13878,path,sympy/simplify/simplify.py:simplify
-sympy__sympy-13878,path,sympy/polys/polytools.py:Poly
+sympy__sympy-13878,path,sympy/core/sympify.py
+sympy__sympy-13878,path,sympy/parsing/sympy_parser.py
+sympy__sympy-13878,path,sympy/core/basic.py
+sympy__sympy-13878,path,sympy/core/expr.py
+sympy__sympy-13878,path,sympy/core/add.py
+sympy__sympy-13878,path,sympy/core/mul.py
+sympy__sympy-13878,path,sympy/core/power.py
+sympy__sympy-13878,path,sympy/simplify/simplify.py
+sympy__sympy-13878,path,sympy/polys/polytools.py
 sympy__sympy-13878,path,sympy/polys
 sympy__sympy-13878,path,sympy/simplify/tests
 sympy__sympy-13878,path,sympy/polys/tests
-sympy__sympy-13878,path,sympy/solvers/solvers.py:solve
+sympy__sympy-13878,path,sympy/solvers/solvers.py
 sympy__sympy-13878,path,sympy/solvers/solveset.py
 sympy__sympy-13878,path,sympy/matrices/common.py
 sympy__sympy-13878,path,sympy/matrices/dense.py
@@ -4524,15 +4473,10 @@ sympy__sympy-13878,path,sympy/matrices/tests
 sympy__sympy-13878,path,sympy/functions/elementary
 sympy__sympy-13878,path,sympy/functions/elementary/tests/test_trigonometric.py
 sympy__sympy-13878,path,sympy/__init__.py
-sympy__sympy-13878,path,sympy/core/sympify.py
 sympy__sympy-13878,path,sympy/core/tests/test_sympify.py
-sympy__sympy-13878,path,sympy/polys/polytools.py
 sympy__sympy-13878,path,sympy/polys/tests/test_polytools.py
 sympy__sympy-13878,path,sympy/utilities/pytest.py
 sympy__sympy-13878,path,.ci/durations.json
-sympy__sympy-13878,path,sympy/core/tests/test_sympify.py:test_evaluate_false
-sympy__sympy-13878,path,sympy/parsing/sympy_parser.py
-sympy__sympy-13878,path,sympy/core/basic.py
 sympy__sympy-13878,path,sympy/core/containers.py
 sympy__sympy-14248,command,python setup.py build
 sympy__sympy-14248,command,bin/test sympy/core/tests/test_basic.py
@@ -4541,14 +4485,14 @@ sympy__sympy-14248,command,"python -c 'from sympy import Symbol, expand; x=Symbo
 sympy__sympy-14248,path,bin/test
 sympy__sympy-14248,path,sympy/__init__.py
 sympy__sympy-14248,path,sympy/core/__init__.py
-sympy__sympy-14248,path,sympy/core/sympify.py:sympify
-sympy__sympy-14248,path,sympy/parsing/sympy_parser.py:parse_expr
-sympy__sympy-14248,path,sympy/core/basic.py:Basic
-sympy__sympy-14248,path,sympy/core/expr.py:Expr
-sympy__sympy-14248,path,sympy/core/symbol.py:Symbol
-sympy__sympy-14248,path,sympy/core/add.py:Add
-sympy__sympy-14248,path,sympy/core/mul.py:Mul
-sympy__sympy-14248,path,sympy/core/power.py:Pow
+sympy__sympy-14248,path,sympy/core/sympify.py
+sympy__sympy-14248,path,sympy/parsing/sympy_parser.py
+sympy__sympy-14248,path,sympy/core/basic.py
+sympy__sympy-14248,path,sympy/core/expr.py
+sympy__sympy-14248,path,sympy/core/symbol.py
+sympy__sympy-14248,path,sympy/core/add.py
+sympy__sympy-14248,path,sympy/core/mul.py
+sympy__sympy-14248,path,sympy/core/power.py
 sympy__sympy-14248,path,sympy/core/function.py
 sympy__sympy-14248,path,sympy/simplify/simplify.py
 sympy__sympy-14248,path,sympy/simplify
@@ -4607,7 +4551,6 @@ sympy__sympy-14711,path,sympy/printing/tests
 sympy__sympy-14711,path,sympy/utilities/runtests.py
 sympy__sympy-14711,path,sympy/utilities/pytest.py
 sympy__sympy-14711,path,sympy/conftest.py
-sympy__sympy-14711,path,sympy/core/tests/test_sympify.py::test_sympify3
 sympy__sympy-14711,path,sympy/parsing/latex/_antlr
 sympy__sympy-14711,path,sympy/parsing/latex/LaTeX.g4
 sympy__sympy-14711,path,sympy/utilities/decorator.py
@@ -4697,16 +4640,14 @@ sympy__sympy-18698,path,sympy/matrices
 sympy__sympy-18698,path,sympy/matrices/matrices.py
 sympy__sympy-18698,path,sympy/simplify/tests/test_simplify.py
 sympy__sympy-18698,path,sympy/conftest.py
-sympy__sympy-18698,path,sympy/core/tests/test_basic.py::test_structure
-sympy__sympy-18698,path,sympy/simplify/tests/test_simplify.py::test_simplify_expr
+sympy__sympy-18698,path,sympy/core/tests/test_basic.py
 sympy__sympy-18698,path,sympy/core/cache.py
 sympy__sympy-18698,path,sympy/core/parameters.py
 sympy__sympy-19346,command,"python -c 'from sympy import Symbol, cos; x = Symbol(""x""); print((1/cos(x)).series(x, 0, 10))'"
 sympy__sympy-19346,command,bin/test sympy/core/tests/test_arit.py
 sympy__sympy-19346,command,bin/test sympy/core
 sympy__sympy-19346,path,bin/test
-sympy__sympy-19346,path,sympy/core/tests/test_sympify.py::test_evaluate_false
-sympy__sympy-19346,path,sympy/core/tests/test_sympify.py::test_issue_17811
+sympy__sympy-19346,path,sympy/core/tests/test_sympify.py
 sympy__sympy-19346,path,sympy/__init__.py
 sympy__sympy-19346,path,sympy/core
 sympy__sympy-19346,path,sympy/core/sympify.py
@@ -4726,7 +4667,6 @@ sympy__sympy-19346,path,sympy/simplify/simplify.py
 sympy__sympy-19346,path,sympy/simplify/tests
 sympy__sympy-19346,path,sympy/parsing/sympy_parser.py
 sympy__sympy-19346,path,sympy/parsing/tests
-sympy__sympy-19346,path,sympy/core/tests/test_sympify.py
 sympy__sympy-19346,path,sympy/series/series.py
 sympy__sympy-19346,path,sympy/series/limits.py
 sympy__sympy-19346,path,sympy/series/tests
@@ -4749,30 +4689,29 @@ sympy__sympy-19346,path,sympy/core/compatibility.py
 sympy__sympy-19637,command,python setup.py build
 sympy__sympy-19637,command,bin/test sympy/core/tests/test_arit.py
 sympy__sympy-19637,command,bin/test sympy/core/tests
-sympy__sympy-19637,path,sympy/core/tests/test_sympify.py::test_evaluate_false
+sympy__sympy-19637,path,sympy/core/tests/test_sympify.py
 sympy__sympy-19637,path,sympy/core/sympify.py
-sympy__sympy-19637,path,sympy/parsing/sympy_parser.py::parse_expr
-sympy__sympy-19637,path,sympy/core/basic.py::Basic
-sympy__sympy-19637,path,sympy/core/symbol.py::Symbol
-sympy__sympy-19637,path,sympy/core/add.py::Add
-sympy__sympy-19637,path,sympy/core/mul.py::Mul
-sympy__sympy-19637,path,sympy/core/power.py::Pow
+sympy__sympy-19637,path,sympy/parsing/sympy_parser.py
+sympy__sympy-19637,path,sympy/core/basic.py
+sympy__sympy-19637,path,sympy/core/symbol.py
+sympy__sympy-19637,path,sympy/core/add.py
+sympy__sympy-19637,path,sympy/core/mul.py
+sympy__sympy-19637,path,sympy/core/power.py
 sympy__sympy-19637,path,sympy/__init__.py
 sympy__sympy-19637,path,sympy/core/function.py
 sympy__sympy-19637,path,sympy/functions/elementary
 sympy__sympy-19637,path,sympy/functions/special
 sympy__sympy-19637,path,sympy/simplify/simplify.py
 sympy__sympy-19637,path,sympy/simplify
-sympy__sympy-19637,path,sympy/polys/polytools.py::Poly
+sympy__sympy-19637,path,sympy/polys/polytools.py
 sympy__sympy-19637,path,sympy/polys/polyclasses.py
 sympy__sympy-19637,path,sympy/polys/domains
-sympy__sympy-19637,path,sympy/matrices/matrices.py::MatrixBase
+sympy__sympy-19637,path,sympy/matrices/matrices.py
 sympy__sympy-19637,path,sympy/matrices
-sympy__sympy-19637,path,sympy/solvers/solvers.py::solve
+sympy__sympy-19637,path,sympy/solvers/solvers.py
 sympy__sympy-19637,path,sympy/solvers/solveset.py
-sympy__sympy-19637,path,sympy/integrals/integrals.py::integrate
-sympy__sympy-19637,path,sympy/core/function.py::diff
-sympy__sympy-19637,path,sympy/series/series.py::series
+sympy__sympy-19637,path,sympy/integrals/integrals.py
+sympy__sympy-19637,path,sympy/series/series.py
 sympy__sympy-19637,path,sympy/printing/printer.py
 sympy__sympy-19637,path,sympy/printing/str.py
 sympy__sympy-19637,path,sympy/printing/latex.py
@@ -4789,8 +4728,7 @@ sympy__sympy-19637,path,sympy/integrals/tests
 sympy__sympy-19637,path,sympy/series/tests
 sympy__sympy-19637,path,sympy/testing/pytest.py
 sympy__sympy-19637,path,sympy/conftest.py
-sympy__sympy-19637,path,sympy/simplify/tests/test_simplify.py::test_simplify_expr
-sympy__sympy-19637,path,sympy/core/tests/test_sympify.py
+sympy__sympy-19637,path,sympy/simplify/tests/test_simplify.py
 sympy__sympy-19637,path,sympy/parsing/latex/LaTeX.g4
 sympy__sympy-19637,path,sympy/parsing/latex/_antlr
 sympy__sympy-19637,path,sympy/parsing/autolev/Autolev.g4
@@ -4834,31 +4772,31 @@ sympy__sympy-20916,path,sympy/parsing/latex/_antlr
 sympy__sympy-20916,path,sympy/parsing/autolev/_antlr
 sympy__sympy-20916,path,sympy/parsing/latex/LaTeX.g4
 sympy__sympy-20916,path,sympy/parsing/autolev/Autolev.g4
-sympy__sympy-20916,path,sympy/codegen/tests/test_algorithms.py::test_newtons_method_function__ccode_parameters
-sympy__sympy-20916,path,sympy/codegen/tests/test_fnodes.py::test_size_assumed_shape
-sympy__sympy-20916,path,sympy/core/tests/test_args.py::test_sympy__diffgeom__diffgeom__BaseCovarDerivativeOp
+sympy__sympy-20916,path,sympy/codegen/tests/test_algorithms.py
+sympy__sympy-20916,path,sympy/codegen/tests/test_fnodes.py
+sympy__sympy-20916,path,sympy/core/tests/test_args.py
 sympy__sympy-21612,command,bin/test sympy/core/tests/test_arit.py
 sympy__sympy-21612,command,bin/test sympy/core/tests
 sympy__sympy-21612,command,"python -c ""from sympy import symbols, expand; x = symbols('x'); print(expand((x + 1)**3))"""
 sympy__sympy-21612,path,bin/test
-sympy__sympy-21612,path,sympy/parsing/sympy_parser.py:parse_expr
-sympy__sympy-21612,path,sympy/core/sympify.py:sympify
-sympy__sympy-21612,path,sympy/core/basic.py:Basic
-sympy__sympy-21612,path,sympy/core/expr.py:Expr
-sympy__sympy-21612,path,sympy/core/add.py:Add
-sympy__sympy-21612,path,sympy/core/mul.py:Mul
-sympy__sympy-21612,path,sympy/core/power.py:Pow
-sympy__sympy-21612,path,sympy/core/function.py:expand
+sympy__sympy-21612,path,sympy/parsing/sympy_parser.py
+sympy__sympy-21612,path,sympy/core/sympify.py
+sympy__sympy-21612,path,sympy/core/basic.py
+sympy__sympy-21612,path,sympy/core/expr.py
+sympy__sympy-21612,path,sympy/core/add.py
+sympy__sympy-21612,path,sympy/core/mul.py
+sympy__sympy-21612,path,sympy/core/power.py
+sympy__sympy-21612,path,sympy/core/function.py
 sympy__sympy-21612,path,sympy/functions/elementary
 sympy__sympy-21612,path,sympy/functions/special
 sympy__sympy-21612,path,sympy/polys/polytools.py
 sympy__sympy-21612,path,sympy/polys
-sympy__sympy-21612,path,sympy/simplify/simplify.py:simplify
-sympy__sympy-21612,path,sympy/solvers/solvers.py:solve
-sympy__sympy-21612,path,sympy/matrices/matrices.py:MatrixBase
+sympy__sympy-21612,path,sympy/simplify/simplify.py
+sympy__sympy-21612,path,sympy/solvers/solvers.py
+sympy__sympy-21612,path,sympy/matrices/matrices.py
 sympy__sympy-21612,path,sympy/matrices
 sympy__sympy-21612,path,sympy/printing
-sympy__sympy-21612,path,sympy/printing/codeprinter.py:ccode
+sympy__sympy-21612,path,sympy/printing/codeprinter.py
 sympy__sympy-21612,path,sympy/__init__.py
 sympy__sympy-21612,path,sympy/core/tests/test_arit.py
 sympy__sympy-21612,path,sympy/core/tests/test_basic.py
@@ -4901,7 +4839,6 @@ sympy__sympy-23262,path,sympy/solvers/tests/test_solvers.py
 sympy__sympy-23262,path,sympy/matrices/tests/test_matrices.py
 sympy__sympy-23262,path,sympy/conftest.py
 sympy__sympy-23262,path,sympy/testing/pytest.py
-sympy__sympy-23262,path,sympy/core/tests/test_arit.py::test_arit0
 sympy__sympy-23262,path,sympy/assumptions/ask_generated.py
 sympy__sympy-23262,path,sympy/assumptions/facts.py
 sympy__sympy-23262,path,bin/ask_update.py
@@ -5039,7 +4976,6 @@ sympy__sympy-24562,path,sympy/solvers/tests
 sympy__sympy-24562,path,sympy/solvers/ode/tests
 sympy__sympy-24562,path,sympy/testing/pytest.py
 sympy__sympy-24562,path,sympy/conftest.py
-sympy__sympy-24562,path,sympy/core/tests/test_basic.py::test_structure
 sympy__sympy-24562,path,sympy/core
 sympy__sympy-24562,path,sympy/parsing/latex/_antlr
 sympy__sympy-24562,path,sympy/parsing/latex/LaTeX.g4
@@ -5153,21 +5089,18 @@ valkey-io__valkey-790,command,./runtest --quiet
 valkey-io__valkey-790,command,"tmpdir=$(mktemp -d); trap 'src/valkey-cli -s ""$tmpdir/valkey.sock"" shutdown nosave >/dev/null 2>&1 || true; rm -rf ""$tmpdir""' EXIT; src/valkey-server --port 0 --unixsocket ""$tmpdir/valkey.sock"" --daemonize yes --pidfile ""$tmpdir/valkey.pid"" --logfile ""$tmpdir/server.log"" --dir ""$tmpdir"" --save '' --appendonly no; src/valkey-cli -s ""$tmpdir/valkey.sock"" set guide-key guide-value >/dev/null; src/valkey-cli -s ""$tmpdir/valkey.sock"" get guide-key"
 valkey-io__valkey-790,path,src/Makefile
 valkey-io__valkey-790,path,src/unit
-valkey-io__valkey-790,path,src/networking.c:readQueryFromClient
-valkey-io__valkey-790,path,src/server.c:processCommand
-valkey-io__valkey-790,path,src/server.c:initServer
+valkey-io__valkey-790,path,src/networking.c
+valkey-io__valkey-790,path,src/server.c
 valkey-io__valkey-790,path,src/commands.c
 valkey-io__valkey-790,path,src/commands.def
-valkey-io__valkey-790,path,src/t_string.c:setCommand
-valkey-io__valkey-790,path,src/db.c:setKey
+valkey-io__valkey-790,path,src/t_string.c
+valkey-io__valkey-790,path,src/db.c
 valkey-io__valkey-790,path,src/object.c
 valkey-io__valkey-790,path,src/rdb.c
 valkey-io__valkey-790,path,src/aof.c
 valkey-io__valkey-790,path,src/replication.c
 valkey-io__valkey-790,path,src/expire.c
 valkey-io__valkey-790,path,src/ae.c
-valkey-io__valkey-790,path,src/server.c
-valkey-io__valkey-790,path,src/networking.c
 valkey-io__valkey-790,path,src/ae_epoll.c
 valkey-io__valkey-790,path,src/ae_kqueue.c
 valkey-io__valkey-790,path,src/ae_evport.c
@@ -5193,9 +5126,8 @@ valkey-io__valkey-928,command,./src/valkey-unit-tests --single test_crc64.c
 valkey-io__valkey-928,command,./runtest --baseport 45000
 valkey-io__valkey-928,command,./runtest --single unit/bitops
 valkey-io__valkey-928,path,src/valkey-unit-tests
-valkey-io__valkey-928,path,src/networking.c:readQueryFromClient
-valkey-io__valkey-928,path,src/server.c:processCommand
-valkey-io__valkey-928,path,src/server.c:call
+valkey-io__valkey-928,path,src/networking.c
+valkey-io__valkey-928,path,src/server.c
 valkey-io__valkey-928,path,src/server.h
 valkey-io__valkey-928,path,src/t_string.c
 valkey-io__valkey-928,path,src/t_list.c
@@ -5211,7 +5143,6 @@ valkey-io__valkey-928,path,src/aof.c
 valkey-io__valkey-928,path,src/rdb.c
 valkey-io__valkey-928,path,src/commands.def
 valkey-io__valkey-928,path,src/commands.c
-valkey-io__valkey-928,path,src/server.c:initServer
 valkey-io__valkey-928,path,src/ae.c
 valkey-io__valkey-928,path,src/ae_epoll.c
 valkey-io__valkey-928,path,src/ae_kqueue.c
