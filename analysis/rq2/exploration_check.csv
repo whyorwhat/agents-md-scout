@@ -1,0 +1,101 @@
+instance_id,condition,run,step,exploration,correct,command
+prometheus__prometheus-10720,no_agents_md,1,21,1,,"sed -n '129,145p' /testbed/promql/parser/functions.go"
+sympy__sympy-21612,no_agents_md,1,10,0,,"cd /testbed && python3 -c ""from sympy.parsing.latex import parse_latex; print(parse_latex('\\\\frac{\\\\frac{a^3+b}{c}}{\\\\frac{1}{c^2}}'))"""
+gohugoio__hugo-12343,agents_md,1,45,1,,"sed -n '370,395p' /testbed/common/paths/path.go"
+hashicorp__terraform-34900,agents_md,3,48,1,,"sed -n '60,95p' /testbed/internal/configs/configschema/marks.go"
+sphinx-doc__sphinx-9230,no_agents_md,2,13,0,,"cat > /tmp/fix.py << 'EOF' \n import re \n  \n def _split_type_arg(fieldarg: str): \n     """"""Split the type and argument name from a field argument string. \n      \n     Handles types with parentheses (e.g., dict(str, str)) and brackets \n     (e.g., List[str]). \n      \n     :param fieldarg: The field argument string (e.g., ""dict(str, str) opc_meta"") \n     :return: Tuple of (type, name) or (None, None) if no space found ou"
+micropython__micropython-12158,no_agents_md,2,6,1,,"grep -n ""mp_thread_start\|mp_thread_set_state\|thread_entry"" /testbed/py/modthread.c"
+sphinx-doc__sphinx-8593,no_agents_md,1,27,0,,"cat > /tmp/fix2.py << 'EOF' \n # Read the file \n with open('/testbed/sphinx/ext/autodoc/__init__.py', 'r') as f: \n     content = f.read() \n  \n # Find and replace the fix code \n old_code = '''            if isprivate and (namespace, membername) in attr_docs: \n                 # Check for :meta public: in variable docstring \n                 docstring = '\\n'.join(attr_docs[(namespace, membername)]) \n                 "
+sphinx-doc__sphinx-9673,agents_md,3,62,0,,"cd /testbed/test_reproduce && python -c "" \n from sphinx.ext.napoleon import Config \n from sphinx.ext.napoleon.docstring import GoogleDocstring \n  \n config = Config(napoleon_use_param=True, napoleon_use_rtype=True) \n docstring = ''' \n Description. \n  \n Parameters: \n     param1 (str): First parameter. \n     param2 (str): Second parameter. \n  \n Returns: \n     str: The returned value. \n ''' \n  \n gd = GoogleDocstring(docstring, confi"
+hashicorp__terraform-35543,no_agents_md,2,31,1,,"sed -n '378,500p' /testbed/internal/terraform/node_resource_plan.go"
+gin-gonic__gin-1957,no_agents_md,1,28,1,,"grep -n ""ShouldBindYAML\|ShouldBindUri"" /testbed/context.go | head -10"
+hashicorp__terraform-35611,no_agents_md,3,2,1,,"grep -r ""removed"" /testbed --include=""*.go"" -l | head -30"
+caddyserver__caddy-5995,agents_md,3,67,0,,cd /testbed && go run /tmp/test_pr_format.go
+redis__redis-9733,no_agents_md,2,1,1,,"find /testbed -type f -name ""*.py"" | head -50"
+fmtlib__fmt-3863,agents_md,2,56,1,,"sed -n '2806,2840p' /testbed/include/fmt/base.h"
+redis__redis-10068,agents_md,3,5,1,,"grep -n ""streamCompareID\|streamID"" /testbed/src/t_stream.c | head -50"
+fmtlib__fmt-3901,agents_md,2,12,1,,"sed -n '4114,4145p' /testbed/include/fmt/format.h"
+sympy__sympy-15875,agents_md,1,38,1,,"cd /testbed && sed -n '1788,1850p' sympy/core/tests/test_arit.py"
+sphinx-doc__sphinx-9258,no_agents_md,3,30,1,,cat /testbed/sphinx/testing/fixtures.py
+gin-gonic__gin-4003,agents_md,3,12,0,,cd /testbed/tmp && go run reproduce.go 2>&1
+valkey-io__valkey-928,no_agents_md,2,63,0,,sed -i 's/if (is_write_command && !checkGoodReplicasStatus()) {/if (is_write_command \&\& c->cmd->proc != migrateCommand \&\& !checkGoodReplicasStatus()) {/' /testbed/src/server.c
+prometheus__prometheus-9248,no_agents_md,3,40,1,,git branch -a
+gohugoio__hugo-12343,agents_md,2,51,1,,"sed -n '50,90p' /testbed/common/paths/url.go"
+sympy__sympy-18698,agents_md,3,14,1,,"sed -n '5877,5900p' /testbed/sympy/polys/polytools.py"
+sympy__sympy-21612,agents_md,1,10,1,,ls -la /testbed/sympy/parsing/latex/_antlr/
+redis__redis-13115,agents_md,1,9,1,,"sed -n '797,890p' /testbed/src/script_lua.c"
+caddyserver__caddy-6345,no_agents_md,1,64,1,,"cd /testbed && grep -n ""case \""on_demand\"":"" /tmp/builtins_new.go"
+gohugoio__hugo-12562,no_agents_md,2,46,1,,"sed -n '93,120p' /testbed/hugolib/page.go"
+django__django-16950,no_agents_md,3,44,1,,"cd /testbed && git log --oneline --all -S ""auto-generated key"" -- django/forms/models.py | head -5"
+sympy__sympy-24443,agents_md,1,13,0,,"cd /testbed && python -c "" \n from sympy.combinatorics import * \n from sympy.combinatorics.free_groups import free_group \n  \n D3 = DihedralGroup(3) \n p = D3.presentation() \n pres_gens = p.generators \n  \n r2 = p.relators[2]  # x_1*x_0*x_1**-1*x_0 \n  \n # Test fix: handle inverse case \n for i in range(len(r2)): \n     ri = r2[i] \n     print(f'r2[{i}] = {ri}') \n     if ri in pres_gens: \n         s = D3.generators[pres_gens.index(ri)"
+fmtlib__fmt-3729,no_agents_md,1,10,1,,"sed -n '19,70p' /testbed/test/std-test.cc"
+caddyserver__caddy-6051,no_agents_md,2,34,0,,cd /testbed && go test -v ./caddyconfig/caddyfile/... -run TestHeredocWithBlankLine 2>&1
+valkey-io__valkey-1499,agents_md,3,20,1,,"grep -n ""void call\|call("" /testbed/src/server.c | head -30"
+redis__redis-13338,no_agents_md,3,71,1,,"cd /testbed && sed -n '1400,1435p' src/t_stream.c"
+sympy__sympy-20916,agents_md,2,58,0,,"cd /testbed && python3 -c "" \n from sympy import Symbol \n from sympy.printing.pretty import pretty \n from sympy.printing.pretty.pretty_symbology import pretty_use_unicode, sub \n pretty_use_unicode(True) \n  \n # Check if 'j' subscript is available \n print('Is j in sub?', 'j' in sub) \n  \n # Test with j as subscript \n test_cases = [ \n     'F_j',      # Latin letter j as subscript \n     'j_0',      # j with subscript 0 \n ] \n  \n for "
+django__django-14404,no_agents_md,3,34,0,,cd /testbed/tests && python runtests.py admin_views.tests.AdminSiteFinalCatchAllPatternTests -v 2 2>&1 | tail -50
+hashicorp__terraform-35543,no_agents_md,2,58,1,,"find /testbed/internal/terraform -name ""*import*"" -type d"
+django__django-13297,no_agents_md,2,43,1,,cd /testbed && git diff django/views/generic/base.py
+sympy__sympy-14711,no_agents_md,2,13,1,,"cd /testbed && sed -n '58,80p' /testbed/sympy/physics/vector/vector.py"
+hashicorp__terraform-35611,agents_md,3,2,1,,ls -la /testbed
+prometheus__prometheus-10720,agents_md,1,24,0,,cd /testbed && go build ./promql/...
+django__django-13297,no_agents_md,3,50,1,,"cat /testbed/django/db/backends/sqlite3/operations.py | sed -n '110,145p'"
+django__django-13297,agents_md,1,34,0,,cd /testbed && python tests/runtests.py generic_views.test_base.DeprecationTests 2>&1
+sympy__sympy-14248,agents_md,1,46,0,,"cat > /tmp/patch_pretty2.py << 'EOF' \n # Read the original file \n with open('/testbed/sympy/printing/pretty/pretty.py', 'r') as f: \n     content = f.read() \n  \n old_method = '''    def _print_MatMul(self, expr): \n         from sympy import Add, MatAdd, HadamardProduct \n         from sympy.matrices.expressions.matmul import MatMul \n  \n         c, e = expr.as_coeff_Mul() \n         if c < 0: \n             sign = prettyFor"
+redis__redis-13338,no_agents_md,1,17,1,,head -200 /testbed/src/t_stream.c
+sympy__sympy-13878,no_agents_md,3,56,0,,"timeout 10 python -c ""from sympy import S; from sympy.stats import *; print('StudentT:', cdf(StudentT('x', 10))(2))"" 2>&1 | tail -1"
+caddyserver__caddy-4943,agents_md,1,14,1,,cat /testbed/modules/logging/filters_test.go
+sphinx-doc__sphinx-10466,no_agents_md,3,17,0,,python /testbed/test_duplicate_locations.py
+prometheus__prometheus-15142,no_agents_md,2,6,1,,"sed -n '660,680p' /testbed/tsdb/head_append.go"
+django__django-12325,no_agents_md,1,14,1,,"sed -n '190,250p' /testbed/django/db/models/base.py"
+fmtlib__fmt-3750,agents_md,3,3,1,,"grep -n ""local"" /testbed/include/fmt/format.h | head -40"
+caddyserver__caddy-5870,no_agents_md,1,44,0,,cat /testbed/admin.go | head -1206 > /tmp/admin_part1.go
+prometheus__prometheus-11859,agents_md,1,30,1,,"grep -n ""^// LastChunkSnapshot returns\|^// DeleteChunkSnapshots deletes\|^func LastChunkSnapshot\|^func DeleteChunkSnapshots\|^// loadChunkSnapshot"" /testbed/tsdb/head_wal.go"
+sphinx-doc__sphinx-9258,agents_md,2,56,0,,cd /testbed && git stash && python << 'EOF' \n import tempfile \n from pathlib import Path \n from sphinx.application import Sphinx \n from sphinx.addnodes import pending_xref \n  \n with tempfile.TemporaryDirectory() as tmp: \n     src = Path(tmp) / 'src' \n     out = Path(tmp) / 'html' \n     doctrees = Path(tmp) / 'doctrees' \n     src.mkdir() \n      \n     # Copy the test files \n     import shutil \n     test_root = Path('/testbed/t
+fmtlib__fmt-3729,no_agents_md,3,33,0,,"cat > /testbed/test_path2.cpp << 'EOF' \n #include <iostream> \n #include <fmt/std.h> \n #include <filesystem> \n  \n int main() { \n     // Test with different paths \n     std::filesystem::path p1(""/usr/bin""); \n     std::filesystem::path p2(""foo/bar.txt""); \n     std::filesystem::path p3(""foo\""bar"");  // Path with special char \n     std::filesystem::path p4("""");  // Empty path \n      \n     std::cout << ""=== Path 1: /usr/bin =="
+caddyserver__caddy-6350,agents_md,3,8,1,,"sed -n '1390,1450p' /testbed/modules/caddyhttp/matchers.go"
+fmtlib__fmt-2317,agents_md,3,10,1,,"sed -n '2080,2120p' /testbed/include/fmt/core.h"
+gin-gonic__gin-3227,agents_md,2,30,1,,"grep -n ""fixTrailingSlash"" /testbed/tree.go"
+caddyserver__caddy-6350,no_agents_md,3,19,1,,"grep -n ""isNextOnNewLine"" /testbed/caddyconfig/caddyfile/dispenser.go"
+django__django-14725,no_agents_md,2,31,1,,"sed -n '136,170p' /testbed/django/forms/formsets.py"
+sympy__sympy-13647,agents_md,1,8,1,,"cd /testbed && sed -n '265,310p' sympy/matrices/sparse.py"
+sphinx-doc__sphinx-8548,agents_md,1,23,1,,"grep -n ""self.parent"" /testbed/sphinx/ext/autodoc/__init__.py | head -20"
+caddyserver__caddy-4774,no_agents_md,1,13,1,,"grep -rn ""default_bind"" /testbed --include=""*.go"""
+sphinx-doc__sphinx-8548,no_agents_md,2,10,1,,"sed -n '180,220p' /testbed/sphinx/pycode/__init__.py"
+nlohmann__json-4237,no_agents_md,2,19,1,,"sed -n '317,335p' /testbed/include/nlohmann/detail/conversions/to_json.hpp"
+caddyserver__caddy-5761,agents_md,2,31,1,,"grep -n ""alpha-numeric characters, dashes and underscores"" /testbed/caddyconfig/caddyfile/lexer_test.go"
+sphinx-doc__sphinx-9602,agents_md,3,46,0,,echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT && cat patch.txt
+django__django-14053,no_agents_md,3,26,1,,"find /testbed -type f -name ""*.py"" -path ""*staticfiles*"" | xargs grep -l ""collectstatic"" 2>/dev/null | head -5"
+sphinx-doc__sphinx-10466,agents_md,3,14,0,,cd /testbed && git diff sphinx/builders/gettext.py > patch.txt && cat patch.txt
+django__django-14725,agents_md,2,13,1,,"find /testbed -name ""*.py"" -path ""*/tests/*"" | xargs grep -l ""modelformset_factory\|BaseModelFormSet"" | head -5"
+django__django-13128,no_agents_md,3,12,1,,"sed -n '1045,1060p' /testbed/django/db/models/expressions.py"
+django__django-11099,no_agents_md,1,11,1,,cat /testbed/tests/auth_tests/test_validators.py
+caddyserver__caddy-6115,no_agents_md,3,4,1,,"grep -n ""CookieHashSelection"" /testbed/modules/caddyhttp/reverseproxy/selectionpolicies.go | head -20"
+sympy__sympy-19346,agents_md,2,31,0,,"cd /testbed && python -c "" \n from sympy import srepr, Symbol, Integer \n from sympy.abc import x, y \n  \n # All test cases \n tests = [ \n     # Basic types \n     ([x, y], '[Symbol(\""x\""), Symbol(\""y\"")]'), \n     ((x, y), '(Symbol(\""x\""), Symbol(\""y\""))'), \n      \n     # Set \n     ({x, y}, None),  # Order can vary \n     (set(), 'set()'), \n      \n     # Dict \n     ({x: y}, '{Symbol(\""x\""): Symbol(\""y\"")}'), \n     ({}, '{}'), \n      \n    "
+redis__redis-10095,no_agents_md,3,6,1,,"sed -n '489,540p' /testbed/src/t_list.c"
+django__django-13121,no_agents_md,3,73,0,,"cd /testbed && python3 << 'EOF' \n # Test how MySQL returns duration values \n # MySQL uses INTERVAL X MICROSECOND format \n # When you add two intervals, MySQL returns the result as seconds \n  \n # For example: \n # SELECT INTERVAL 3600000000 MICROSECOND + INTERVAL 86400000000 MICROSECOND \n # Returns: 90000.000000 (which is 25 hours in seconds) \n  \n # Let's verify that parse_duration handles this correctly \n from django."
+jqlang__jq-2681,no_agents_md,3,9,1,,"cd /testbed && grep -n ""as '\$"" src/parser.y"
+redis__redis-12472,agents_md,3,50,1,,"grep -n ""CONFIG.*Subcommands\|CONFIG_Get\|CONFIG_Set\|CONFIG_Help"" /testbed/src/commands.def | head -10"
+django__django-14053,no_agents_md,2,39,0,,"cat > /testbed/repro/test_final.py << 'EOF' \n """""" \n Final comprehensive test to verify the fix for the duplicate yield issue. \n This test verifies that: \n 1. Files that don't need adjustment are only yielded once \n 2. Files that change due to reference resolution are yielded with different hashes \n 3. No file is yielded multiple times with the same hash \n """""" \n import os \n import sys \n import tempfile \n import shutil \n  \n "
+sympy__sympy-13878,agents_md,1,13,1,,"sed -n '1032,1100p' /testbed/sympy/stats/crv_types.py"
+nlohmann__json-4237,no_agents_md,3,5,1,,"sed -n '280,320p' /testbed/include/nlohmann/detail/conversions/to_json.hpp"
+prometheus__prometheus-10633,no_agents_md,1,17,0,,cd /testbed && go test ./discovery/puppetdb/... -v
+valkey-io__valkey-1499,agents_md,3,75,0,,cd /testbed && git checkout src/db.c
+gohugoio__hugo-12204,no_agents_md,3,14,0,,"cat > /testbed/test_image_attrs.go << 'EOF' \n package main \n  \n import ( \n 	""strings"" \n 	""testing"" \n  \n 	""github.com/gohugoio/hugo/hugolib"" \n ) \n  \n func TestImageBlockAttribute(t *testing.T) { \n 	t.Parallel() \n  \n 	files := ` \n -- config.toml -- \n disableKinds = ['page','rss','section','sitemap','taxonomy','term'] \n  \n [markup.goldmark.parser] \n wrapStandAloneImageWithinParagraph = false \n  \n [markup.goldmark.parser.attribute] \n block = "
+fmtlib__fmt-3248,agents_md,3,28,0,,"c++ -std=c++11 -I/testbed/include -x c++ - -x none /tmp/fmt-agent-build/libfmt.a -o /tmp/test_width << 'EOF' \n #include <fmt/format.h> \n #include <iostream> \n  \n int main() { \n     std::string result = fmt::format(""{:>06.0f}"", 0.00884311); \n     std::cout << ""Result: '"" << result << ""'"" << std::endl; \n     std::cout << ""Length: "" << result.size() << std::endl; \n     return 0; \n } \n EOF \n /tmp/test_width"
+redis__redis-9733,agents_md,3,23,0,,sed -i '1699s/return result->numkeys;/return result->numkeys > 0 ? result->numkeys : 1;/' /testbed/src/db.c
+sphinx-doc__sphinx-11510,agents_md,2,39,0,,"cat > /tmp/include_override.py << 'EOF' \n from __future__ import annotations \n  \n import re \n from pathlib import Path \n from typing import TYPE_CHECKING, Any \n  \n from docutils import io, nodes, statemachine, utils \n from docutils.parsers.rst import directives \n from docutils.parsers.rst.directives.body import CodeBlock, NumberLines \n from docutils.parsers.rst.directives.misc import Include as BaseInclude \n from docut"
+sphinx-doc__sphinx-9229,agents_md,2,74,1,,"sed -n '587,640p' /testbed/sphinx/ext/autodoc/__init__.py"
+sphinx-doc__sphinx-8548,agents_md,2,50,1,,"grep -n ""def getdoc"" /testbed/sphinx/ext/autodoc/__init__.py | head -10"
+fmtlib__fmt-3863,agents_md,1,19,1,,"sed -n '230,270p' /testbed/include/fmt/ranges.h"
+sphinx-doc__sphinx-11510,no_agents_md,3,50,1,,"grep -rn ""literalinclude"" /testbed/sphinx --include=""*.py"" | head -20"
+hashicorp__terraform-35543,agents_md,3,49,1,,"sed -n '479,530p' /testbed/internal/terraform/node_resource_validate.go"
+hashicorp__terraform-35543,no_agents_md,2,26,1,,cat /testbed/internal/terraform/node_resource_validate.go | head -100
+redis__redis-10764,agents_md,1,43,0,,rm -f /testbed/test_fix.sh /tmp/test_*.sh /tmp/bzmpop_result.txt /tmp/bzpopmin_result.txt /tmp/bzpopmax_result.txt /tmp/redis_*.log
+sphinx-doc__sphinx-9698,agents_md,1,3,1,,"grep -n ""property\|index\|method"" /testbed/sphinx/domains/python.py | head -50"
+fmtlib__fmt-1683,agents_md,2,2,1,,cat /testbed/include/fmt/printf.h
+gohugoio__hugo-12579,agents_md,2,1,1,,"find /testbed -type f -name ""*.go"" | head -20"
+gohugoio__hugo-12171,agents_md,1,59,0,,"cd /testbed && cat > /tmp/verify_fix_test.go << 'EOF' \n package hugolib \n  \n import ( \n 	""testing"" \n ) \n  \n func TestPageCollectionWithSimilarSectionNames(t *testing.T) { \n 	t.Parallel() \n  \n 	files := ` \n -- config.toml -- \n disableKinds = ['rss','sitemap','taxonomy','term'] \n -- layouts/_default/list.html -- \n __|{{ range .Pages }}{{ .Title }}|{{ end }}__ \n -- layouts/_default/single.html -- \n {{ .Title }}| \n -- content/s1/_inde"
+sphinx-doc__sphinx-8548,agents_md,1,10,1,,"grep -n ""attr_docs"" /testbed/sphinx/pycode/__init__.py | head -20"
+caddyserver__caddy-6115,no_agents_md,3,24,0,,cd /testbed && go test -v ./modules/caddyhttp/reverseproxy/... 2>&1 | tail -100
+redis__redis-10068,no_agents_md,1,27,1,,"grep -n ""stream_node_max_entries"" /testbed/src/server.c | head -20"
