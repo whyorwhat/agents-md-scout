@@ -14,8 +14,8 @@ Each execution gets a class, from its exit code and its output (rules below, not
 - timeout: the command did not finish within the solver's time limit for a command (60 s)
 - not_run: the output says the command could not start or could not do its job: a missing program or file, no make
   rule, a failed `configure`, a file the test harness cannot create, the generator's folder /work/repo
-- ran: exit code 0 and no error on the last line of the output (the rule of analysis/qualitative/flipped_runs.py,
-  without the false positives `without errors`, `0 failed`)
+- ran: exit code 0 and no error on the last line of the output (`error`, `fail`, `Traceback`, `not found`, `No such
+  file`, `No rule to make`, `cannot`, `usage:`; not `without errors`, `0 failed`)
 - tests_fail: otherwise, if the output has the summary of a test runner (unittest/Django, pytest, go test, ctest,
   Sympy's bin/test, Redis's runtest, MicroPython's run-tests.py, automake): the runner ran and tests failed
 - error: any other failure: a build error, a traceback, a wrong argument. It may come from the command or from what the
@@ -46,16 +46,15 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "rq2"))
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "qualitative"))
 from extract_exploration import RUNS, SUMMARY  # noqa: E402
 from extract_file_use import FILES, command_pattern, listed_commands, normalize  # noqa: E402
-from flipped_runs import ERROR, last_line  # noqa: E402
 
 OUT = Path("analysis/rq3/command_executions.csv")
 OUTCOMES = Path("analysis/rq3/command_outcomes.csv")
 TAIL_LINES = 5
 CLASSES = ("ran", "tests_fail", "not_run", "timeout", "error")
 
+ERROR = re.compile(r"(?i)error|fail|traceback|not found|no such file|no rule to make|cannot|usage:")
 NO_ERROR = re.compile(r"(?i)without errors|\b0 (failed|failures|errors?)\b")
 TIMEOUT = re.compile(r"timed out after \d+ seconds")
 NOT_RUN = re.compile(r"command not found|No rule to make target|configure: error|can't open file|"
@@ -76,6 +75,12 @@ def output_text(content):
     """The output of a command (its tail, if the output was cut)."""
     m = re.search(r"<output_tail>(.*?)</output_tail>", content, re.S) or re.search(r"<output>(.*?)</output>", content, re.S)
     return m.group(1) if m else ""
+
+
+def last_line(content):
+    """The last non-empty line of a command's output."""
+    lines = [line.strip() for line in output_text(content).splitlines() if line.strip()]
+    return lines[-1][:200] if lines else ""
 
 
 def output_tail(content, n=TAIL_LINES):
