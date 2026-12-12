@@ -1,6 +1,6 @@
 # Qualitative analysis: issues whose result changes with the file
 
-The qualitative analysis ([TODO.md](../../TODO.md), [IDEA.md](../../docs/IDEA.md) "Analysis") looks in detail at the issues whose result changes with the file: those solved only with it and those solved only without it. This report:
+The qualitative analysis ([IDEA.md](../../docs/IDEA.md) "Analysis") looks in detail at the issues whose result changes with the file: those solved only with it and those solved only without it. This report:
 - lists them (§3);
 - gathers, for each of their runs, what RQ2 and RQ3 already measure, among them the outcome of the commands of the file that the agent runs (§4).
 
@@ -12,6 +12,9 @@ The aim of §4 is to show which trajectories to open and where to look in them. 
 - **An issue is solved in a condition** if at least one of its 3 runs is solved.
 - **Gained:** never solved without the file, solved at least once with it.
 - **Lost:** solved at least once without the file, never with it.
+- **Gained and lost, against helped and hurt of RQ3** ([rq3/report.md](../rq3/report.md) §4.3). RQ3 groups the issues by any difference in the solved runs out of 3: **helped**, more solved runs with the file (21 issues); **hurt**, fewer (24). Gained and lost are their subsets in which the issue goes from never solved to solved at least once, or the reverse: every gained issue is helped, every lost issue is hurt. The other 12 helped issues go from 1 to 2 or from 2 to 3 solved runs (6 each); the other 13 hurt issues from 3 to 2 (10), from 3 to 1 (2) or from 2 to 1 (1). The two definitions serve two purposes:
+  - RQ3 compares the features of the files of two groups with a test, so it wants as many issues as possible in each group;
+  - the qualitative analysis follows the schema of [IDEA.md](../../docs/IDEA.md) "Analysis": an issue whose result goes from 0 (not solved without the file) to 1 (solved with it), and the reverse. It looks for the cases where the file makes the difference between solving the issue and not solving it at all, and keeps them few enough to read their trajectories. The issues that are helped or hurt but not gained or lost are solved in both conditions, so a difference of one run there says less about the file.
 - **An execution of a command of the file** and **its class** are those of RQ3 ([rq3/report.md](../rq3/report.md) §4.1, [command_executions.csv](../rq3/command_executions.csv)): a command of the agent that contains a command listed in the issue's file, as in RQ2, also in the runs without the file, with the same issue's file. Each execution is one of:
   - `ran`: exit code 0 and no error on the last line of the output;
   - `tests_fail`: the test runner ran and reported failing tests;
@@ -135,4 +138,4 @@ What the table suggests to look for:
 - Read the generated file and the trajectories of these issues, starting from:
   - the 6 issues that change by two runs (§3);
   - the cases of §4: `jq-2681`, the candidates for guidance, and the lost runs that stop at the step limit.
-- As in [TODO.md](../../TODO.md), note when the file guides the agent to the right file. When the agent runs a command listed in AGENTS.md that does not work is already measured (§4): only in `jq-2681`.
+- Note when the file guides the agent to the right file ([IDEA.md](../../docs/IDEA.md) "Analysis": whether agents "open the listed files/folders"). When the agent runs a command listed in AGENTS.md that does not work is already measured (§4): only in `jq-2681`.

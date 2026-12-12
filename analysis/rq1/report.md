@@ -4,7 +4,7 @@ RQ1 ([IDEA.md](../../docs/IDEA.md)): does a generated AGENTS.md change the share
 
 The analysis reuses the methods of Lecture 07 ([evaluation_lecture.md](../../evaluation_lecture.md)): pass@1, GEE, and logistic and linear mixed-effects models, with the small adjustments listed in §2.3. The results in §4 come from the scripts in this folder (§3); the counts in §1–2 and the parts marked *(check)* were computed once from the same data, outside the scripts.
 
-Not covered here: RQ2 (steps, exploration, use of the file: [rq2/report.md](../rq2/report.md)), RQ3 (accuracy of the files) and the qualitative analysis of the trajectories ([TODO.md](../../TODO.md)).
+Not covered here: RQ2 (steps, exploration, use of the file: [rq2/report.md](../rq2/report.md)), RQ3 (accuracy of the files: [rq3/report.md](../rq3/report.md)) and the qualitative analysis of the trajectories ([qualitative/report.md](../qualitative/report.md)).
 
 ## 1. Data
 
