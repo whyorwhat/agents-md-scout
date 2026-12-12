@@ -61,6 +61,39 @@ The GEE groups the 6 runs of an issue (`id = task_id`, exchangeable correlation,
 7. **`lmerTest`.** `lmer` alone prints no p-values for the fixed effects; `lmerTest` fits the same model and adds them (Satterthwaite's degrees of freedom).
 8. **pass@k with k > 1 is not used.** pass@3 would only be "solved at least once" (84/134 without the file, 82/134 with it): one value per condition, with no SD. Its unbiased estimator for k < n is not part of the lecture, and pass@1 is the realistic setup (slide 8).
 
+### 2.4 Design choice: the file is offered, not loaded
+
+**What the condition is.** The condition `agents_md` does not give the agent the file in its context. It puts the file in the repository and asks the agent to read it:
+- [solve_issues.py](../../solver/solve_issues.py) copies the issue's file to `/testbed/AGENTS.md`;
+- it changes one line of mini-swe-agent's prompt: the first step of the recommended workflow becomes "Read /testbed/AGENTS.md, which describes this repository: how to build it and run its tests, where the code and the tests of each behavior are, and pitfalls. Then analyze the codebase…".
+
+**Why.** mini-swe-agent, like other bash-only agents, has no mechanism of its own to load an instruction file. The design follows [IDEA.md](../../docs/IDEA.md): "The file will be placed in the repository root and mentioned in the agent's prompt". It asks two questions in order:
+1. Does a bash-only agent, told that the file exists, open it?
+2. If it does, does it use what it reads (RQ2)?
+
+Giving every run the file in its context would answer neither. The prompt asks the agent to read the file first, so the share of runs that open it measures whether the agent follows that instruction. Half of them do: 200 of 402 (Python 39%, Go 46%, C/C++ 67%; [rq2/report.md](../rq2/report.md) §4.4).
+
+**What RQ1 estimates.** RQ1 estimates the effect of offering the file in this way (an intention-to-treat estimate), prompt line included: what happens when a repository has an AGENTS.md and the prompt points to it. [Evaluating AGENTS.md](https://arxiv.org/abs/2602.11988) answers another question. There, Claude Code, Codex and Qwen Code get the file through their own mechanism: "the context file is fed into their context, either by writing it to AGENTS.md for Codex and Qwen Code, or to CLAUDE.md for Claude Code". Every run has it in context. The two studies complement each other. This study changes both the language and the way the file reaches the agent, so the comparison with that study (§5) is about the direction of the effect, not its size.
+
+**A complementary condition.** Putting the file's text in the agent's first message would give every run the file in context, as in that study. It takes a few lines in `solve_issues.py`: a block in `instance_template`, filled with the file through `agent.run(task, agents_md=...)`. Pasting the text into the template itself would not work, because 13 files contain `{{` or `{%`, which the template engine would read as its own syntax. The condition would add the file's 380–658 words to every model call and would need 402 more runs, as many as one condition. Its difference from `agents_md` would separate the effect of the file's content from the effect of offering it.
+
+**What the dilution implies.**
+- **Dilution shrinks an effect but does not cancel it.** Suppose the file acts only on the runs that read it. Then its effect on those runs is about the effect of offering it divided by the share that reads it (0.50). On all the issues, pass@1 changes by −1.2 points (0.500 → 0.488). The 95% CI of the GEE's OR, exp(−0.050 ± 1.96 × 0.083) = [0.81, 1.12], is about −5.3 to +2.8 points at a base rate of 0.5, so about −11 to +6 points on the runs that read the file. A gain of 10 points or more on those runs is unlikely; a moderate effect in either direction cannot be excluded.
+- **The same dilution did not hide the effects on behavior:** running the tests (OR 2.09) and the commands of the file (OR 3.39), [rq2/report.md](../rq2/report.md) §4.3 and §4.5, and +13% input tokens in Python (§4.4).
+
+**The runs that read the file** *(check)*. The table gives the pass@1 of the runs with the file, by whether they read it, against the run without the file of the same issue and the same run number:
+
+| | Runs that read it | Read: with the file | Read: same runs without | Not read: with the file | Not read: same runs without |
+|---|---:|---:|---:|---:|---:|
+| All | 200 of 402 | 0.400 | 0.415 | 0.574 | 0.584 |
+| Python | 58 of 150 | 0.466 | 0.534 | 0.609 | 0.685 |
+| Go | 58 of 126 | 0.276 | 0.241 | 0.426 | 0.412 |
+| C/C++ | 84 of 126 | 0.440 | 0.452 | 0.738 | 0.643 |
+
+- **The two groups cannot be compared with each other.** The runs that read the file are on harder issues (0.415 against 0.584 without the file): the agent opens the file more often when the issue is hard. Each group can only be compared with its own baseline. Even that is descriptive: within an issue, a run that reads the file may differ from one that does not.
+- **There is no sign that the effect is concentrated in the runs that read the file.** The differences from the baseline are small and go both ways: −1.5 and −1.0 points overall, +3.5 and +1.4 in Go, −1.2 and +9.5 in C/C++.
+- **In Python, the drop is as large in the runs that never read the file** (−7.6 points) as in those that read it (−6.8). So the Python result (§4.3) does not come from the content of the file. It may come from the prompt line, from the file being in the repository (e.g. in the output of `ls` or `grep -r`), or from chance (p = 0.071 in the GEE on Python). It does not come from the patches: none of the 402 patches with the file adds or changes AGENTS.md.
+
 ## 3. Scripts and how to run them
 
 Run every script from the repository root, e.g. `Rscript analysis/rq1/gee.R`. R 4.6.2, packages `readr`, `dplyr`, `geepack`, `lme4`, `lmerTest`.
@@ -171,11 +204,13 @@ The generator (mini-swe-agent with `openai/gpt-6-luna`) has a price, recorded in
 1. **Share of solved issues.** On all 134 issues the generated AGENTS.md does not change the probability of solving an issue (GEE: OR 0.95, p = 0.547).
 2. **By language.** The effect goes in opposite directions: lower in Python, slightly higher in Go and C/C++. Only the Python effect in the mixed model reaches significance (p = 0.034; p = 0.071 in the GEE on Python), and the difference between languages does not (p = 0.052 and 0.063).
 3. **Cost.** On all the issues the file does not significantly change the tokens (+2.5% in, +5.3% out). In Python it adds 13% of input tokens (p = 0.001), in Go and C/C++ it does not, and this difference between languages is significant.
-4. **Together.** In Python the file costs more tokens and goes with fewer solved issues, as the [Evaluating AGENTS.md](https://arxiv.org/abs/2602.11988) study found on Python; in Go and C/C++ it costs the same and goes with slightly more solved issues, without enough evidence to confirm it.
-5. Generating a file costs about 2 cents.
+4. **Together.** In Python the file costs more tokens and goes with fewer solved issues, in the same direction as the [Evaluating AGENTS.md](https://arxiv.org/abs/2602.11988) study on Python; in Go and C/C++ it costs the same and goes with slightly more solved issues, without enough evidence to confirm it.
+5. **By design, what is measured is the effect of offering the file** (§2.4): it is in the repository and the prompt asks to read it, and half of the runs never do. That study gives every run the file in context: the two agree in direction and answer different questions. In Python the drop is as large in the runs that never read the file as in those that read it.
+6. Generating a file costs about 2 cents.
 
 ## 6. Caveats
 
+- **Diluted effects** (§2.4). By design the file is offered, not loaded, and half of the runs never read it. So the effects of offering it are smaller than its effects on the runs that read it. Only their direction can be compared with [Evaluating AGENTS.md](https://arxiv.org/abs/2602.11988), whose agents load the file into their context.
 - **3 runs.** The SDs of pass@1 rest on 3 values each.
 - **Small samples.** 42–50 issues per language, and only 3 Python repositories: a difference between languages may also be a difference between those repositories. The variance between issues is much larger than the effect of the file, so with 134 issues the experiment can detect only large effects.
 - **Many tests.** 3 cost variables × 3 languages, plus the interactions. The Python input-token result (p = 0.001) stays significant even against 0.05 / 9 ≈ 0.0056; results between 0.01 and 0.05 should be read with more caution.
