@@ -14,8 +14,6 @@ each step and writes:
     command names one; 0 if it comes at or after it (empty if AGENTS.md is never read)
   - explore_share: explore_steps / counted_steps, where counted_steps are the steps with a command, without the steps
     that read AGENTS.md, and explore_steps those of them that only explore (read-only commands, see is_exploration)
-- analysis/rq2/exploration_check.csv: 100 commands drawn at random (fixed seed), with their class, to check the
-  classification by hand (column `correct`, to fill in).
 
 A step is a model call, as `steps` in summary.csv: a call that returned no command (mini-swe-agent then adds a
 "Tool call error" message) is a step without a command, and so is the last call of a run that ended with
@@ -25,7 +23,6 @@ Usage, from the repo root: python3 analysis/rq2/extract_exploration.py
 """
 import csv
 import json
-import random
 import re
 import shlex
 from pathlib import Path
@@ -34,7 +31,6 @@ RUNS = Path("data/solver_runs_cluster/Qwen3.6-27B")
 SUMMARY = Path("data/solver_runs_cluster/summary.csv")
 INSTANCES = Path("data/swebench_instances.jsonl")
 OUT = Path("analysis/rq2/exploration.csv")
-CHECK = Path("analysis/rq2/exploration_check.csv")
 SUBMIT = "COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT"
 
 # Commands that only read the repository or the environment. sed, awk, find, xargs and git are read-only only in some
@@ -176,7 +172,7 @@ def main():
         d = json.loads(line)
         patterns[d["instance_id"]] = gold_pattern(gold_files(d["patch"]))
 
-    rows, commands, step_mismatch, unsplit = [], [], 0, 0
+    rows, n_commands, step_mismatch, unsplit = [], 0, 0, 0
     for (condition, run, iid), s in sorted(summary.items()):
         messages = json.loads((RUNS / condition / f"run_{run}" / iid / "trajectory.json").read_text())["messages"]
         step, counted, explore, agents_reads, first_gold = 0, 0, 0, 0, None
@@ -196,8 +192,7 @@ def main():
                 first_gold = step - agents_reads  # the steps that read AGENTS.md are not counted
                 gold_raw = step
             explores = all(is_exploration(c) for c in cmds)
-            for c in cmds:
-                commands.append((iid, condition, run, step, int(is_exploration(c)), c))
+            n_commands += len(cmds)
             if explores and any("AGENTS.md" in c for c in cmds):
                 agents_reads += 1
                 if first_read is None:
@@ -219,14 +214,7 @@ def main():
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
-    sample = random.Random(0).sample(commands, 100)
-    with CHECK.open("w", newline="") as f:
-        w = csv.writer(f)
-        w.writerow(["instance_id", "condition", "run", "step", "exploration", "correct", "command"])
-        for iid, condition, run, step, exploration, c in sample:
-            w.writerow([iid, condition, run, step, exploration, "", c[:400].replace("\n", " \\n ")])
-
-    print(f"{len(rows)} runs, {len(commands)} commands -> {OUT}; 100 commands to check -> {CHECK}")
+    print(f"{len(rows)} runs, {n_commands} commands -> {OUT}")
     print(f"runs whose steps differ from summary.csv: {step_mismatch}; commands that could not be split: {unsplit}")
 
 

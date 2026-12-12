@@ -2,9 +2,9 @@
 
 RQ3 ([IDEA.md](../../docs/IDEA.md)): how accurate are the generated files (working commands, existing paths, repetition of the README), and which file features are linked to solving issues?
 
-The analysis reuses the methods of Lecture 07 ([evaluation_lecture.md](../../evaluation_lecture.md)) as in RQ1 ([rq1/report.md](../rq1/report.md)) and RQ2 ([rq2/report.md](../rq2/report.md)), with the adjustments listed in §2.3. The results in §4 come from the scripts in this folder (§3).
+The analysis reuses the methods of Lecture 07 ([evaluation_lecture.md](../../evaluation_lecture.md)) as in RQ1 ([rq1/report.md](../rq1/report.md)) and RQ2 ([rq2/report.md](../rq2/report.md)), with the adjustments listed in §2.3. The results in §4 come from the scripts in this folder (§3), except the ones marked *(check)*, counted once from the scripts' CSV files.
 
-**Status.** Done: existing paths, repetition of the README, length of the files, and the link between these features and solving the issues. Not measured, for lack of time: whether the listed commands work (checked by hand on a sample only) and the clarity and completeness of the files (an LLM-as-judge in IDEA.md); both are future work (§7).
+**Status.** Done: existing paths, working commands (the commands of the file that the solver runs, from its trajectories), repetition of the README, length of the files, and the link between these features and solving the issues. Not measured: whether the commands that the solver never runs work, and the clarity and completeness of the files (an LLM-as-judge in IDEA.md); both are future work (§7).
 
 ## 1. Data
 
@@ -12,6 +12,7 @@ The analysis reuses the methods of Lecture 07 ([evaluation_lecture.md](../../eva
 - **Repositories.** The clones in `repos/` (one per repository), read at each issue's `base_commit` (field of [data/swebench_instances.jsonl](../../data/swebench_instances.jsonl)) with `git ls-tree` and `git show`: nothing is checked out, and all 134 base commits are in the clones.
 - **Reference patch.** The files changed by the issue's reference fix (field `patch` of [data/swebench_instances.jsonl](../../data/swebench_instances.jsonl)), as in RQ2.
 - **Runs.** [data/solver_runs_cluster/summary.csv](../../data/solver_runs_cluster/summary.csv), one row per run: 134 issues × 2 conditions × 3 runs = 804 runs (details in [rq1/report.md](../rq1/report.md) §1).
+- **Trajectories.** The `trajectory.json` of every run, with the agent's commands and their outputs and exit codes, in the issue's SWE-bench image: the task environment. Nothing is run again.
 
 ## 2. Methods
 
@@ -33,7 +34,7 @@ RQ3 has two parts.
 | | Repetition of the README | `readme_overlap`: share of the file's word 4-grams that are in README and CONTRIBUTING (the 4-gram precision of BLEU); `readme_overlap_other`: the same with the other repositories (chance level); `commands_in_guides`: share of the listed commands in README and CONTRIBUTING | descriptive | 20 (BLEU) |
 | | Length | `words`, `lines` | descriptive | — |
 | | The code map covers the code to change | `lists_gold_file`: a listed path is a file of the reference patch (1/0) | descriptive | — |
-| | Working commands | — | not measured: a sample checked by hand (§6) | — |
+| | Working commands | status of each listed command that the solver runs (works, broken, timeout, unclear), from the outcome of its executions in the trajectories | descriptive | — |
 | B | Features and the effect of the file | `passed` per run, with `model * feature` for `words`, `readme_overlap`, `lists_gold_file` | logistic GEE | 12–14 |
 | | Issues helped vs hurt | `words`, `readme_overlap` of the two groups' files | Wilcoxon test, Cliff's delta | 31–34 |
 | | | `lists_gold_file` of the two groups' files | descriptive | — |
@@ -48,7 +49,7 @@ RQ3 has two parts.
 - **`commands_in_guides`** is the share of the file's listed commands that appear whole in the guides (spaces normalized).
 - **`lists_gold_file`** is 1 if a listed path is a file of the reference patch. The generator did not see the issue, so this says whether its code map happens to cover the code to change.
 - **Helped, hurt, unchanged.** For each issue, the solved runs out of 3 with the file and without it. **Helped**: more solved runs with the file. **Hurt**: fewer. **Unchanged**: the same number.
-- **The features of part B** are `words`, `readme_overlap` and `lists_gold_file`. `path_exists_share` is left out: 115 of the 134 files have all their paths existing, and the paths that do not exist are almost never wrong (§4.1), so there is nothing to relate. The commands were not measured.
+- **The features of part B** are `words`, `readme_overlap` and `lists_gold_file`. `path_exists_share` is left out: 115 of the 134 files have all their paths existing, and the paths that do not exist are almost never wrong (§4.1), so there is nothing to relate. Whether the commands work is left out too: it is known only for the 21% of the commands that the solver runs, and it depends on the runs (which commands the agent runs, and what it has changed before), so it is not a feature of the file fixed before the runs.
 
 ### 2.3 Adjustments to the lecture
 
@@ -71,6 +72,7 @@ Run every script from the repository root. R 4.6.2, packages `readr`, `dplyr`, `
 
 ```
 python3 analysis/rq3/extract_file_features.py
+python3 analysis/rq3/extract_command_outcomes.py
 Rscript analysis/rq3/file_accuracy.R
 Rscript analysis/rq3/gee_features.R
 Rscript analysis/rq3/wilcoxon_features.R
@@ -79,6 +81,7 @@ Rscript analysis/rq3/wilcoxon_features.R
 | Script | Analysis |
 |---|---|
 | [extract_file_features.py](extract_file_features.py) | measures each file against its repository at the base commit (also the length of the guides and the brevity penalty BLEU would apply, not used); writes [file_features.csv](file_features.csv) (one row per issue) and [missing_paths.csv](missing_paths.csv) (the listed paths that do not exist) |
+| [extract_command_outcomes.py](extract_command_outcomes.py) | finds, in the trajectories of all the runs, the agent's commands that contain a command listed in the issue's file, and classifies each execution from its exit code and output; writes [command_executions.csv](command_executions.csv) (one row per execution) and [command_outcomes.csv](command_outcomes.csv) (one row per listed command, with its status), and prints the counts per class and status. It uses the functions of [qualitative/flipped_runs.py](../qualitative/flipped_runs.py) too |
 | [file_accuracy.R](file_accuracy.R) | the accuracy of the files, overall, per language and per repository; the length of the guides and the brevity penalty BLEU would apply (§2.3) |
 | [gee_features.R](gee_features.R) | logistic GEE `passed ~ model * feature`, one per feature; the check with `model * language`; the share of runs solved per condition and `lists_gold_file` |
 | [wilcoxon_features.R](wilcoxon_features.R) | Wilcoxon test and Cliff's delta, issues helped vs hurt; the features per group; writes [issue_groups.csv](issue_groups.csv) |
@@ -108,6 +111,33 @@ Words, commands, paths and `readme_overlap` are means per file. The 28 listed pa
 - **The files hardly repeat the README.** On average 0.59% of a file's 4-grams are in its repository's README and CONTRIBUTING, against 0.03% with the guides of the other repositories, and 3.5% of its commands are in them (most in Terraform, 27.7%, and jq, 23.2%). In Python almost nothing is repeated (0.25%, 0.4% of the commands). Almost all the content of the files is new with respect to the guides.
 - **The files have similar lengths:** 380 to 658 words (median 514), 28 to 86 lines. The generator's prompt gives every file the same four sections.
 - **The code map covers the code to change in 42% of the files:** 69% in C/C++, 36% in Go, 24% in Python. Since the generator does not see the issue, this depends on whether the issue's code is among the parts of the repository the file describes.
+
+**Working commands.** When the solver runs a command listed in the issue's file, does it work in the task environment? An execution is a command of the agent that contains a listed command whole, as in RQ2 ([rq2/report.md](../rq2/report.md) §2.2), in the runs of both conditions: whether a command works depends on the environment, not on the condition. Each execution gets a class from its exit code and its output ([extract_command_outcomes.py](extract_command_outcomes.py)):
+
+| Class | Meaning | With the file | Without | All |
+|---|---|---:|---:|---:|
+| `ran` | exit code 0 and no error on the last line of the output | 574 | 270 | 844 |
+| `tests_fail` | the output has the summary of a test runner, with failing tests: the runner ran | 65 | 13 | 78 |
+| `error` | another failure: a build error, a traceback, a wrong argument, which may come from what the agent changed | 37 | 7 | 44 |
+| `not_run` | the command could not start or do its job: a missing program or file, no make rule, a failed `configure`, a file the test harness cannot create | 11 | 0 | 11 |
+| `timeout` | the command did not finish within the solver's limit of 60 seconds per command | 4 | 2 | 6 |
+| All | | 691 | 292 | 983 |
+
+A listed command **works** if at least one of its executions is `ran` or `tests_fail`; it is **broken** if all of them are `not_run`, **timeout** if all are `timeout`, and **unclear** otherwise. Per language *(check)*:
+
+| | Listed commands | Run by the solver | Work | Broken | Timeout | Unclear |
+|---|---:|---:|---:|---:|---:|---:|
+| All | 691 | 147 (21%) | 139 | 3 | 1 | 4 |
+| Python | 188 | 24 (13%) | 24 | 0 | 0 | 0 |
+| Go | 257 | 42 (16%) | 41 | 0 | 1 | 0 |
+| C/C++ | 246 | 81 (33%) | 74 | 3 | 0 | 4 |
+
+- **When the solver runs a command of the file, it works:** 139 of the 147 commands it runs, and 922 of the 983 executions (94%) are `ran` or `tests_fail`. The 147 commands come from the files of 85 of the 134 issues.
+- **The 3 commands that do not work are all in jq**, and in the same way: the file assumes a build configured differently from the task image. `make check TESTS=tests/jqtest` (jq-2598, jq-2681) fails in all its 6 executions: the recursive `make` also enters `modules/oniguruma/test`, where it cannot create `tests/jqtest.log`. The files list it after a `./configure … --with-oniguruma=no`, which the agent does not run, and the generator ran it after that configure. In jq-2728 the file builds out of tree (`mkdir -p /tmp/jq-build && cd /tmp/jq-build && "$srcdir/configure" …`), which fails because the source folder of the image is already configured. The same `make check` in jq-2650 is `unclear` only because one of its executions cuts the output with `| tail -5`. This is the case `jq-2681` of the qualitative analysis ([qualitative/report.md](../qualitative/report.md) §4), which holds for jq in general.
+- **One command is too slow for the solver:** `go test ./...` in Prometheus exceeds the solver's 60 seconds per command (the generator had 600).
+- **The 4 unclear commands** are a build that fails in fmt-3863 (`cmake --build build -j2`, after the agent's change), the `make check` of jq-2650, and `autoreconf -i` and `./configure` in jq-2750, in a command whose final `make` fails.
+- **Most failed executions are not a command that does not work:** the 78 `tests_fail` are tests that fail (before the fix, or the agent's own tests), and the 44 `error` are mostly build errors after the agent's change, tracebacks of the agent's code and wrong arguments (e.g. `--verbosity` without a value).
+- **The solver runs few of the listed commands**, fewest in Python (13%): it runs the test command it knows (`python tests/runtests.py`, `pytest`) and not the other commands of the file. In C/C++ it runs a third of them, mostly the build and test commands (RQ2 §4.5).
 
 ### 4.2 Features and the effect of the file: GEE
 
@@ -164,7 +194,7 @@ Files listing a gold file (descriptive):
 
 ## 5. Summary
 
-1. **The files are accurate where it was checked.** 99.4% of the listed paths exist and all the symbols do. The only wrong paths are 3 that point to the generator's working folder. Whether the commands work was checked only by hand, on a sample (§6).
+1. **The files are accurate where it was checked.** 99.4% of the listed paths exist and all the symbols do. The only wrong paths are 3 that point to the generator's working folder. Of the 147 listed commands that the solver runs, 139 work in the task environment; 3 do not, all in jq, and 1 exceeds the solver's 60-second limit. The other 544 listed commands are never run by the solver, so whether they work is not known (§6).
 2. **The files hardly repeat the README:** 0.6% of their 4-grams and 3.5% of their commands are in README and CONTRIBUTING.
 3. **Length and repetition of the README are not linked to whether the file helps.**
 4. **The file helps when its code map happens to list a file to change.**
@@ -175,7 +205,8 @@ Files listing a gold file (descriptive):
 
 ## 6. Caveats
 
-- **Working commands not measured.** A sample of the files was checked by hand to see whether their commands work *(to fill: how many files and commands, and how many worked)*. The generator was asked to list only commands it had run successfully. Running all the listed commands in each issue's image was left out for lack of time (§7).
+- **Working commands only where the solver runs them.** The measure covers the 147 listed commands (21%) that the solver runs; the other 544 are not checked. These are the commands the agent chooses, mostly the simple test commands, so the share that works may be higher than for all the listed commands. Running all of them in each issue's image was left out (§7).
+- **Classes of the executions from rules, not checked by hand.** 745 of the 983 executions end with a pipe (`make check 2>&1 | tail`), whose exit code is that of the last program, so the class relies on the output: the last line, the messages of a command that cannot start, and the summaries of the test runners. An execution counts for every listed command in the agent's command, also when an earlier part of it failed and the listed command never ran (e.g. `autoreconf -i && ./configure … && make` in jq-2750). A command `works` if one execution works, so a command that works once and fails in other runs counts as working.
 - **Existing is not correct.** A path that exists can still be described wrongly (e.g. as the place of a behavior that is elsewhere); a symbol is checked as a word in the file, not as a definition.
 - **Repetition measured on exact 4-grams.** Paraphrases of the README are not caught. The guides are README and CONTRIBUTING only: other documentation (e.g. Django's `docs/internals/contributing/`) and configuration files (`Makefile`, `tox.ini`, `go.mod`, which IDEA.md mentions) are not compared.
 - **The features are observed, not assigned.** `lists_gold_file` describes the issue too: whether its code is in files central enough for the generator to describe them. These issues are harder without the file (§4.2). The language was checked (§4.2); the repository was not, with too few issues per repository. In RQ2 the agent hardly follows the paths of the file ([rq2/report.md](../rq2/report.md) §4.5), so it is not shown that the file helps by pointing to the code to change. The qualitative analysis of the issues helped and hurt ([issue_groups.csv](issue_groups.csv)) can look at this.
@@ -183,10 +214,9 @@ Files listing a gold file (descriptive):
 - **Few issues.** 134 issues in the GEE, 21 and 24 in the Wilcoxon tests: only large effects can be found.
 - **Many tests.** RQ3 has five tests (three interactions, two Wilcoxon tests). Only the interaction with `lists_gold_file` passes the stricter threshold 0.05 / 5 = 0.01, and it does not with the language in the model (p = 0.023).
 
-## 7. Still to do and future work
+## 7. Future work
 
-- **The manual check of the commands:** write in §6 how many files and commands were checked and how many worked.
-- **Future work: the quality of the generated files in more detail.**
-  - Run the listed commands in each issue's image (the task environment), in the order of the file, with a time limit, to measure how many work.
+- **The quality of the generated files in more detail.**
+  - Run all the listed commands in each issue's image (the task environment), in the order of the file, with a time limit, to measure also the 544 commands that the solver never runs.
   - Score the clarity and completeness of the files with an LLM-as-judge and a fixed rubric (slides 37–38), validated by hand on a sample, with the agreement measured (Cohen's kappa in IDEA.md, not in the slides).
 - **The qualitative analysis** of the issues helped and hurt (TODO.md) can start from [issue_groups.csv](issue_groups.csv), e.g. from the helped issues whose file lists a gold file.

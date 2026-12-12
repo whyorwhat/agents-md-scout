@@ -18,8 +18,7 @@ same issue's file that the agent uses anyway), it writes analysis/rq2/file_use.c
   path (as the reference patch in extract_exploration.py)
 The commands that name AGENTS.md are left out (reading the file is not using what it lists).
 
-It also writes analysis/rq2/agents_md_items.csv, the commands and paths extracted from each file, to check the
-extraction by hand against the files.
+It also writes analysis/rq2/agents_md_items.csv, the commands and paths extracted from each file.
 
 Usage, from the repo root: python3 analysis/rq2/extract_file_use.py
 """
