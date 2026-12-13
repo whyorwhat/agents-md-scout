@@ -48,7 +48,7 @@ Not covered here: RQ2 (steps, exploration, use of the file: [rq2/report.md](../r
 | Gaussian GEE on the cost, on each language | 25–26 | Does it, within each language? |
 | Linear mixed-effects model on the cost | 27 | Is the effect on the cost different in Go and C/C++ than in Python? |
 
-The GEE groups the 6 runs of an issue (`id = task_id`, exchangeable correlation, robust standard errors): runs of the same issue are not independent. Without the file, 102 of the 134 issues are solved in 0 or in 3 runs out of 3 (with the file: 98), and the estimated within-issue correlation is α = 0.66.
+The GEE groups the 6 runs of an issue (`id = task_id`, exchangeable correlation, robust standard errors): runs of the same issue are not independent. Without the file, 102 of the 134 issues are solved in 0 or in 3 runs out of 3 (with the file: 98), and the estimated within-issue correlation is α = 0.66. Over both conditions, 81 of the 134 issues have the same result in all 6 runs: 40 always solved, 41 never ([runs_agreement.R](runs_agreement.R)).
 
 ### 2.3 Adjustments to the lecture
 
@@ -101,6 +101,7 @@ Run every script from the repository root, e.g. `Rscript analysis/rq1/gee.R`. R 
 | Script | Analysis |
 |---|---|
 | [pass_at_one.R](pass_at_one.R) | pass@1 per run, mean and SD; overall and per language |
+| [runs_agreement.R](runs_agreement.R) | why the GEE: issues by solved runs out of 6, and the issues with the same result in all 6 runs (§2.2) |
 | [gee.R](gee.R) | logistic GEE on all the issues, with the odds ratio |
 | [gee_per_language.R](gee_per_language.R) | the same GEE on each language |
 | [mixed_effects.R](mixed_effects.R) | logistic mixed-effects models (`glmer`): additive and interaction |
