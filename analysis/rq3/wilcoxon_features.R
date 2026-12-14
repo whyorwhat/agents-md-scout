@@ -6,6 +6,7 @@
 # - helped: more solved runs with the file than without it
 # - hurt: fewer solved runs with the file than without it
 # - unchanged: the same number (described, not tested)
+# It also counts by how many runs the helped and hurt issues change.
 # The two groups are different issues, with no natural pairing (slide 32), so
 # the test is unpaired. x is the helped group, so a positive delta means
 # larger values in the files of the helped issues.
@@ -50,6 +51,12 @@ issues <- runs %>%
 
 cat("\nIssues per group:\n")
 print(table(issues$group))
+
+# Most helped and hurt issues change by one run only, so the groups are noisy
+cat("\nHelped and hurt issues by how many of the 3 runs change:\n")
+print(issues %>%
+  filter(group != "unchanged") %>%
+  count(group, runs_changed = abs(solved_with - solved_without)))
 
 # The groups, to find the issues to look at more closely (flipped_issues.R)
 write_csv(issues %>% arrange(group, language, task_id), "analysis/rq3/issue_groups.csv")

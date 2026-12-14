@@ -82,10 +82,9 @@ python3 analysis/rq3/flipped_runs.py
 | [extract_file_features.py](extract_file_features.py) | measures each file against its repository at the base commit (also the length of the guides and the brevity penalty BLEU would apply, not used); writes [file_features.csv](file_features.csv) (one row per issue) and [missing_paths.csv](missing_paths.csv) (the listed paths that do not exist) |
 | [extract_command_outcomes.py](extract_command_outcomes.py) | finds, in the trajectories of all the runs, the agent's commands that contain a command listed in the issue's file, and classifies each execution from its exit code and output; writes [command_executions.csv](command_executions.csv) (one row per execution) and [command_outcomes.csv](command_outcomes.csv) (one row per listed command, with its status), and prints the counts per class and status |
 | [file_accuracy.R](file_accuracy.R) | the accuracy of the files, overall, per language and per repository; the length of the guides and the brevity penalty BLEU would apply (§2.3) |
-| [wilcoxon_features.R](wilcoxon_features.R) | Wilcoxon test and Cliff's delta, issues helped vs hurt; the features per group; writes [issue_groups.csv](issue_groups.csv) |
+| [wilcoxon_features.R](wilcoxon_features.R) | Wilcoxon test and Cliff's delta, issues helped vs hurt; by how many runs they change; the features per group; writes [issue_groups.csv](issue_groups.csv) |
 | [flipped_issues.R](flipped_issues.R) | finds the gained and lost issues; for each one, the solved runs out of 3 in each condition and which runs; writes [flipped_issues.csv](flipped_issues.csv) |
 | [flipped_runs.py](flipped_runs.py) | for the 120 runs of these issues (6 per issue), writes [flipped_runs.csv](flipped_runs.csv), one row per run with the measures of RQ2 and RQ3 (§4.3), and [flipped_listed_commands.csv](flipped_listed_commands.csv), the rows of [command_executions.csv](command_executions.csv) of these issues, with their set; prints the counts of §4.3 per set and per issue |
-| [plots/gold_file_by_group.R](plots/gold_file_by_group.R) | figure of the report: share of the issues helped, unchanged and hurt whose file lists a gold file, per language (`ggplot2`); writes `report/figures/rq3_gold_file.pdf` |
 
 ## 4. Results
 
@@ -142,7 +141,7 @@ A listed command **works** if at least one of its executions is `ran` or `tests_
 
 ### 4.2 Issues helped vs hurt: Wilcoxon test and Cliff's delta
 
-Issues: 21 helped, 24 hurt, 89 unchanged ([issue_groups.csv](issue_groups.csv)).
+Issues: 21 helped, 24 hurt, 89 unchanged ([issue_groups.csv](issue_groups.csv)). 37 of the 45 helped and hurt issues change by one run only (18 helped, 19 hurt; the others by two), so the groups are partly chance.
 
 | Feature | Median, helped | Median, hurt | W | p | Cliff's δ [95% CI] | Magnitude (slide 34) |
 |---|---:|---:|---:|---:|---|---|
