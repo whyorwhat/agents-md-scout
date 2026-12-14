@@ -15,7 +15,7 @@
 \maketitle
 
 \begin{abstract}
-Developers add instruction files such as AGENTS.md to their repositories to guide coding agents, but it is unclear 
+\noindent Developers add instruction files such as AGENTS.md to their repositories to guide coding agents, but it is unclear 
 whether these files help, and the studies so far cover only Python. 
 We ask whether an AGENTS.md written automatically by a cheap, bash-only agent helps another bash-only agent to solve 
 real issues in Python, Go and C/C++. 
@@ -132,48 +132,15 @@ Graphify parses the code locally, into a graph of files, classes and functions l
 and groups linked nodes into communities.
 We build the graph of each issue at its base commit on a laptop. 
 We then name their communities, 88,255 in total, with Graphify's labeling command on a GPU node of the USI cluster (bre), 
-where a local LLM (Qwen3.8-27B) is served with vLLM. 
+where a local LLM (Qwen3.6-27B) is served with vLLM. 
 The labeling is launched by mini-swe-agent~\cite{noauthor_overview_nodate} with the same model.
 The whole graph is too large for the generator as well, up to 12.6M tokens, but Graphify also writes a report that 
-summarizes it in 3K to 44K tokens (Figure~\ref{fig:report}): the communities with their names and main members, 
+summarizes it in 3K to 44K tokens\footnote{Our 134 reports are in the data on \href{https://huggingface.co/datasets/whyorwhat/agents-md-scout}{Hugging Face}, at \texttt{labeled\_graphs\_cluster/\allowbreak \textit{issue}/\allowbreak graphify-out/\allowbreak GRAPH\_REPORT.md} once extracted. Graphify describes its outputs at \href{https://docs.graphify.com/concepts/outputs}{docs.graphify.com/concepts/outputs}.}: the communities with their names and main members, 
 the most connected nodes (\emph{god nodes}), and the \emph{surprising connections} (links between entities that 
 Graphify ranks as the least expected).
 The generator receives only this report, placed next to the repository, and reads it with bash.
 The report is inferred and can be wrong, so the prompt asks the generator to use it only to choose what to open, and 
 to check in the source anything it takes from it.
-
-\begin{figure}[!htb]
-\centering
-\footnotesize
-\begin{verbatim}
-# Graph Report - gin-gonic__gin-1805  (2026-11-15)
-## Summary
-- 1116 nodes · 3177 edges · 50 communities
-[...]
-## God Nodes (most connected - your core abstractions)
-1. `Context` - 117 edges
-2. `CreateTestContext()` - 108 edges
-3. `New()` - 101 edges
-[...]
-## Surprising Connections (you probably didn't know these)
-- `Engine` --references--> `HTMLRender`  [EXTRACTED]
-  gin.go → render/html.go
-[...]
-## Communities (50 total, 0 thin omitted)
-### Community 4 - "Route Tree Implementation"
-Cohesion: 0.10
-Nodes (33): HandlersChain, methodTree, methodTrees, node, nodeType, Param, Params, [...]
-
-### Community 5 - "Validation and Mapping"
-Cohesion: 0.09
-Nodes (28): validate(), defaultValidator, head(), mapFormByTag(), mapping(), mapUri(), [...]
-[...]
-\end{verbatim}
-\caption{Excerpt of the graph report given to the generator for the issue \texttt{gin-gonic\_\_gin-1805} 
-(296 lines in total; \texttt{[...]} marks omitted lines). 
-The names of the communities, such as ``Route Tree Implementation'', were written by the local LLM.}
-\label{fig:report}
-\end{figure}
 
 \paragraph{Generator.}
 The generator is mini-swe-agent~\cite{noauthor_overview_nodate}, a bash-only agent, with GPT-6 Luna, a cheap model.
