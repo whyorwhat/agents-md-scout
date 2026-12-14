@@ -8,6 +8,7 @@
 # more often on hard issues, so each group is compared with its own baseline.
 # Run the RQ2 extraction first (analysis/rq2/extract_exploration.py), which
 # writes exploration.csv with the first step that reads AGENTS.md.
+# It also prints the table of the Python runs in the report.
 # Run the script from the repo root: Rscript analysis/rq1/reading_the_file.R
 
 library(readr)
@@ -54,3 +55,21 @@ cat("\nRuns with the file that read AGENTS.md, and their pass@1 against the same
 print(bind_rows(paired, paired %>% mutate(language = "All")) %>%
   group_by(language, read_file) %>%
   compare(), n = Inf, width = Inf)
+
+# 4. The table of the report: the Python runs with the file, by whether they
+# read it. The difference is in percentage points of pass@1.
+python <- paired %>%
+  filter(language == "Python") %>%
+  group_by(read_file) %>%
+  compare() %>%
+  arrange(desc(read_file)) %>%
+  mutate(group = ifelse(read_file, "Read file", "Never read file"))
+
+cat("\nTable of the report (Python):\n")
+print(as.data.frame(python %>% transmute(
+  group,
+  runs,
+  solved_with_file = sprintf("%.1f%%", 100 * with_file),
+  solved_without_file = sprintf("%.1f%%", 100 * without_file),
+  difference_points = sprintf("%+.1f", change_points)
+)), row.names = FALSE)

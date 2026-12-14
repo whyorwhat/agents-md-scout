@@ -5,7 +5,9 @@ time. This script reads the solver's job logs (data/solver_runs_cluster/logs/sol
 node, its arguments (--agents-md for the condition with the file) and the runs it ended. A run that was run again
 (--redo) counts from its last job. For the 804 runs of summary.csv it prints, per condition and run number:
 - the nodes that ran them;
-- the mean duration, the mean input tokens, and the seconds per million input tokens.
+- the total time (hours), the mean time of a run (one issue), the mean time of a step;
+- the mean input tokens and the seconds per million input tokens.
+A last row per condition puts the three runs together.
 
 Usage, from the repo root: python3 analysis/rq1/duration_by_run.py
 """
@@ -41,21 +43,23 @@ def main():
     assert not missing, f"{len(missing)} runs not found in the logs"
 
     nodes = defaultdict(Counter)
-    duration, tokens, count = Counter(), Counter(), Counter()
+    duration, tokens, steps, count = Counter(), Counter(), Counter(), Counter()
     for r in runs:
-        key = (r["condition"], r["run"])
-        nodes[key][node_of[(r["condition"], r["instance_id"], r["run"])]] += 1
-        duration[key] += float(r["duration_s"])
-        tokens[key] += int(r["prompt_tokens"])
-        count[key] += 1
+        for key in [(r["condition"], r["run"]), (r["condition"], "all")]:
+            nodes[key][node_of[(r["condition"], r["instance_id"], r["run"])]] += 1
+            duration[key] += float(r["duration_s"])
+            tokens[key] += int(r["prompt_tokens"])
+            steps[key] += int(r["steps"])
+            count[key] += 1
 
-    print(f"{'condition':13} {'run':>3}  {'nodes':28} {'duration (s)':>12} {'tokens in':>10} {'s per M tokens in':>17}")
+    print(f"{'condition':13} {'run':>3} {'runs':>4}  {'nodes':28} {'total (h)':>9} {'s per run':>9} "
+          f"{'s per step':>10} {'tokens in':>10} {'s per M tokens in':>17}")
     for key in sorted(count, key=lambda k: (k[1], k[0])):
         condition, run = key
         where = ", ".join(f"{n} {c}" for n, c in sorted(nodes[key].items()))
-        print(f"{condition:13} {run:>3}  {where:28} {duration[key] / count[key]:12.0f} {tokens[key] / count[key]:10.0f} "
-              f"{duration[key] / tokens[key] * 1e6:17.0f}")
-
+        print(f"{condition:13} {run:>3} {count[key]:4}  {where:28} {duration[key] / 3600:9.1f} "
+              f"{duration[key] / count[key]:9.0f} {duration[key] / steps[key]:10.1f} "
+              f"{tokens[key] / count[key]:10.0f} {duration[key] / tokens[key] * 1e6:17.0f}")
 
 if __name__ == "__main__":
     main()

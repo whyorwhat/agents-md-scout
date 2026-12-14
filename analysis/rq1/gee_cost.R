@@ -3,7 +3,8 @@
 # In the slides GEE is applied to compare models; here, we compare the
 # 2 conditions: no_agents_md (reference) vs agents_md.
 # The solver's model runs locally (vLLM on bre), so a run has no price: its cost
-# is its tokens (input and output) and its time (solver/README.md).
+# is its tokens (input and output) and its time (solver/README.md); the steps
+# (model calls) do not depend on the machine either.
 # Run the script from the repo root: Rscript analysis/rq1/gee_cost.R
 
 library(readr)
@@ -15,8 +16,8 @@ df <- read_csv("data/solver_runs_cluster/summary.csv", show_col_types = FALSE)
 
 # Expected format, after renaming the columns of summary.csv:
 #
-# task_id,model,run,prompt_tokens,completion_tokens,duration_s
-# caddyserver__caddy-4774,agents_md,1,1268743,16976,1139.7
+# task_id,model,run,prompt_tokens,completion_tokens,duration_s,steps
+# caddyserver__caddy-4774,agents_md,1,1268743,16976,1139.7,62
 
 # 2. Preprocessing (as in gee.R, with the cost variables in place of passed)
 reference_model  <- "no_agents_md"
@@ -29,7 +30,8 @@ df <- df %>%
     run,
     prompt_tokens,
     completion_tokens,
-    duration_s
+    duration_s,
+    steps
   ) %>%
   mutate(
     task_id = as.factor(task_id),
@@ -44,7 +46,7 @@ df <- df %>%
 # 3. Fit a task-clustered gaussian GEE on each cost variable (slide 25)
 results <- list()
 
-for (variable in c("prompt_tokens", "completion_tokens", "duration_s")) {
+for (variable in c("prompt_tokens", "completion_tokens", "duration_s", "steps")) {
   df_cost <- df %>% mutate(cost = .data[[variable]])
 
   gee_fit <- geeglm(
@@ -69,6 +71,7 @@ for (variable in c("prompt_tokens", "completion_tokens", "duration_s")) {
   results[[variable]] <- data.frame(
     variable = variable,
     mean_reference = coefs["(Intercept)", "Estimate"],
+    mean_with_file = coefs["(Intercept)", "Estimate"] + coefs[term, "Estimate"],
     difference = coefs[term, "Estimate"],
     Std.err = coefs[term, "Std.err"],
     p_value = coefs[term, "Pr(>|W|)"],
@@ -78,4 +81,5 @@ for (variable in c("prompt_tokens", "completion_tokens", "duration_s")) {
 
 # 5. Summary: difference in cost per run, agents_md vs no_agents_md
 cat("\n==== Cost per run, ", comparison_model, " vs ", reference_model, " ====\n", sep = "")
+options(scipen = 100)  # plain numbers, not 1.06e+06
 print(bind_rows(results), digits = 3, row.names = FALSE)

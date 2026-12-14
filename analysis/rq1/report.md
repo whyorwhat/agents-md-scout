@@ -102,7 +102,7 @@ Run every script from the repository root, e.g. `Rscript analysis/rq1/gee.R`. R 
 | [gee_cost.R](gee_cost.R) | gaussian GEE on tokens in, tokens out and duration |
 | [gee_cost_per_language.R](gee_cost_per_language.R) | the same GEE on each language |
 | [reading_the_file.R](reading_the_file.R) | pass@1 of the runs with the file that read it and of those that do not, against the same runs without the file (§2.4) |
-| [duration_by_run.py](duration_by_run.py) | from the job logs: the node of each run, and the duration and time per input token per condition and run number (§6) |
+| [duration_by_run.py](duration_by_run.py) | from the job logs: the node of each run, and per condition and run number the total time, the time per run, per step and per input token (§6) |
 
 Each script reads `summary.csv` and repeats the reading and preprocessing steps (as the slides do), so each one runs alone.
 
@@ -141,15 +141,19 @@ Gaussian GEE, cost per run (the intercept is the mean without the file, the coef
 | All | tokens in | 1,250,526 | +31,322 | 0.286 | +2.5% |
 | | tokens out | 17,281 | +920 | 0.195 | +5.3% |
 | | duration (s) | 1,610 | +230 | 0.002 | +14.3% |
+| | steps | 52.0 | −0.00 | 0.997 | −0.0% |
 | Python | tokens in | 1,057,234 | +137,533 | 0.001 | +13.0% |
 | | tokens out | 15,268 | +1,877 | 0.009 | +12.3% |
 | | duration (s) | 1,496 | +279 | 0.016 | +18.7% |
+| | steps | 49.0 | +2.65 | 0.012 | +5.4% |
 | Go | tokens in | 1,331,621 | −24,384 | 0.632 | −1.8% |
 | | tokens out | 16,080 | +584 | 0.493 | +3.6% |
 | | duration (s) | 1,459 | +255 | 0.055 | +17.5% |
+| | steps | 51.9 | −2.00 | 0.134 | −3.9% |
 | C/C++ | tokens in | 1,399,540 | −39,414 | 0.478 | −2.8% |
 | | tokens out | 20,877 | +116 | 0.951 | +0.6% |
 | | duration (s) | 1,896 | +146 | 0.319 | +7.7% |
+| | steps | 55.5 | −1.17 | 0.452 | −2.1% |
 
 - **Tokens in.** On all the issues the file adds 2.5%, not significant. In Python it adds 13% (GEE, p = 0.001); in Go and C/C++ it does not change them (−1.8% and −2.8%, not significant).
 - **Tokens out.** +5.3% on all the issues, not significant; +12% in Python (p = 0.009).

@@ -5,7 +5,8 @@
 # In the slides GEE is applied to compare models; here, we compare the
 # 2 conditions: no_agents_md (reference) vs agents_md.
 # The solver's model runs locally (vLLM on bre), so a run has no price: its cost
-# is its tokens (input and output) and its time (solver/README.md).
+# is its tokens (input and output) and its time (solver/README.md); the steps
+# (model calls) do not depend on the machine either.
 # Run the script from the repo root: Rscript analysis/rq1/gee_cost_per_language.R
 
 library(readr)
@@ -17,8 +18,8 @@ df <- read_csv("data/solver_runs_cluster/summary.csv", show_col_types = FALSE)
 
 # Expected format, after renaming the columns of summary.csv:
 #
-# language,task_id,model,run,prompt_tokens,completion_tokens,duration_s
-# Go,caddyserver__caddy-4774,agents_md,1,1268743,16976,1139.7
+# language,task_id,model,run,prompt_tokens,completion_tokens,duration_s,steps
+# Go,caddyserver__caddy-4774,agents_md,1,1268743,16976,1139.7,62
 
 # 2. Preprocessing (as in gee_cost.R, plus language)
 reference_model  <- "no_agents_md"
@@ -32,7 +33,8 @@ df <- df %>%
     run,
     prompt_tokens,
     completion_tokens,
-    duration_s
+    duration_s,
+    steps
   ) %>%
   mutate(
     task_id = as.factor(task_id),
@@ -49,7 +51,7 @@ df <- df %>%
 results <- list()
 
 for (lang in c("Python", "Go", "C/C++")) {
-  for (variable in c("prompt_tokens", "completion_tokens", "duration_s")) {
+  for (variable in c("prompt_tokens", "completion_tokens", "duration_s", "steps")) {
     df_cost <- df %>%
       filter(language == lang) %>%
       mutate(cost = .data[[variable]])
@@ -78,6 +80,7 @@ for (lang in c("Python", "Go", "C/C++")) {
       variable = variable,
       N = n_distinct(df_cost$task_id),
       mean_reference = coefs["(Intercept)", "Estimate"],
+      mean_with_file = coefs["(Intercept)", "Estimate"] + coefs[term, "Estimate"],
       difference = coefs[term, "Estimate"],
       Std.err = coefs[term, "Std.err"],
       p_value = coefs[term, "Pr(>|W|)"],
@@ -89,4 +92,5 @@ for (lang in c("Python", "Go", "C/C++")) {
 # 5. Summary: difference in cost per run within each language
 cat("\n==== Cost per run within each language, ", comparison_model, " vs ",
     reference_model, " ====\n", sep = "")
+options(scipen = 100)  # plain numbers, not 1.06e+06
 print(bind_rows(results), digits = 3, row.names = FALSE)

@@ -108,7 +108,7 @@ Mean steps per run and share of runs stopped by the step limit (descriptive):
 (Runs per condition.)
 
 - On all the issues the file does not change the number of steps: 52.0 with and without it (p = 0.997).
-- By language the differences follow the pattern of RQ1: in Python the file goes with more steps (+2.7) and more runs stopped by the limit (20.0% → 26.7%); in Go and C/C++ with fewer steps and fewer runs at the limit. These differences are not tested.
+- By language the differences follow the pattern of RQ1: in Python the file goes with more steps (+2.7) and more runs stopped by the limit (20.0% → 26.7%); in Go and C/C++ with fewer steps and fewer runs at the limit. The GEE on the steps of each language ([rq1/gee_cost_per_language.R](../rq1/gee_cost_per_language.R)) finds the Python difference significant (+2.65 steps, p = 0.012), not those of Go (−2.00, p = 0.134) and C/C++ (−1.17, p = 0.452); the share at the limit is not tested.
 
 ### 4.2 Exploration of the repository
 
