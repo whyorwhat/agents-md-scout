@@ -1,12 +1,12 @@
 """The runs of the issues whose result changes with the file, with what to look for in their trajectories.
 
-For the 20 issues of analysis/qualitative/flipped_issues.csv (run flipped_issues.R first), all their runs (2 conditions x
+For the 20 issues of analysis/rq3/flipped_issues.csv (run flipped_issues.R first), all their runs (2 conditions x
 3 runs), it joins the measures already computed in RQ2 and RQ3, among them the outcome of the commands of the file that
 the agent runs (RQ3, analysis/rq3/command_executions.csv: run analysis/rq3/extract_command_outcomes.py first). As in
 RQ2 and RQ3, the runs without the file use the same issue's file, as a baseline.
 
 Writes:
-- analysis/qualitative/flipped_runs.csv, one row per run:
+- analysis/rq3/flipped_runs.csv, one row per run:
   - resolved, exit_status, steps: from summary.csv
   - first_agents_md_step: the first step that reads AGENTS.md, empty if never (RQ2, exploration.csv)
   - lists_gold_file: the issue's file lists a file of the reference patch (RQ3, file_features.csv)
@@ -18,12 +18,12 @@ Writes:
   - listed_command_runs: the executions of a listed command (RQ3); ran, tests_fail, error, not_run, timeout: those
     executions per class (RQ3: ran and tests_fail mean that the command worked, not_run and timeout that it did not,
     error that it failed for a reason that may come from the agent)
-- analysis/qualitative/flipped_listed_commands.csv: the executions of RQ3 (command_executions.csv) of these issues,
+- analysis/rq3/flipped_listed_commands.csv: the executions of RQ3 (command_executions.csv) of these issues,
   with the set of the issue.
 It also prints, per set and condition and per issue, the runs that read the file, run its commands, and with which
 outcome, reach a file of the reference patch, and stop at the step limit.
 
-Usage, from the repo root: python3 analysis/qualitative/flipped_runs.py
+Usage, from the repo root: python3 analysis/rq3/flipped_runs.py
 """
 import csv
 import sys
@@ -33,10 +33,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "rq2"))
 from extract_exploration import SUMMARY  # noqa: E402
 
-FLIPPED = Path("analysis/qualitative/flipped_issues.csv")
+FLIPPED = Path("analysis/rq3/flipped_issues.csv")
 EXECUTIONS = Path("analysis/rq3/command_executions.csv")
-OUT = Path("analysis/qualitative/flipped_runs.csv")
-COMMANDS = Path("analysis/qualitative/flipped_listed_commands.csv")
+OUT = Path("analysis/rq3/flipped_runs.csv")
+COMMANDS = Path("analysis/rq3/flipped_listed_commands.csv")
 CLASSES = ("ran", "tests_fail", "error", "not_run", "timeout")
 
 

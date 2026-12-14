@@ -198,7 +198,7 @@ Step of the first read, runs that read it:
 - **Half of the runs never read the file**, although the prompt asks to read it first: 61% of the runs in Python, 54% in Go, 33% in C/C++.
 - **The runs that read it mostly do so early**, but rarely first: 30 of 200 at step 1, 154 by step 3, typically after one or two commands of their own (124 runs at step 2 or 3). At step 1 the count is by step: in 9 of those 30 runs the first step has two commands, and the file is read by the second.
 - **The file arrives in time to guide the search:** 155 of the 200 runs read it before naming any file of the reference patch. So the file does not fail to help the agent find the code (§4.2) because it is read too late, but because the agent finds the code early by itself.
-- **31 runs first read it after step 10**, when the agent may be stuck (e.g. looking for how to run the tests): candidates for the qualitative analysis.
+- **31 runs first read it after step 10**, when the agent may be stuck (e.g. looking for how to run the tests): candidates for reading the trajectories.
 
 ### 4.5 Use of the commands and paths listed in the file
 

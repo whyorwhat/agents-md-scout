@@ -1,5 +1,5 @@
 # Linear mixed-effects models on the running cost (continuous outcomes)
-# Inspired by Lecture 07, slide 27: the interaction model of mixed_effects.R,
+# Inspired by Lecture 07, slide 27: the additive model of mixed_effects.R,
 # with a linear mixed-effects model (lmer) in place of the logistic one (glmer).
 # In the slides the models compare LLMs across benchmarks and repositories; here,
 # we compare the 2 conditions, no_agents_md (reference) vs agents_md, across
@@ -28,7 +28,7 @@ df <- read_csv("data/solver_runs_cluster/summary.csv", show_col_types = FALSE)
 reference_model  <- "no_agents_md"
 comparison_model <- "agents_md"
 
-# Python is the reference language: RQ1 compares Python with the other two
+# Python is the reference language: the effects of Go and C/C++ are read against it
 reference_language <- "Python"
 
 df <- df %>%
@@ -54,18 +54,17 @@ df <- df %>%
   ) %>%
   arrange(task_id, model, run)
 
-# 3. Fit the interaction model on each cost variable: model * language adds the
-# terms model:language, which test whether the effect of the file on the cost in
-# Go and in C/C++ differs from its effect in Python.
+# 3. Fit the additive model on each cost variable, as in mixed_effects.R
 for (variable in c("prompt_tokens", "completion_tokens", "duration_s")) {
   df_cost <- df %>% mutate(cost = .data[[variable]])
 
   # The title before the fit, so the messages of the fit fall under it
   cat("\n==== ", variable, " ====\n", sep = "")
 
-  fit_interaction <- lmer(
+  fit_additive <- lmer(
     cost ~
-      model * language +
+      model +
+      language +
       (1 | repo) +
       (1 | task_id),
     data = df_cost
@@ -73,5 +72,5 @@ for (variable in c("prompt_tokens", "completion_tokens", "duration_s")) {
 
   # 4. Output (slide 27: read as the GEE, slide 26): the coefficients are in
   # the unit of the variable (tokens or seconds)
-  print(summary(fit_interaction))
+  print(summary(fit_additive))
 }

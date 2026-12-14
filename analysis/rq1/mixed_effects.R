@@ -21,7 +21,7 @@ df <- read_csv("data/solver_runs_cluster/summary.csv", show_col_types = FALSE)
 reference_model  <- "no_agents_md"
 comparison_model <- "agents_md"
 
-# Python is the reference language: RQ1 compares Python with the other two
+# Python is the reference language: the effects of Go and C/C++ are read against it
 reference_language <- "Python"
 
 df <- df %>%
@@ -46,9 +46,9 @@ df <- df %>%
   ) %>%
   arrange(task_id, model, run)
 
-# 3. Fit the logistic mixed-effects models
-# Additive model, as in the slide: the effect of the file is the same in every
-# language.
+# 3. Fit the logistic mixed-effects model
+# Additive model, as in the slide (model + benchmark, with the language in place
+# of the benchmark)
 fit_additive <- glmer(
   passed ~
     model +
@@ -63,33 +63,7 @@ fit_additive <- glmer(
   )
 )
 
-# Interaction model (adjustment to the slide): model * language adds the terms
-# model:language, which test whether the effect of the file in Go and in C/C++
-# differs from its effect in Python.
-fit_interaction <- glmer(
-  passed ~
-    model * language +
-    (1 | repo) +
-    (1 | task_id),
-  data = df,
-  family = binomial(link = "logit"),
-  control = glmerControl(
-    optimizer = "bobyqa",
-    optCtrl = list(maxfun = 200000)
-  )
-)
-
 # 4. Output and table with the odds ratios (slides 17-18)
-or_table <- function(fit) {
-  round(cbind(coef(summary(fit)), OR = exp(fixef(fit))), 3)
-}
-
-cat("\n==== Additive model ====\n")
 print(summary(fit_additive))
-cat("\nFixed effects with odds ratios (additive model):\n")
-print(or_table(fit_additive))
-
-cat("\n==== Interaction model ====\n")
-print(summary(fit_interaction))
-cat("\nFixed effects with odds ratios (interaction model):\n")
-print(or_table(fit_interaction))
+cat("\nFixed effects with odds ratios:\n")
+print(round(cbind(coef(summary(fit_additive)), OR = exp(fixef(fit_additive))), 3))

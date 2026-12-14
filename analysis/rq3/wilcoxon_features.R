@@ -51,7 +51,7 @@ issues <- runs %>%
 cat("\nIssues per group:\n")
 print(table(issues$group))
 
-# The groups, for the qualitative analysis of the issues helped and hurt
+# The groups, to find the issues to look at more closely (flipped_issues.R)
 write_csv(issues %>% arrange(group, language, task_id), "analysis/rq3/issue_groups.csv")
 
 # 3. Wilcoxon test (significance) and Cliff's delta (magnitude), slide 33
