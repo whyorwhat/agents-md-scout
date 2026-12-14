@@ -31,3 +31,4 @@ report/*.cb2
 report/*.bbl
 report/*.blg
 report/*.fdb*
+report/*.gz
