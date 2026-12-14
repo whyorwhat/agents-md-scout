@@ -34,7 +34,15 @@ selecting the access-token option and paste the token.
 ### 2. Login at GitHub
 Create an access token on public repositories on GitHub and paste it in the `.env` file.
 
-### 3. Clone locally the repos
+### 3. Get the data
+The data of the study are on [Hugging Face](https://huggingface.co/datasets/whyorwhat/agents-md-scout), as zip archives. Download them and extract them into the `data/` folder of this repo:
+```
+hf download whyorwhat/agents-md-scout --repo-type dataset --local-dir data/
+cd data && unzip '*.zip' && cd ..
+```
+After this, `data/` holds `graphs/`, `labeled_graphs_cluster/`, `generated_agents_md_cluster/` and `solver_runs_cluster/`, next to the files already in git. The scripts in `analysis/` read them from there.
+
+### 4. Clone locally the repos
 ```
 python3 selection/clone_repos.py
 ```
