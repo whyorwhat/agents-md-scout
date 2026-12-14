@@ -214,7 +214,6 @@ The generator (mini-swe-agent with `openai/gpt-6-luna`) has a price, recorded in
 - **Diluted effects** (§2.4). By design the file is offered, not loaded, and half of the runs never read it. So the effects of offering it are smaller than its effects on the runs that read it. Only their direction can be compared with [Evaluating AGENTS.md](https://arxiv.org/abs/2602.11988), whose agents load the file into their context.
 - **3 runs.** The SDs of pass@1 rest on 3 values each.
 - **Small samples.** 42–50 issues per language, and only 3 Python repositories: a difference between languages may also be a difference between those repositories. The variance between issues is much larger than the effect of the file, so with 134 issues the experiment can detect only large effects.
-- **Many tests.** 3 cost variables × 3 languages, plus the interactions. The Python input-token result (p = 0.001) stays significant even against 0.05 / 9 ≈ 0.0056; results between 0.01 and 0.05 should be read with more caution.
 - **GEE and mixed models.** They estimate different effects (average over the issues vs for the same issue) and can disagree near 0.05, as on Python (p = 0.071 vs 0.034).
 - **Duration is not a clean measure of cost** *(check)*. The conditions ran in different jobs; runs 2 and 3 of both conditions ran on node17, run 1 without the file mostly on node18 (same GPU model). The time per token differs by run, not only by condition:
 

@@ -35,7 +35,7 @@ As in RQ1: the two conditions take the place of the LLMs (`no_agents_md` as refe
 | Use of the file: its paths (both conditions) | `path_share`: share of the paths listed in the issue's file that the agent names | gaussian GEE | 25–26 |
 | All | the same measures per language (and per repository for the tests and the commands of the file) | descriptive | — |
 
-RQ2 compares the conditions on several measures of behavior. To keep the number of tests low, each measure gets one test, the GEE on all the issues; the measures per language are only described. Measures that exist only with the file (e.g. whether the agent reads AGENTS.md) are described, with no test, since there is no condition to compare them with.
+RQ2 compares the conditions on several measures of behavior. Each measure gets one test, the GEE on all the issues; the measures per language are only described. Measures that exist only with the file (e.g. whether the agent reads AGENTS.md) are described, with no test, since there is no condition to compare them with.
 
 **Definitions** (in [extract_exploration.py](extract_exploration.py) and [extract_tests.py](extract_tests.py)):
 
@@ -173,7 +173,7 @@ Ran the tests, per repository (runs per condition):
 | | redis/redis | 36 | 41.7% | 80.6% |
 | | valkey-io/valkey | 12 | 33.3% | 41.7% |
 
-- **The file makes the agent run the repository's tests more often:** from 75.9% to 86.8% of the runs, with twice the odds (OR 2.09, p < 0.001). This is the strongest effect of the file in RQ2, and it stays significant against any correction for the number of tests.
+- **The file makes the agent run the repository's tests more often:** from 75.9% to 86.8% of the runs, with twice the odds (OR 2.09, p < 0.001). This is the strongest effect of the file in RQ2.
 - **The effect comes mostly from C/C++** (47.6% → 73.0%), and there from jq (44% → 81%), Redis (42% → 81%) and fmt (64% → 82%), whose test commands are not the obvious ones (`make check` after the build, `./runtest --single`, `ctest` in a build folder). *(check)* Every generated file of the C/C++ repositories names its test runner (jq 9/9, Redis 12/12, fmt 11/11, Valkey 4/4, MicroPython 5/5), yet the runs that run the tests grow much less in MicroPython (33% → 40%) and Valkey (33% → 42%). In Python and Go most runs already run the tests without the file (93% and 84%), with standard runners. Terraform is the only repository with fewer runs that run the tests with the file (11 → 8 of 15).
 - **The runs also spend a few more steps on the tests** (+0.4 steps, p = 0.017), out of about 52.
 - **Running the tests does not translate into solving more issues:** in C/C++, where the agent runs the tests much more often with the file, pass@1 goes only from 0.516 to 0.540, not a significant difference ([rq1/report.md](../rq1/report.md) §4).
@@ -264,7 +264,6 @@ Ran a listed command, per repository (runs per condition):
 - **Test detection.** The runners are recognized per repository (§2.2), so a run of the tests through an unusual command (e.g. a shell script that calls the runner) is missed. The rule was refined after a first look at a sample of commands, which showed missed Sympy tests run from Python code (`sympy.test(...)`, test functions imported from the repository). The classification was not checked by hand on a sample, so its error rate is not known.
 - **Extraction from the files.** The commands and paths of the files are read from Markdown with heuristics (§2.2). A few extracted commands are fragments of multi-line scripts (e.g. `tmp=$(mktemp -d /tmp/hugo-smoke.XXXXXX)`), which an agent hardly ever runs whole; bare file names without a folder (e.g. `caddy.go`) are not counted as paths. A listed command counts as run also when the agent adds arguments after it, so a short listed command (`make check`, `go test ./...`) is matched more easily: the baseline without the file absorbs this, since the same match applies to both conditions. The extracted items are in [agents_md_items.csv](agents_md_items.csv); the extraction was not checked by hand against the files.
 - **The condition is the file and a prompt line.** With the file, the prompt's first step says that AGENTS.md describes "how to build it and run its tests" ([solver/README.md](../../solver/README.md)). Even an agent that does not open the file reads that line, so part of the effects (e.g. on running the tests) may come from it rather than from the file.
-- **Many tests.** RQ2 has eight tests. `ran_tests` and `ran_listed_command` (p < 0.001) pass even the stricter threshold 0.05 / 8 ≈ 0.006; `explore_share`, `test_steps` (p = 0.017) and `path_share` (p = 0.012) do not.
 
 ## 7. Possible extensions
 

@@ -15,8 +15,6 @@ analysis/rq3/file_features.csv with:
   with the file as the candidate and the guides as the reference (words: lower case letters, digits and _)
 - guide_words, brevity_penalty: the words of the guides, and the brevity penalty that BLEU would apply to the file
   (exp(1 - guide words / file words) when the file is shorter); not used in readme_overlap, see the report
-- readme_overlap_other: the same with the guides of the other repositories of the same language (mean over them),
-  the overlap expected by chance (common phrases such as `go test`)
 - commands_in_guides: the share of the listed commands that appear whole in the guides (spaces normalized)
 - lists_gold_file: 1 if a listed path is a file of the reference patch (field `patch` of the issue). The generator did
   not see the issue, so this is whether its code map happens to cover the code to change.
@@ -29,7 +27,6 @@ import csv
 import json
 import math
 import re
-import statistics
 import subprocess
 import sys
 from collections import Counter
@@ -97,10 +94,6 @@ def main():
                 found += re.search(r"\b" + re.escape(names[-1]) + r"\b", git(repo, "show", f"{commit}:{path}")) is not None
 
         grams = ngrams(text)
-        others = {}  # one issue per other repository of the same language: the guides are per repository
-        for j in sorted(instances):
-            if language[j] == language[iid] and instances[j]["repo"] != x["repo"]:
-                others.setdefault(instances[j]["repo"], j)
         guide_text = normalize(guides[iid])
 
         rows.append({
@@ -110,8 +103,6 @@ def main():
             "existing_paths": len(existing), "path_exists_share": round(len(existing) / len(paths), 4),
             "listed_symbols": len(symbols), "existing_symbols": found,
             "readme_overlap": round(ngram_precision(grams, ngrams(guides[iid])), 4),
-            "readme_overlap_other": round(statistics.mean(
-                ngram_precision(grams, ngrams(guides[j])) for j in others.values()), 4),
             "guide_words": len(words(guides[iid])),
             "brevity_penalty": round(min(1.0, math.exp(1 - len(words(guides[iid])) / len(words(text)))), 4),
             "commands_in_guides": round(sum(c in guide_text for c in cmds) / len(cmds), 4),

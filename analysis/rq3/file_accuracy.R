@@ -8,8 +8,7 @@
 # - path_exists_share: share of the listed paths that exist at the base commit
 # - existing_symbols / listed_symbols: symbols named after a path that are in it
 # - readme_overlap: share of the file's word 4-grams in README and CONTRIBUTING
-#   (the 4-gram precision of BLEU, slide 20); readme_overlap_other: the same
-#   with the guides of the other repositories of the same language (chance level)
+#   (the 4-gram precision of BLEU, slide 20)
 # - guide_words, brevity_penalty: the length of README and CONTRIBUTING and the
 #   brevity penalty BLEU would apply to the file (slide 20), not used
 # - commands_in_guides: share of the listed commands in README and CONTRIBUTING
@@ -36,7 +35,6 @@ accuracy_summary <- function(data) {
       all_paths_exist = mean(existing_paths == listed_paths),
       symbols_exist = sum(existing_symbols) / sum(listed_symbols),
       readme_overlap = mean(readme_overlap),
-      readme_overlap_other = mean(readme_overlap_other),
       commands_in_guides = mean(commands_in_guides),
       lists_gold_file = mean(lists_gold_file),
       .groups = "drop"
