@@ -2,7 +2,7 @@
 
 RQ1 ([IDEA.md](../../docs/IDEA.md)): does a generated AGENTS.md change the share of solved issues and the running cost, and is the effect different in Python and in the two other languages?
 
-The analysis reuses the methods of Lecture 07 ([evaluation_lecture.md](../../evaluation_lecture.md)): pass@1, GEE, and logistic and linear mixed-effects models, with the small adjustments listed in §2.3. The results in §4 come from the scripts in this folder (§3); the counts in §1–2 and the parts marked *(check)* were computed once from the same data, outside the scripts.
+The analysis reuses the methods of Lecture 07 ([evaluation_lecture.md](../../evaluation_lecture.md)): pass@1 and GEE (logistic and gaussian), with the small adjustments listed in §2.3. The results in §4 come from the scripts in this folder (§3); the counts in §1–2 and the parts marked *(check)* were computed once from the same data, outside the scripts.
 
 Not covered here: RQ2 (steps, exploration, use of the file: [rq2/report.md](../rq2/report.md)), RQ3 (accuracy of the files, features linked to solving, and the issues gained and lost: [rq3/report.md](../rq3/report.md)).
 
@@ -32,8 +32,7 @@ Not covered here: RQ2 (steps, exploration, use of the file: [rq2/report.md](../r
 | LLM (`model`: A, B, …) | condition (`model`: `no_agents_md` as reference, `agents_md`) |
 | task | issue (`task_id` = `instance_id`) |
 | 10 repetitions | 3 runs |
-| `benchmark` (fixed effect) | `language` (Python as reference, Go, C/C++) |
-| `repository` (random effect) | `repo` |
+| `benchmark` | `language` (Python, Go, C/C++): the GEE is fitted on each language |
 | CodeBLEU (continuous outcome) | `prompt_tokens`, `completion_tokens`, `duration_s` |
 
 ### 2.2 Analyses
@@ -43,10 +42,8 @@ Not covered here: RQ2 (steps, exploration, use of the file: [rq2/report.md](../r
 | pass@1, mean and SD over the 3 runs | 8–11 | How many issues does each condition solve? (descriptive) |
 | Logistic GEE, clustered by issue | 12–14 | Does the file change the probability of solving an issue? |
 | Logistic GEE on each language | 12–14 | Does it, within each language? |
-| Logistic mixed-effects model, language and repository | 15–18 | Does the file change the probability, with the language, the issue and the repository in one model? How much do issues and repositories differ? |
 | Gaussian GEE on the cost | 25–26 | Does the file change the cost of a run? |
 | Gaussian GEE on the cost, on each language | 25–26 | Does it, within each language? |
-| Linear mixed-effects model on the cost | 27 | The same, on the cost |
 
 The GEE groups the 6 runs of an issue (`id = task_id`, exchangeable correlation, robust standard errors): runs of the same issue are not independent. Without the file, 102 of the 134 issues are solved in 0 or in 3 runs out of 3 (with the file: 98), and the estimated within-issue correlation is α = 0.66. Over both conditions, 81 of the 134 issues have the same result in all 6 runs: 40 always solved, 41 never ([runs_agreement.R](runs_agreement.R)).
 
@@ -57,8 +54,7 @@ The GEE groups the 6 runs of an issue (`id = task_id`, exchangeable correlation,
 3. **pass@1 also per language**, for the second part of RQ1.
 4. **Reference language.** Python is the first level of `language` (in the slides the reference is the first benchmark in alphabetical order).
 5. **Odds ratio read from the fit** (`coef(gee_fit)`) instead of copied by hand.
-6. **`lmerTest`.** `lmer` alone prints no p-values for the fixed effects; `lmerTest` fits the same model and adds them (Satterthwaite's degrees of freedom).
-7. **pass@k with k > 1 is not used.** pass@3 would only be "solved at least once" (84/134 without the file, 82/134 with it): one value per condition, with no SD. Its unbiased estimator for k < n is not part of the lecture, and pass@1 is the realistic setup (slide 8).
+6. **pass@k with k > 1 is not used.** pass@3 would only be "solved at least once" (84/134 without the file, 82/134 with it): one value per condition, with no SD. Its unbiased estimator for k < n is not part of the lecture, and pass@1 is the realistic setup (slide 8).
 
 ### 2.4 Design choice: the file is offered, not loaded
 
@@ -78,7 +74,7 @@ Giving every run the file in its context would answer neither. The prompt asks t
 
 **What the dilution implies.**
 - **Dilution shrinks an effect but does not cancel it.** Suppose the file acts only on the runs that read it. Then its effect on those runs is about the effect of offering it divided by the share that reads it (0.50). On all the issues, pass@1 changes by −1.2 points (0.500 → 0.488). The 95% CI of the GEE's OR, exp(−0.050 ± 1.96 × 0.083) = [0.81, 1.12], is about −5.3 to +2.8 points at a base rate of 0.5, so about −11 to +6 points on the runs that read the file. A gain of 10 points or more on those runs is unlikely; a moderate effect in either direction cannot be excluded.
-- **The same dilution did not hide the effects on behavior:** running the tests (OR 2.09) and the commands of the file (OR 3.39), [rq2/report.md](../rq2/report.md) §4.3 and §4.5, and +13% input tokens in Python (§4.4).
+- **The same dilution did not hide the effects on behavior:** running the tests (OR 2.09) and the commands of the file (OR 3.39), [rq2/report.md](../rq2/report.md) §4.3 and §4.5, and +13% input tokens in Python (§4.3).
 
 **The runs that read the file** ([reading_the_file.R](reading_the_file.R)). The table gives the pass@1 of the runs with the file, by whether they read it, against the run without the file of the same issue and the same run number:
 
@@ -91,11 +87,11 @@ Giving every run the file in its context would answer neither. The prompt asks t
 
 - **The two groups cannot be compared with each other.** The runs that read the file are on harder issues (0.415 against 0.584 without the file): the agent opens the file more often when the issue is hard. Each group can only be compared with its own baseline. Even that is descriptive: within an issue, a run that reads the file may differ from one that does not.
 - **There is no sign that the effect is concentrated in the runs that read the file.** The differences from the baseline are small and go both ways: −1.5 and −1.0 points overall, +3.5 and +1.4 in Go, −1.2 and +9.5 in C/C++.
-- **In Python, the drop is as large in the runs that never read the file** (−7.6 points) as in those that read it (−6.8). So the Python result (§4.3) does not come from the content of the file. It may come from the prompt line, from the file being in the repository (e.g. in the output of `ls` or `grep -r`), or from chance (p = 0.071 in the GEE on Python). It does not come from the patches: none of the 402 patches with the file adds or changes AGENTS.md.
+- **In Python, the drop is as large in the runs that never read the file** (−7.6 points) as in those that read it (−6.9). So the Python result (§4.1–4.2) does not come from the content of the file. It may come from the prompt line, from the file being in the repository (e.g. in the output of `ls` or `grep -r`), or from chance (p = 0.071 in the GEE on Python). It does not come from the patches: none of the 402 patches with the file adds or changes AGENTS.md.
 
 ## 3. Scripts and how to run them
 
-Run every script from the repository root, e.g. `Rscript analysis/rq1/gee.R`. R 4.6.2, packages `readr`, `dplyr`, `geepack`, `lme4`, `lmerTest`.
+Run every script from the repository root, e.g. `Rscript analysis/rq1/gee.R`. R 4.6.2, packages `readr`, `dplyr`, `geepack`.
 
 | Script | Analysis |
 |---|---|
@@ -103,10 +99,8 @@ Run every script from the repository root, e.g. `Rscript analysis/rq1/gee.R`. R 
 | [runs_agreement.R](runs_agreement.R) | why the GEE: issues by solved runs out of 6, and the issues with the same result in all 6 runs (§2.2) |
 | [gee.R](gee.R) | logistic GEE on all the issues, with the odds ratio |
 | [gee_per_language.R](gee_per_language.R) | the same GEE on each language |
-| [mixed_effects.R](mixed_effects.R) | logistic mixed-effects model (`glmer`), additive as in the slides |
 | [gee_cost.R](gee_cost.R) | gaussian GEE on tokens in, tokens out and duration |
 | [gee_cost_per_language.R](gee_cost_per_language.R) | the same GEE on each language |
-| [mixed_effects_cost.R](mixed_effects_cost.R) | linear mixed-effects model (`lmer`), additive, on each cost variable |
 | [reading_the_file.R](reading_the_file.R) | pass@1 of the runs with the file that read it and of those that do not, against the same runs without the file (§2.4) |
 | [duration_by_run.py](duration_by_run.py) | from the job logs: the node of each run, and the duration and time per input token per condition and run number (§6) |
 
@@ -138,23 +132,7 @@ Overall the two conditions are almost equal; by language, the file goes with few
 
 On all the issues, the odds of solving an issue with the file are 0.95 times those without it, and the difference is not significant. Within each language, no effect is significant at 0.05. The intercepts reproduce pass@1 exactly (e.g. logit⁻¹(0) = 0.500 without the file).
 
-### 4.3 Share of solved issues: logistic mixed-effects model
-
-Additive model, as in the slides, `passed ~ model + language + (1 | repo) + (1 | task_id)`:
-
-| | Estimate | Std. err. | p | OR |
-|---|---:|---:|---:|---:|
-| (Intercept) | 1.265 | 0.597 | 0.034 | 3.543 |
-| agents_md | −0.140 | 0.231 | 0.544 | 0.869 |
-| C/C++ | −0.931 | 0.861 | 0.280 | 0.394 |
-| Go | −3.286 | 0.888 | <0.001 | 0.037 |
-
-- The model confirms the GEE: no significant overall effect of the file (OR 0.87, p = 0.544). Go is much harder than Python whatever the condition (OR 0.037, p < 0.001).
-- Random effects: the variance between issues is large (14.1 on the logit scale, an SD of 3.75); the variance between repositories is 0 (`boundary (singular) fit`): with 14 repositories, they add no variability beyond the issues. The difficulty of the single issue weighs much more than the file.
-- The odds ratio of the file is further from 1 than that of the GEE (0.87 vs 0.95): the GEE estimates the average effect over the issues (marginal), the mixed model the effect for the same issue (conditional).
-- The model assumes the same effect of the file in every language, as in the slides; the effect in each language is the GEE on each language (§4.2).
-
-### 4.4 Running cost
+### 4.3 Running cost
 
 Gaussian GEE, cost per run (the intercept is the mean without the file, the coefficient the difference with the file):
 
@@ -173,18 +151,11 @@ Gaussian GEE, cost per run (the intercept is the mean without the file, the coef
 | | tokens out | 20,877 | +116 | 0.951 | +0.6% |
 | | duration (s) | 1,896 | +146 | 0.319 | +7.7% |
 
-Linear mixed-effects model, additive as in the slides, `cost ~ model + language + (1 | repo) + (1 | task_id)`; the effect of the file:
+- **Tokens in.** On all the issues the file adds 2.5%, not significant. In Python it adds 13% (GEE, p = 0.001); in Go and C/C++ it does not change them (−1.8% and −2.8%, not significant).
+- **Tokens out.** +5.3% on all the issues, not significant; +12% in Python (p = 0.009).
+- **Duration.** +14% on all the issues (p = 0.002): see §6 before using it.
 
-| | Tokens in | Tokens out | Duration (s) |
-|---|---:|---:|---:|
-| agents_md | +31,322 (p = 0.270) | +920 (p = 0.162) | +230 (p < 0.001) |
-
-- **Tokens in.** On all the issues the file adds 2.5%, not significant in either model. In Python it adds 13% (GEE, p = 0.001); in Go and C/C++ it does not change them (−1.8% and −2.8%, not significant).
-- **Tokens out.** +5.3% on all the issues, not significant in either model; +12% in Python in the GEE (p = 0.009). The output tokens have a long tail (a scaled residual of 9.2), which makes the p-values of `lmer` less reliable.
-- **Duration.** +14% on all the issues, significant in both models (p = 0.002 and p < 0.001): see §6 before using it.
-- The differences of the file are the same as those of the GEE on all the issues, since every issue has the same number of runs in each condition. Variance between repositories: 0 for tokens out and duration (`boundary (singular) fit`), not for tokens in.
-
-### 4.5 Cost of generating the files *(check)*
+### 4.4 Cost of generating the files *(check)*
 
 The generator (mini-swe-agent with `openai/gpt-6-luna`) has a price, recorded in `info.model_stats.instance_cost` of each `trajectory.json` in `data/generated_agents_md_cluster/`: $2.36 for the 134 files, $0.018 per file on average, $0.051 at most. It is paid once per issue, not per run, and has no condition to compare with, so it is only reported. Reruns of the generator are not in that folder; [generator/summarize_runs.py](../../generator/summarize_runs.py) counts them too.
 
