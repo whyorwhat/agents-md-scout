@@ -81,6 +81,7 @@ Rscript analysis/rq2/gee_file_use.R
 | [gee_tests.R](gee_tests.R) | logistic GEE on `ran_tests`, gaussian GEE on `test_steps`; the measures per language and per repository |
 | [extract_file_use.py](extract_file_use.py) | extracts the commands and paths listed in each file, writes them to [agents_md_items.csv](agents_md_items.csv), and finds those used in each run of both conditions; writes [file_use.csv](file_use.csv) (one row per run) |
 | [gee_file_use.R](gee_file_use.R) | logistic GEE on `ran_listed_command`, gaussian GEE on `path_share`; the measures per language and per repository |
+| [plots/behavior_by_language.R](plots/behavior_by_language.R) | figure of the report: share of runs that run the tests, run a command of the file and read AGENTS.md, per condition and language (`ggplot2`); writes `report/figures/rq2_behavior.pdf` |
 
 ## 4. Results
 

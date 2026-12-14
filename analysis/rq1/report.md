@@ -80,7 +80,7 @@ Giving every run the file in its context would answer neither. The prompt asks t
 - **Dilution shrinks an effect but does not cancel it.** Suppose the file acts only on the runs that read it. Then its effect on those runs is about the effect of offering it divided by the share that reads it (0.50). On all the issues, pass@1 changes by −1.2 points (0.500 → 0.488). The 95% CI of the GEE's OR, exp(−0.050 ± 1.96 × 0.083) = [0.81, 1.12], is about −5.3 to +2.8 points at a base rate of 0.5, so about −11 to +6 points on the runs that read the file. A gain of 10 points or more on those runs is unlikely; a moderate effect in either direction cannot be excluded.
 - **The same dilution did not hide the effects on behavior:** running the tests (OR 2.09) and the commands of the file (OR 3.39), [rq2/report.md](../rq2/report.md) §4.3 and §4.5, and +13% input tokens in Python (§4.4).
 
-**The runs that read the file** *(check)*. The table gives the pass@1 of the runs with the file, by whether they read it, against the run without the file of the same issue and the same run number:
+**The runs that read the file** ([reading_the_file.R](reading_the_file.R)). The table gives the pass@1 of the runs with the file, by whether they read it, against the run without the file of the same issue and the same run number:
 
 | | Runs that read it | Read: with the file | Read: same runs without | Not read: with the file | Not read: same runs without |
 |---|---:|---:|---:|---:|---:|
@@ -107,6 +107,8 @@ Run every script from the repository root, e.g. `Rscript analysis/rq1/gee.R`. R 
 | [gee_cost.R](gee_cost.R) | gaussian GEE on tokens in, tokens out and duration |
 | [gee_cost_per_language.R](gee_cost_per_language.R) | the same GEE on each language |
 | [mixed_effects_cost.R](mixed_effects_cost.R) | linear mixed-effects model (`lmer`), additive, on each cost variable |
+| [reading_the_file.R](reading_the_file.R) | pass@1 of the runs with the file that read it and of those that do not, against the same runs without the file (§2.4) |
+| [duration_by_run.py](duration_by_run.py) | from the job logs: the node of each run, and the duration and time per input token per condition and run number (§6) |
 
 Each script reads `summary.csv` and repeats the reading and preprocessing steps (as the slides do), so each one runs alone.
 
@@ -200,7 +202,7 @@ The generator (mini-swe-agent with `openai/gpt-6-luna`) has a price, recorded in
 - **Diluted effects** (§2.4). By design the file is offered, not loaded, and half of the runs never read it. So the effects of offering it are smaller than its effects on the runs that read it. Only their direction can be compared with [Evaluating AGENTS.md](https://arxiv.org/abs/2602.11988), whose agents load the file into their context.
 - **3 runs.** The SDs of pass@1 rest on 3 values each.
 - **Small samples.** 42–50 issues per language, and only 3 Python repositories: a difference between languages may also be a difference between those repositories. The variance between issues is much larger than the effect of the file, so with 134 issues the experiment can detect only large effects.
-- **Duration is not a clean measure of cost** *(check)*. The conditions ran in different jobs; runs 2 and 3 of both conditions ran on node17, run 1 without the file mostly on node18 (same GPU model). The time per token differs by run, not only by condition:
+- **Duration is not a clean measure of cost** ([duration_by_run.py](duration_by_run.py)). The conditions ran in different jobs; runs 2 and 3 of both conditions ran on node17, run 1 without the file mostly on node18 (same GPU model). The time per token differs by run, not only by condition:
 
   | Run | Seconds per 1k input tokens, no_agents_md | agents_md | Mean duration (s), no_agents_md | agents_md |
   |---|---:|---:|---:|---:|

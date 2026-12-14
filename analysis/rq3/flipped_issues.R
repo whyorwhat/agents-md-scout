@@ -1,4 +1,4 @@
-# Issues whose result changes with the file, for a closer look at their runs (RQ3, §4.3 of rq3/report.md)
+# Issues whose result changes with the file, for a closer look at their runs (RQ3)
 # An issue counts as solved in a condition if at least one of its 3 runs is
 # solved. Two sets:
 # - gained: never solved without the file, solved at least once with it

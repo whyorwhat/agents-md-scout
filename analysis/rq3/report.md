@@ -85,6 +85,7 @@ python3 analysis/rq3/flipped_runs.py
 | [wilcoxon_features.R](wilcoxon_features.R) | Wilcoxon test and Cliff's delta, issues helped vs hurt; the features per group; writes [issue_groups.csv](issue_groups.csv) |
 | [flipped_issues.R](flipped_issues.R) | finds the gained and lost issues; for each one, the solved runs out of 3 in each condition and which runs; writes [flipped_issues.csv](flipped_issues.csv) |
 | [flipped_runs.py](flipped_runs.py) | for the 120 runs of these issues (6 per issue), writes [flipped_runs.csv](flipped_runs.csv), one row per run with the measures of RQ2 and RQ3 (§4.3), and [flipped_listed_commands.csv](flipped_listed_commands.csv), the rows of [command_executions.csv](command_executions.csv) of these issues, with their set; prints the counts of §4.3 per set and per issue |
+| [plots/gold_file_by_group.R](plots/gold_file_by_group.R) | figure of the report: share of the issues helped, unchanged and hurt whose file lists a gold file, per language (`ggplot2`); writes `report/figures/rq3_gold_file.pdf` |
 
 ## 4. Results
 
@@ -123,7 +124,7 @@ Words, commands, paths and `readme_overlap` are means per file. The 28 listed pa
 | `timeout` | the command did not finish within the solver's limit of 60 seconds per command | 4 | 2 | 6 |
 | All | | 691 | 292 | 983 |
 
-A listed command **works** if at least one of its executions is `ran` or `tests_fail`; it is **broken** if all of them are `not_run`, **timeout** if all are `timeout`, and **unclear** otherwise. Per language *(check)*:
+A listed command **works** if at least one of its executions is `ran` or `tests_fail`; it is **broken** if all of them are `not_run`, **timeout** if all are `timeout`, and **unclear** otherwise. Per language ([file_accuracy.R](file_accuracy.R)):
 
 | | Listed commands | Run by the solver | Work | Broken | Timeout | Unclear |
 |---|---:|---:|---:|---:|---:|---:|

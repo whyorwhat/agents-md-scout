@@ -13,13 +13,15 @@ analysis/rq3/file_features.csv with:
 - readme_overlap: the share of the file's word 4-grams that are in the repository's guides for people, README and
   CONTRIBUTING (in the root or in .github/), at the base commit: the 4-gram precision of BLEU (Lecture 07, slide 20),
   with the file as the candidate and the guides as the reference (words: lower case letters, digits and _)
+- shared_4grams: the number of the file's word 4-grams that are in the guides (clipped counts, as in readme_overlap)
 - guide_words, brevity_penalty: the words of the guides, and the brevity penalty that BLEU would apply to the file
   (exp(1 - guide words / file words) when the file is shorter); not used in readme_overlap, see the report
 - commands_in_guides: the share of the listed commands that appear whole in the guides (spaces normalized)
 - lists_gold_file: 1 if a listed path is a file of the reference patch (field `patch` of the issue). The generator did
   not see the issue, so this is whether its code map happens to cover the code to change.
 
-It also writes analysis/rq3/missing_paths.csv, the listed paths that do not exist at the base commit, to read by hand.
+It also writes analysis/rq3/missing_paths.csv, the listed paths that do not exist at the base commit, which
+analysis/rq3/file_accuracy.R sorts into kinds by rules.
 
 Usage, from the repo root: python3 analysis/rq3/extract_file_features.py
 """
@@ -57,10 +59,15 @@ def ngrams(text, n=4):
     return Counter(tuple(w[i:i + n]) for i in range(len(w) - n + 1))
 
 
+def shared_ngrams(candidate, reference):
+    """The candidate's n-grams found in the reference, each counted at most as many times as it is there."""
+    return sum(min(c, reference[g]) for g, c in candidate.items())
+
+
 def ngram_precision(candidate, reference):
     """BLEU's n-gram precision: the candidate's n-grams found in the reference (clipped counts), over the candidate's."""
     total = sum(candidate.values())
-    return sum(min(c, reference[g]) for g, c in candidate.items()) / total if total else 0.0
+    return shared_ngrams(candidate, reference) / total if total else 0.0
 
 
 def main():
@@ -103,6 +110,7 @@ def main():
             "existing_paths": len(existing), "path_exists_share": round(len(existing) / len(paths), 4),
             "listed_symbols": len(symbols), "existing_symbols": found,
             "readme_overlap": round(ngram_precision(grams, ngrams(guides[iid])), 4),
+            "shared_4grams": shared_ngrams(grams, ngrams(guides[iid])),
             "guide_words": len(words(guides[iid])),
             "brevity_penalty": round(min(1.0, math.exp(1 - len(words(guides[iid])) / len(words(text)))), 4),
             "commands_in_guides": round(sum(c in guide_text for c in cmds) / len(cmds), 4),
