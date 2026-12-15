@@ -591,8 +591,12 @@ Whether such files help an agent is less clear.
 Gloaguen et al.~\cite{gloaguen_evaluating_2026} run coding agents with and without an instruction file, on SWE-bench 
 tasks with files written by an LLM and on new issues from repositories whose developers wrote such a file. 
 Across LLMs and agents, the files do not generally improve the share of solved tasks: the agents follow the 
-instructions of the files, but the overviews of the repository do not help. 
-Our results agree on all three points: pass@1 does not change, the solver runs the commands of the file more often, 
+instructions of the files, but the overviews of the repository do not help.
+Their files come from the initialization command of each agent, such as \texttt{/init}, and are written by the
+same agent that then solves the task.
+Ours are written by a separate generator, with a prompt made for a bash-only solver: the generator also sees the
+Graphify map of the code, and it runs the build and test commands before writing them in the file.
+Even so, our results agree on all three points: pass@1 does not change, the solver runs the commands of the file more often, 
 and it does not use the code map to find the code to change. 
 We add Go and C/C++, where building and testing a project are less standard, and find no effect there either. 
 Khatri~\cite{khatri_context_2026} explains why the effect is so small. 
