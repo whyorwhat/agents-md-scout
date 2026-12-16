@@ -17,18 +17,17 @@
 \begin{abstract}
 \noindent Developers add instruction files such as AGENTS.md to their repositories to guide coding agents, but it is unclear 
 whether these files help, and the studies so far cover only Python. 
-We ask whether an AGENTS.md written automatically by a cheap, bash-only agent helps another bash-only agent to solve 
-real issues in Python, Go and C/C++. 
-We generate one file for each of 134 issues from SWE-bench Verified and SWE-bench Multilingual, and run the solver 
+We ask whether an AGENTS.md written automatically by an agent helps another agent to solve real issues in Python, Go 
+and C/C++. 
+We generate one file for each of 134 issues from SWE-bench Verified and SWE-bench Multilingual, and run the solving agent 
 three times with and three times without the file (804 runs in total). 
 The file does not change the share of solved issues (48.8\% with it, 50.0\% without it) in any language, and costs 
 more only in Python (13\% more input tokens). 
 The solver uses the file as a manual of commands: with it, it runs the tests and the commands of the file more often, 
 most of all in C/C++. 
 It does not use the map of the code, because it finds the code to change by itself in 97\% of the runs. 
-The files are accurate: 99.4\% of their paths exist, and 139 of the 147 commands that the solver runs work. 
-The solver fails after it has found the code, when it writes the change, which a general description of the 
-repository does not help with.
+Our generated files are accurate: most of paths and commands listed in the files and used by the solver agent work.
+The solver fails after it has found the code, when it writes the change, therefore our files do not help.
 \end{abstract}
 
 \section{Introduction}
@@ -36,19 +35,19 @@ repository does not help with.
 Coding agents such as Claude Code, Codex and SWE-agent solve real issues by exploring a repository, editing its code 
 and running commands in a shell.
 To give them repository-specific guidance, developers add instruction files to their repositories: \texttt{AGENTS.md}, 
-\texttt{CLAUDE.md} and similar files that describe how to build and test the project, where its code is, and which 
-conventions to follow. 
+\texttt{CLAUDE.md} and similar files that describe how the agent should work within the environment.
 Although these files are spreading quickly~\cite{chatlatanagulchai_agent_2026}, their help is questioned: the main 
 evaluation so far, by Gloaguen et al.~\cite{gloaguen_evaluating_2026}, finds that on SWE-bench tasks~\cite{noauthor_introducing_nodate} 
 context files ``do not generally improve task success rates'' while increasing the inference cost by over 20\% on average.
-These evaluations use Python issues, yet Python is where agents perform best: on SWE-bench Multilingual the resolution rate 
-drops to 30.95\% for Go and 28.57\% for C/C++~\cite{noauthor_swe-bench_nodate}. 
+This evaluation uses Python issues, yet Python is where agents perform best: on SWE-bench Multilingual~\cite{noauthor_swe-bench_nodate}
+the resolution rate is only 30.95\% for Go and 28.57\% for C/C++. 
 In these languages building a project and running its tests are less standard, so guidance on how to do them may matter more. 
 
-In this project we ask whether an instruction file written automatically by an LLM helps a coding agent to solve 
-coding issues, and whether the effect differs between Python and two languages where agents struggle, Go and C/C++.
-We select different open-source projects, we generate an AGENTS.md file using an agent and we then run a different agent with 
-and without the file to answer three research questions:
+In this project we ask whether an instruction file written automatically by an LLM helps a coding agent to solve issues, and
+whether the effect differs between Python and two languages where agents struggle, Go and C/C++.
+We take 134 issues from SWE-bench Verified~\cite{noauthor_introducing_nodate} and SWE-bench Multilingual, together with their repositories, 
+generate an AGENTS.md for each of them on the repository before the fix using an agent, and run a different agent with and without the file to answer 
+three research questions:
 \begin{itemize}
   \item \textbf{RQ1:} Does a generated \texttt{AGENTS.md} change the share of solved issues and the running cost, and is the effect different in Python and in the two other languages?
   \item \textbf{RQ2:} How does the file change the way the agent works: number of steps, exploration of the repository, running the tests, and use of the commands and paths listed in the file?
@@ -64,7 +63,7 @@ For each issue of the study (Section~\ref{sec:issues}) we build a map of its cod
 \subsection{Issues}
 \label{sec:issues}
 
-We take the issues from SWE-bench Verified~\cite{noauthor_introducing_nodate}, and from SWE-bench Multilingual~\cite{noauthor_swe-bench_nodate}.
+We take the issues from SWE-bench Verified, and from SWE-bench Multilingual.
 Each issue (an \emph{instance} in SWE-bench) is a GitHub issue together with the pull request that fixed it: the agent 
 gets the text of the issue and the repository at the commit before the fix, its \emph{base commit}, and the issue is 
 solved when the tests of the fix pass. 
@@ -121,30 +120,30 @@ of its oldest issue (\texttt{o200k\_base} tokenizer).}
 \label{sec:generation}
 
 We write one \texttt{AGENTS.md} per issue, at its base commit: the issues of a repository 
-start from commits that are years apart (from 2017 to 2023 in SymPy), so a file written at another commit would list paths 
+start from commits that are years apart, so a file written at another commit would list paths 
 and commands that may not exist, and a file written at a later commit could reveal the fix.
 
 \paragraph{Map of the code.}
-Most repositories do not fit in the context of the generator's model: 10 of the 14 are larger than its 922K-token 
-input limit (Table~\ref{tab:repos}). 
+Most repositories do not fit in the context of the generator's model (GPT-6 Luna): 10 of the 14 are larger than its 922K-token 
+input limit (Table~\ref{tab:repos}).
 We therefore give the generator a map of the code, built with Graphify\footnote{\href{https://github.com/Graphify-Labs/graphify}{Graphify on GitHub}}.
 Graphify parses the code locally, into a graph of files, classes and functions linked by imports, calls and containment, 
 and groups linked nodes into communities.
-We build the graph of each issue at its base commit on a laptop. 
-We then name their communities, 88,255 in total, with Graphify's labeling command on a GPU node of the USI cluster (bre), 
-where a local LLM (Qwen3.6-27B) is served with vLLM. 
+We build the graph of each issue at its base commit on a laptop -- this step does not require any AI. 
+We then name their communities, 88,255 in total, with Graphify's labeling command on a GPU node of the USI cluster, 
+where a local LLM (Qwen3.8-27B) is served with vLLM. 
 The labeling is launched by mini-swe-agent~\cite{noauthor_overview_nodate} with the same model.
 The whole graph is too large for the generator as well, up to 12.6M tokens, but Graphify also writes a report that 
-summarizes it in 3K to 44K tokens\footnote{Our 134 reports are in the data on \href{https://huggingface.co/datasets/whyorwhat/agents-md-scout}{Hugging Face}, at \texttt{labeled\_graphs\_cluster/\allowbreak \textit{issue}/\allowbreak graphify-out/\allowbreak GRAPH\_REPORT.md} once extracted. Graphify describes its outputs at \href{https://docs.graphify.com/concepts/outputs}{docs.graphify.com/concepts/outputs}.}: the communities with their names and main members, 
+summarizes it in 3K to 54K tokens\footnote{Our 134 reports are in the data on \href{https://huggingface.co/datasets/whyorwhat/agents-md-scout}{Hugging Face}, at \texttt{labeled\_graphs\_cluster/\allowbreak \textit{issue}/\allowbreak graphify-out/\allowbreak GRAPH\_REPORT.md} once extracted. Graphify describes its outputs at \href{https://docs.graphify.com/concepts/outputs}{docs.graphify.com/concepts/outputs}.}: the communities with their names and main members, 
 the most connected nodes (\emph{god nodes}), and the \emph{surprising connections} (links between entities that 
 Graphify ranks as the least expected).
 The generator receives only this report, placed next to the repository, and reads it with bash.
-The report is inferred and can be wrong, so the prompt asks the generator to use it only to choose what to open, and 
-to check in the source anything it takes from it.
+The report is built automatically and its community names are written by an LLM, so it can be wrong: the prompt asks the
+generator to use it only to decide which files to open, and to check in the code anything it writes from it.
 
 \paragraph{Generator.}
-The generator is mini-swe-agent~\cite{noauthor_overview_nodate}, a bash-only agent, with GPT-6 Luna, a cheap model.
-It runs on CPU nodes of the USI cluster (bre) and calls the model through the OpenAI API. 
+The generator is mini-swe-agent, a bash-only agent, with GPT-6 Luna, a cheap model.
+It runs on CPU nodes of the USI cluster and calls the model through the OpenAI API. 
 Its commands run with Apptainer\footnote{\href{https://apptainer.org/}{apptainer.org}} in the issue's SWE-bench image, the 
 environment of the solver, so it has the project's toolchain and dependencies and can run its build and its tests.
 The images are pulled from Docker Hub, but the cluster has no Docker engine, so we run them with Apptainer, which 
@@ -153,14 +152,17 @@ It works on a copy of the repository at the base commit without its git history,
 and it gets the report outside the repository.
 It never sees the issue, its tests or its fix.
 
-The prompt\footnote{\href{https://github.com/whyorwhat/agents-md-scout/blob/main/generator/generate_agents_md.md}{\texttt{generator/generate\_agents\_md.md} in our repository}} first describes the reader of the file: an agent that must fix an 
-unknown bug with bash only, has a limited number of steps, has each command stopped after about a minute, may not 
-edit the tests, and often runs out of steps while searching for the code to change.
-The generator reads the README, the build and CI files and the key source and test files.
-It then runs and times the build that the tests need, one test, the tests of one package and the whole suite, and a
-short script that uses one main behavior of the code, since the solver checks its bug with such a script.
-It writes the file as soon as it has the commands, so that a run stopped early still produces one, and before
-finishing it checks that every path in the file exists and every command is one it ran.
+The prompt\footnote{\href{https://github.com/whyorwhat/agents-md-scout/blob/main/generator/generate_agents_md.md}{\texttt{generator/generate\_agents\_md.md} in our repository}} 
+for the generator first describes the reader of the file: an agent that must fix an unknown bug with bash only, has a 
+limited number of steps, has each command stopped after about a minute, may not edit the tests, and often runs out of 
+steps while searching for the code to change.
+The prompt then gives the generator four steps.
+First, it reads the README, the build and CI files and the main source and test files.
+Second, it runs the commands the solver will need and measures how long they take: the build the tests need, one
+test, the tests of one package and the whole suite. It also writes and runs a short script that uses the code,
+because the solver checks its bug with such a script.
+Third, it writes the file as soon as it has these commands, so that it still has one if it is stopped early.
+Fourth, before finishing, it checks that every path in the file exists and that every command is one it ran.
 The file has five sections in a fixed order (Table~\ref{tab:sections}).
 
 \begin{table}[!htb]
@@ -199,8 +201,8 @@ generated for \texttt{gin-gonic\_\_gin-1805} (69 lines in total; [\dots] marks o
 \label{tab:sections}
 \end{table}
 
-The rules of the prompt keep the content verified and usable by a bash-only agent.
-The file lists only commands that the generator ran and saw work, and only paths that exist.
+The rules of the prompt keep the content verified and usable by a bash-only agent: the file lists only commands that the 
+generator ran and saw work, and only paths that exist.
 It describes the repository and does not suggest any workflow, which would conflict with the solver's own instructions.
 It has at most 120 lines and about 800 words.
 We wrote the prompt from the studies and guidance on instruction files~\cite{gloaguen_evaluating_2026,chatlatanagulchai_agent_2026,shepard_probe-and-refine_2026,khatri_context_2026}
@@ -226,10 +228,8 @@ The runs take place on a GPU node of the USI cluster and exploit parallelization
 with Apptainer in the issue's SWE-bench image. 
 The model runs locally, so a run has no cost cap: its cost is its tokens and its time.
 
-In the condition with the file, we copy the file to the root of the repository, \texttt{/testbed/AGENTS.md}, where 
-none of the 134 repositories has one at its base commit. 
-The file stays untracked, so it does not enter the solver's patch, and the evaluation starts from a fresh container 
-without it. 
+In the condition with the file, we copy the file to the root of the repository, \texttt{/testbed/AGENTS.md}, where no 
+repository has one at the base commit of its issues.
 Agents such as Claude Code and Codex load an instruction file into their context by themselves, but mini-swe-agent 
 does not, so we also change one line of the prompt. 
 By default, the prompt suggests a workflow of five steps\footnote{\href{https://github.com/swe-agent/mini-swe-agent/blob/v2.4.6/src/minisweagent/config/benchmarks/swebench.yaml}{\texttt{swebench.yaml} of mini-swe-agent}}.
@@ -245,11 +245,7 @@ The solver is free not to read the file: we count a run as \emph{with the file} 
 RQ2 measures whether it does.
 
 The model is not deterministic, so we run each issue three times in each condition: 
-134 issues $\times$ 2 conditions $\times$ 3 runs = 804total runs.
-
-The selection leaves room for the file to show an effect: in its first run without the file, the solver solved 62\% 
-of the Python issues, 36\% of the Go issues and 55\% of the C/C++ issues, so no language is so easy or so hard that 
-a file could neither help nor hurt.
+134 issues $\times$ 2 conditions $\times$ 3 runs = 804 total runs.
 
 \subsection{Evaluation}
 \label{sec:evaluation}
@@ -277,19 +273,19 @@ This check found two problems, both fixed before the runs: (i) Go could not save
 folder of an Apptainer container was too small; (ii) the tests of Redis and Valkey always use the same network port, 
 and Apptainer's containers share the network of the machine, so two of these evaluations running together blocked 
 each other.
-After these fixes the gold patches solve all 134 issues, so when a run does not solve its issue, the cause is its 
-patch rather than the environment.
+After these fixes the gold patches solve all 134 issues.
 
 \subsection{Measures and analysis}
 \label{sec:analysis}
 
 \paragraph{How we compare the two conditions.}
+For RQ1 and RQ2, we compare the two conditions as follows.
 Each issue has six runs, three with the file and three without it. 
 These runs are not independent: an easy issue is solved in almost all its runs, a hard one in almost none. 
-In our data, 81 of the 134 issues have the same result in all six runs: 40 are always solved and 41 never\footnote{\href{https://analysis/rq1/runs_agreement.R}{Issues by the number of solved runs}}. 
+In our data, 81 of the 134 issues have the same result in all six runs: 40 are always solved and 41 never.\footnote{\href{https://github.com/whyorwhat/agents-md-scout/blob/main/analysis/rq1/runs_agreement.R}{\texttt{analysis/rq1/runs\_agreement.R} in our repository}}
 Such runs do not give six separate pieces of evidence, since in part they all say how hard the issue is.
-If we treated the 804 runs as independent, our tests would be too optimistic and would find effects that are not there. 
-We therefore use a \emph{generalized estimating equation} (GEE), a regression that compares the runs with and 
+If we treated the 804 runs as independent, our tests would be too optimistic and would find effects that are not there:
+we therefore use a \emph{generalized estimating equation} (GEE), a regression that compares the runs with and 
 without the file while keeping the six runs of each issue together.
 When the measure is yes or no, such as whether the issue is solved, the GEE gives an \emph{odds ratio}: above 1, 
 the event is more likely with the file; below 1, less likely. 
@@ -297,15 +293,15 @@ When the measure is a number, such as the tokens of a run, the GEE gives the dif
 and without the file. 
 For each result we report its p-value, and we consider a difference significant when the p-value is below 0.05.
 
-\paragraph{RQ1: does the file help to solve issues, and does it cost more?}
+\paragraph{RQ1.}
 Our main measure is \emph{pass@1}: the share of the issues that a run solves, averaged over the three runs. 
 We compute it on all the issues and on each language, and use a GEE to test whether the difference between the two 
 conditions is real, again on all the issues and on each language. 
-Since the model of the solver is open-source, a run costs nothing in money: its costs are input tokens, output tokens 
-and time. We compare these three measures, and the number of steps of a run, with the same GEE, on all the issues 
-and on each language.
+Since the model of the solver is open-source, a run costs nothing in money: we measure its cost with its input
+tokens, its output tokens and its number of steps, and compare them with the same GEE, on all the issues and on each
+language. We also compare the time of a run, which however depends on the load of the cluster.
 
-\paragraph{RQ2: does the file change the way the solver works?}
+\paragraph{RQ2.}
 The record of each run keeps every command of the solver and its output. 
 From these records we measure, for each run: (i) how many steps it takes; (ii) whether the solver reaches the code to change, 
 that is, whether one of its commands names a file that the gold patch changes, and after how many steps; (iii) which share 
@@ -318,14 +314,14 @@ since the solver may run the same commands or open the same files anyway: for ex
 We test each measure once, on all the issues, and only report its values in each language. 
 Whether the solver reads \texttt{AGENTS.md} can only be measured with the file, so we only report it.
 
-\paragraph{RQ3: are the files correct, and which files help?}
+\paragraph{RQ3.}
 The first part of RQ3 analyzes the quality of the generated instruction files.
 There is no reference AGENTS.md to compare our files with, so we describe how correct they are.
-For the paths, we check whether each path written in the file exists in the repository at the base commit. 
-For the repetition of the documentation, we take all the sequences of four consecutive words of the file (its 4-grams) 
+For the paths, we check whether each path written in the file exists in the repository at the base commit; for the 
+repetition of the documentation, we take all the sequences of four consecutive words of the file (its 4-grams) 
 and count the share that also appears in the README and in the contributing guide of the repository (CONTRIBUTING.md)\footnote{\href{https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/setting-guidelines-for-repository-contributors}{Using CONTRIBUTING.md on GitHub}}. 
-This is the 4-gram part of BLEU, but we do not use BLEU itself because it penalizes texts shorter than the README, 
-as our files are, and it scores 0 any file that shares no 4-gram with it.
+This is the 4-gram part of BLEU, but we do not use BLEU itself because it penalizes texts shorter than the documentation
+(that is, the README), as most our files are.
 For the commands, we look in the trajectory at what happened each time the solver ran a command of the file 
 during its runs, and put each execution in one of five classes:
 \begin{itemize}
@@ -335,8 +331,8 @@ during its runs, and put each execution in one of five classes:
   \item \emph{not run}: the command could not even start, for example because a program or a file is missing;
   \item \emph{timeout}: the command took more than the 60 seconds allowed.
 \end{itemize}
-A command of the file \emph{works} if at least once it ran, even with failing tests, and is \emph{broken} if it never 
-could start; the commands that the solver never used stay unchecked.
+From these classes we judge each command of the file: it \emph{works} if at least one of its executions is
+\emph{ran} or \emph{tests fail}; the commands that the solver never used stay unchecked.
 
 The second part of RQ3 asks which features of a file go with solving the issue. 
 We consider three: the length of the file, how much it repeats the documentation (as measured above), and whether 
@@ -361,7 +357,7 @@ All these measures are computed by scripts that follow fixed rules, for example 
 \section{Results}
 \label{sec:results}
 
-\subsection{RQ1: solved issues and cost}
+\subsection{RQ1}
 
 \begin{table}[!htb]
 \centering
@@ -385,22 +381,26 @@ C/C++ & 42 & 0.516 $\pm$ 0.099 & 0.540 $\pm$ 0.027 & 1.10 & 0.510 \\
 \paragraph{The file does not change the share of solved issues.}
 On all the issues, a run solves 50.0\% of them without the file and 48.8\% with it, and the GEE finds no 
 significant difference (OR 0.95, $p = 0.547$, Table~\ref{tab:rq1}). 
-By language the effect goes in opposite directions, lower in Python and slightly higher in Go and C/C++, but no 
-difference is significant. 
+By language the effect goes in opposite directions, lower in Python and slightly higher in Go and C/C++, but no
+difference is significant.
+Without the file no language is close to 0\% or 100\% (from 33\% in Go to 63\% in Python), so the file had room
+to help or to hurt in every language.
 An effect of the file is hard to see because whether a run succeeds depends far more on the issue than on the 
 file: 81 of the 134 issues have the same result in all six runs, with or without the file.
 
 \paragraph{In Python the drop does not come from reading the file.}
 A natural explanation for the lower pass@1 in Python would be that the file adds text that distract the solver. 
-In fact, the agent already knows which tests to run in 93\% of the Python runs without the file (Section~\ref{sec:rq2-results}).
-However, the drop is the same in both runs that read the file and runs that do not open the file(Table~\ref{tab:python-read}), 
-so it does not come from what the file says. 
+Indeed, the agent already knows which tests to run in 93\% of the Python runs without the file (Section~\ref{sec:rq2-results}).
+However, the drop is the same whether or not the solver reads the file (Table~\ref{tab:python-read}):
+the runs that read it solve 6.9 points less than the same runs without the file, and the runs that never open it
+7.6 points less.
+Since the drop appears even when the solver never sees the content of the file, it does not come from what the file says.
 It is more likely chance ($p = 0.071$), or a side effect of changing the first step of the the solver's prompt (Section~\ref{sec:delivery}). 
 
 \begin{table}[!htb]
 \centering
 \small
-\begin{tabular}{@{}lrrrr@{}}
+\begin{tabular}{{@{}lrrr@{}}}
 \toprule
 Run & Runs & Solved without file & Solved with file \\
 \midrule
@@ -449,7 +449,7 @@ For this reason we measure the cost with the tokens and the number of steps, whi
     \label{tab:cost}
     \end{table}
 
-\subsection{RQ2: how the solver works with the file}
+\subsection{RQ2}
 \label{sec:rq2-results}
 
 \begin{table}[!htb]
@@ -491,12 +491,11 @@ many (19.2\% against 44.5\%, OR 3.39).
 Both effects are largest in C/C++ (Figure~\ref{fig:rq2}), where the tests are run in 73\% of the runs instead of 
 48\%, and a command of the file in 59\% instead of 6\%. 
 We think this is because the commands are obvious in Python and hard in C/C++. 
-A Python project is tested with \texttt{pytest} or with a script that the model already knows, such as Django's 
-\texttt{tests/runtests.py}, and the solver runs the tests in 93\% of the Python runs even without the file. 
-A C/C++ project must first be built, and each repository has its own way: \texttt{make check} in jq, 
-\texttt{./runtest} in Redis, a CMake build in fmt. 
-The solver also reads the file most often in C/C++ (67\% of the runs, against 39\% in Python), so it seems to open 
-the file when it needs it.
+In Python the solver probably already knows how to run the tests: it runs them in 93\% of the Python runs even
+without the file.
+I C/C++, instead, a project must first be built, and each repository has its own way ()\texttt{make check} in jq, 
+\texttt{./runtest} in Redis, a CMake build in fmt), so the solver needs the file more: it reads it in 67\% of the
+C/C++ runs, against 39\% in Python.
 
 \paragraph{Running more tests does not solve more issues.}
 Even though in C/C++ the share of runs that run the tests grows by 25 points, pass@1 does not significantly increase
@@ -504,14 +503,14 @@ Even though in C/C++ the share of runs that run the tests grows by 25 points, pa
 fixed the issue.
 
 \paragraph{The file is not used as a map.}
-The solver reaches a file of the gold patch in 97\% of the runs, with or without the file, and in the median run 
-by the third step. 
+The solver reaches a file of the gold patch in 97\% of the runs, with or without the file (Table~\ref{tab:rq2}), and 
+after about five steps on average.
 Finding the code to change is not where the solver fails, so a map of the code has little to improve. 
 With the file it names 7.5\% of the paths that the file lists, against 6.9\% without it, and the share of steps that 
 only explore drops by 1.2 points: both effects are significant but too small to matter. 
 Half of the runs with the file (49.8\%) never read it.
 
-\subsection{RQ3: accuracy of the files and features linked to solving}
+\subsection{RQ3}
 
 \begin{table}[!htb]
 \centering
@@ -604,12 +603,13 @@ Comparing ways of giving the context to Claude Code and Codex, on 17 tasks from 
 no measurable change in correctness, because the agents fail on writing the change, not on missing knowledge of the 
 repository. 
 We see the same with another agent and more issues: the solver finds the code to change in 97\% of the runs, with or 
-without the file, so its failures are not related to the file.
+without the file, so it fails after it has found the code, as in their study.
 
 The same studies disagree on the cost. 
-Gloaguen et al. find that the files increase it by over 20\% on average, while Lulla et 
-al.~\cite{lulla_impact_2026}, find the opposite: with an AGENTS.md the median runtime is 28.64\% lower and the 
-output tokens 16.58\% fewer, while the tasks are completed as often. 
+Gloaguen et al. find that the files increase the cost in dollars by over 20\% on average, while Lulla et
+al.~\cite{lulla_impact_2026} find that with an AGENTS.md the median runtime is 28.64\% lower and the output tokens
+16.58\% fewer, while the input tokens change little ($-$9.7\% in mean, +3.4\% in median); they do not measure
+whether the tasks are solved correctly.
 Our results lie in between: the file does not change the tokens on all the issues, and only in Python it adds 13\% 
 of input tokens. 
 We cannot compare the runtime, because on our cluster it also depends on the load of the machines 
@@ -620,7 +620,8 @@ Shepard and Albrecht~\cite{shepard_probe-and-refine_2026} refine the guidance fi
 synthetic bugs. 
 On SWE-bench Verified with Qwen3.5-35B-A3B, the refined guidance solves 33.0\% of the issues, against 28.3\% for the 
 guidance it starts from and 25.5\% without guidance, and the gain comes from helping the agent reach the right file. 
-Our files are instead written once, with a fixed prompt, by a generator that never sees the issue.
+Our files are instead written once, with a fixed prompt, and never tested before use; moreover, our solver already
+reaches the code to change in 97\% of the runs without the file, so there is little left for this kind of help.
 
 \section{Future Work}
 \label{sec:future}
@@ -645,9 +646,9 @@ with no significant difference in any language, and the file costs more only in 
 The solver uses the file as a manual of commands: with it, it runs the tests and the commands of the file more often, 
 most of all in C/C++. 
 It does not need the map of the code, because it finds the code to change by itself in 97\% of the runs. 
-The files are accurate, so the lack of an effect does not come from wrong content: the solver fails after it has 
-found the code, when it writes the change, and a general description of the repository does not tell it how to fix 
-the issue.
+The files are accurate, but the solver fails later, when it writes the change, and a file that describes the whole
+repository cannot say how to fix one issue.
+A generated AGENTS.md is a useful guide to the commands of a project, not a way to solve more issues.
 
 \section{Replicability}
 
@@ -660,7 +661,7 @@ The README of the repository explains how to set up and run each step.
 \subsection*{Acknowledgements}
 {\small
 We used AI coding assistants to review our approaches and results, to learn how to use the cluster, to support us with the 
-scripts, and to build the tables and figures of this report.
+scripts and this report.
 The design of the study, the choice of the methods and the interpretation of the results are ours, and every number 
 in the report can be verified, since it is produced by the scripts in the repository.
 }
