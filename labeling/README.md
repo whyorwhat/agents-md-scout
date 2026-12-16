@@ -207,8 +207,7 @@ against the selected base commits and local source graphs on 18 November 2026.
 The archive does not record concurrency; the setting above comes from the
 confirmed cluster run in the chat “Find ways to parallelize labeling”.
 
-See [CLUSTER_LABELING.md](CLUSTER_LABELING.md) for submission, monitoring,
-resume and report paths. The earlier custom API clients and single-Gin launchers
+The earlier custom API clients and single-Gin launchers
 have been removed; `run_graphify.py` remains the extraction script.
 
 ## 5. `GRAPH_REPORT.md` and `graph.json`: size and role

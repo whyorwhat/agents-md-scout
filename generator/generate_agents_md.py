@@ -7,7 +7,7 @@ With --image the agent's commands run in a Docker container of that image (e.g. 
 sandbox mounted at /work, so toolchain commands (go build, go test, ...) work and the host is not exposed.
 Without --image commands run on the host.
 With --runtime apptainer (for the bre cluster, which has no Docker) the same is done with Apptainer and a .sif or
-docker:// image (see docs/GENERATOR_CLUSTER.md).
+docker:// image.
 With --image swebench the image is the instance's SWE-bench image, which has the repo's toolchain and dependencies.
 
 Usage: python generator/generate_agents_md.py gin-gonic__gin-1805 [--image golang:1.12] [--model openai/gpt-6-luna]

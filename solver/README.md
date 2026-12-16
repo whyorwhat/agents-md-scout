@@ -1,7 +1,7 @@
 # Solver
-Everything about the solver, the coding agent that tries to solve the issues (mini-swe-agent, bash only, with the model chosen in [IDEA.md](../docs/IDEA.md)). For the generator of the instruction files, see [GENERATOR.md](../generator/README.md). This file covers the runs on the Mac; the experiment's runs are on the USI bre cluster, see [SOLVER_CLUSTER.md](SOLVER_CLUSTER.md).
+Everything about the solver, the coding agent that tries to solve the issues (mini-swe-agent, bash only, with the model chosen in [IDEA.md](../docs/IDEA.md)). For the generator of the instruction files, see [GENERATOR.md](../generator/README.md). This file covers the runs on the Mac; the experiment's runs are on the USI bre cluster.
 
-**Status (1 December 2026).** Both conditions are implemented: without an instruction file (folder `no_agents_md`) and with the generated AGENTS.md (`--agents-md`, folder `agents_md`, §8). The condition without a file ran once on all 134 issues on bre ([SOLVER_CLUSTER.md](SOLVER_CLUSTER.md) §6). The condition with the file is not tested yet: start with the pilot of [SOLVER_CLUSTER.md](SOLVER_CLUSTER.md) §6.
+**Status (1 December 2026).** Both conditions are implemented: without an instruction file (folder `no_agents_md`) and with the generated AGENTS.md (`--agents-md`, folder `agents_md`, §8). The condition without a file ran once on all 134 issues on bre.
 
 ## The instruction file matches the issue's commit
 We generate **one AGENTS.md per issue**, on the issue's own `base_commit`. So the paths and commands in the file were checked on the same code the agent starts from, and the prompt does not need to warn that the file may be out of date.
@@ -13,7 +13,7 @@ For each issue of [selected_issues.csv](../data/selected_issues.csv), the agent 
 |---|---|
 | Agent | mini-swe-agent 2.4.6, bash only, with the prompt and settings of its SWE-bench config `swebench.yaml` |
 | Model | experiment: **Qwen3.6-27B** ([IDEA.md](../docs/IDEA.md)), served by vLLM on bre. On the Mac: a smaller Qwen served by Ollama (default `qwen3.5:4b`), to test the setup; Qwen3.6-27B does not fit in 24 GB next to Docker. No OpenAI or other paid model |
-| Limits | 75 steps (model calls) per run, as the course template; 60 s per command (`swebench.yaml`); 65,536 tokens of context on both machines (the course template's 32,768 stopped the pilot on bre before it submitted: [SOLVER_CLUSTER.md](SOLVER_CLUSTER.md) §5). The models are local, so there is no cost cap: the cost of a run is its tokens and its time |
+| Limits | 75 steps (model calls) per run, as the course template; 60 s per command (`swebench.yaml`); 65,536 tokens of context on both machines (the course template's 32,768 stopped the pilot on bre before it submitted). The models are local, so there is no cost cap: the cost of a run is its tokens and its time |
 | Issues | the 134 of `selected_issues.csv`, read from [swebench_instances.jsonl](../data/swebench_instances.jsonl) |
 | Where the commands run | the issue's SWE-bench image: Docker on the Mac, Apptainer on bre |
 | Runner | [solver/solve_issues.py](solve_issues.py), started by [solve_local.sh](solve_local.sh) on the Mac and [solve_cluster.slurm](solve_cluster.slurm) on bre, with the same agent settings; evaluation [solver/evaluate.py](evaluate.py); summary [solver/summarize.py](summarize.py) |
@@ -68,13 +68,13 @@ It is mini's SWE-bench setup (`mini-extra swebench`, used by the course template
 
 - **The issues and the repetitions** of the experiment, from `swebench_instances.jsonl`, with one folder per run.
 - **A fix for the Go and C/C++ images.** `swebench.yaml` sources `/root/.bashrc` before each command (`BASH_ENV`), which activates the `testbed` conda environment of the Python images. In the Multilingual images that file activates a conda that is not installed: its error line comes first in the output of every command, so mini never recognizes the submission and every run would end at the step limit with no patch. The runner drops `BASH_ENV` when a bare `true` prints something (`"bash_env": false` in `RUN.json`). The Go and C toolchains are on `PATH` in those images anyway.
-- **Apptainer** for bre, through the generator's [apptainer_env.py](../generator/apptainer_env.py) (see [SOLVER_CLUSTER.md](SOLVER_CLUSTER.md)).
+- **Apptainer** for bre, through the generator's [apptainer_env.py](../generator/apptainer_env.py).
 - **One image download per issue and process**, shared by all its runs and evaluations.
 - **Isolation check.** Before the agent starts, the runner checks that the container cannot see this project folder, which holds the gold patches, the tests and the repo clones with their later history. Docker mounts nothing; Apptainer mounts what the cluster's configuration lists. If the folder is visible, the runner stops.
 - **Which runs count.** A run is *final* when it ended by itself: `Submitted`, `LimitsExceeded` (the step limit), `TimeExceeded`, `RepeatedFormatError` (three answers in a row without a command) or `ContextWindowExceededError` (the conversation no longer fits the model's context). Other exit statuses (errors of the model server, the container or the runner) are not final and are retried.
 - **The evaluation** of each final run's patch right after it (§5).
 
-On Docker the agent's commands run as root; on Apptainer as your user (see [SOLVER_CLUSTER.md](SOLVER_CLUSTER.md) §1). All the experiment's runs are on bre, so the two conditions are run the same way.
+On Docker the agent's commands run as root; on Apptainer as your user. All the experiment's runs are on bre, so the two conditions are run the same way.
 
 ## 5. Evaluation
 [evaluate.py](evaluate.py) does what SWE-bench's harness does (`run_instance` in `swebench.harness.run_evaluation`), with Docker or Apptainer (the official harness needs Docker, which bre does not have):
@@ -88,7 +88,7 @@ To (re)evaluate saved runs, or the gold patches:
 python solver/evaluate.py data/solver_runs/MODEL/no_agents_md/run_1   # the runs of that folder without EVAL.json
 python solver/evaluate.py --gold --language Go                         # gold patches, into data/solver_runs/gold
 ```
-The **gold patches** should all be resolved: one that is not points to a problem of the environment (for example a test that behaves differently without root), not of the agent. Check them where the experiment runs, on bre ([SOLVER_CLUSTER.md](SOLVER_CLUSTER.md) §4).
+The **gold patches** should all be resolved: one that is not points to a problem of the environment (for example a test that behaves differently without root), not of the agent. Check them where the experiment runs, on bre.
 
 To cross-check with the official harness on the Mac, `preds.json` has the format it reads: `swebench eval verified -p data/solver_runs/MODEL/no_agents_md/run_1/preds.json --run-id check` (for the Python issues; the arguments of `swebench eval` are in the SWE-bench README).
 

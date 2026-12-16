@@ -2,7 +2,7 @@
 
 The solver and its evaluator read only this file, so they need no access to Hugging Face (on bre the jobs set
 HF_HUB_OFFLINE for the model) and every run uses the same version of the dataset. Each row records the dataset and
-its revision. Run it on the Mac once, then copy the file to the cluster with the rest (solver/SOLVER_CLUSTER.md).
+its revision. Run it on the Mac once, then copy the file to the cluster with the rest.
 
 Usage: python solver/export_instances.py
 """

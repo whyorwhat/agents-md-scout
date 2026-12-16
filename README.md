@@ -6,15 +6,15 @@
 | Folder | Content | Docs |
 |---|---|---|
 | `selection/` | repo ranking and quotas (`select_py_repos.py`), issue sampling (`select_issues.py`), token counts (`count_repo_tokens.py`), cloning (`clone_repos.py`) | [REPO_SELECTION](selection/REPO_SELECTION.md), [ISSUE_SELECTION](selection/ISSUE_SELECTION.md) |
-| `labeling/` | graph extraction (`run_graphify.py`) and community labeling (`label_all_graphify.py`, `graphify_all.slurm`) | [GRAPH_EXTRACTION](labeling/README.md), [CLUSTER_LABELING](labeling/CLUSTER_LABELING.md) |
-| `generator/` | AGENTS.md generation, local and on bre | [GENERATOR](generator/README.md), [GENERATOR_CLUSTER](generator/GENERATOR_CLUSTER.md) |
-| `solver/` | issue solving and evaluation, local and on bre | [SOLVER](solver/README.md), [SOLVER_CLUSTER](solver/SOLVER_CLUSTER.md) |
+| `labeling/` | graph extraction (`run_graphify.py`) and community labeling (`label_all_graphify.py`, `graphify_all.slurm`) | [GRAPH_EXTRACTION](labeling/README.md) |
+| `generator/` | AGENTS.md generation, local and on bre | [GENERATOR](generator/README.md) |
+| `solver/` | issue solving and evaluation, local and on bre | [SOLVER](solver/README.md) |
 | `guides/` | course material (usi bre, mini-SWE-agent template) | |
 | `repos/` | the cloned repos (git-ignored) | |
 | `data/` | selected issues, graphs, labels, results | |
-| `docs/` | project-wide notes: [IDEA](docs/IDEA.md), [BENCHMARKS](docs/BENCHMARKS.md), [LANGUAGES](docs/LANGUAGES.md) | |
+| `docs/` | project-wide notes: [IDEA](docs/IDEA.md) | |
 
-Each folder documents itself (its `README.md`, plus the `*_CLUSTER.md` files for bre).
+Each folder documents itself in its `README.md`.
 
 Run every script from the repo root, e.g. `python3 selection/select_issues.py`.
 

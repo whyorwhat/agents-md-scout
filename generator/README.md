@@ -28,7 +28,7 @@ To let the agent run the build and test commands, run its commands in a Docker c
 ```bash
 python generator/generate_agents_md.py gin-gonic__gin-1805 --image golang:1.12
 ```
-Without `--image` the commands run on the host, which needs the toolchain installed (without it the agent cannot verify build and test commands and leaves them out). The image has to match the repo and its commit (gin's `go.mod` declares Go 1.12). On the bre cluster, which has no Docker, the commands run in Apptainer instead (`--runtime apptainer`): see [GENERATOR_CLUSTER.md](GENERATOR_CLUSTER.md).
+Without `--image` the commands run on the host, which needs the toolchain installed (without it the agent cannot verify build and test commands and leaves them out). The image has to match the repo and its commit (gin's `go.mod` declares Go 1.12). On the bre cluster, which has no Docker, the commands run in Apptainer instead (`--runtime apptainer`).
 
 | Option | Default | |
 |---|---|---|
@@ -48,7 +48,7 @@ Without `--image` the commands run on the host, which needs the toolchain instal
 3. The agent explores, runs commands, writes `AGENTS.md`, then submits with `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT`.
 4. The runner copies `AGENTS.md` and the trajectory to the output folder and deletes the sandbox.
 
-Instructions given to the agent (see the prompt file; why each line is there: [PROMPT_ANALYSIS.md](PROMPT_ANALYSIS.md)).
+Instructions given to the agent (see the prompt file).
 
 **Isolation.** Without `--image` mini runs commands on the host with no real sandbox: the agent only starts in the sandbox directory, so check `trajectory.json` for commands that touched other paths. With `--image` the commands run in a container that sees only the sandbox (mounted at `/work`); the container has network access, which dependency downloads need.
 

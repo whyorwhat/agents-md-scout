@@ -8,7 +8,7 @@
 #SBATCH --time=01:00:00
 #SBATCH --output=logs/generator-%j.out
 #SBATCH --error=logs/generator-%j.err
-# Generate one AGENTS.md on bre with the OpenAI model; see docs/GENERATOR_CLUSTER.md.
+# Generate one AGENTS.md on bre with the OpenAI model.
 # Adapted from the course template guides/mini-swe-agent-cluster/run.slurm and eval.sh. There is no --gres:
 # the model runs at OpenAI, so the job uses no GPU.
 # Submit from /scratch/nca-course/$USER/agents-md-scout:
@@ -60,7 +60,7 @@ df -h "$TMPDIR" | tail -1  # free space on the node for the image download and t
 # Fail fast, before the setup: the instance and its report exist.
 repo="$(awk -F, -v id="$instance" '$3 == id {print $2}' data/selected_issues.csv)"
 [ -n "$repo" ] || { echo "$instance is not in data/selected_issues.csv"; exit 1; }
-[ -f "$report" ] || { echo "No $report: copy it to bre (docs/GENERATOR_CLUSTER.md, section 4)"; exit 1; }
+[ -f "$report" ] || { echo "No $report: copy it to bre"; exit 1; }
 
 # Setup inside the job, as in the template; each step is skipped when already done.
 [ -d .venv ] || uv venv --python 3.12 .venv

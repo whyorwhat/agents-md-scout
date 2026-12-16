@@ -24,7 +24,7 @@ Limitation: three repos are still fewer than the 5-6 used for the other two lang
 ## Go and C/C++ (from SWE-Bench Multilingual)
 
 Motivation:
-- The languages come from the lowest resolution rates on the Multilingual page (see [LANGUAGES.md](../docs/LANGUAGES.md)): C/C++ 28.57% (12/42) and Go 30.95% (13/42).
+- The languages come from the lowest resolution rates on the Multilingual page: C/C++ 28.57% (12/42) and Go 30.95% (13/42).
 - The Multilingual split has only **42 instances for C/C++ and 42 for Go**, so there is nothing to sample from: we keep every repo, so that all 42 instances of each language are covered.
 - Multilingual has no difficulty field and the pool is too small to stratify, so no difficulty split is imposed on these two languages.
 

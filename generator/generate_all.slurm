@@ -9,7 +9,7 @@
 #SBATCH --time=04:00:00
 #SBATCH --output=logs/generate-all-%A_%a.out
 #SBATCH --error=logs/generate-all-%A_%a.err
-# Generate the AGENTS.md of all the instances on bre; see docs/GENERATOR_CLUSTER.md, section 12.
+# Generate the AGENTS.md of all the instances on bre.
 # One array task per repo (14, at most 4 at the same time), the repos with the most instances first; inside a task,
 # PARALLEL instances of the repo at the same time, each with 2 CPUs and 8 GB.
 # Submit from /scratch/nca-course/$USER/agents-md-scout, after one run of generate_agents_md.slurm (the setup):

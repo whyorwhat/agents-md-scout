@@ -171,8 +171,7 @@ def container(runtime, image, config: dict):
     """A fresh container (Docker) or writable sandbox (Apptainer) of image, deleted at the end.
 
     config holds mini's environment settings (cwd, timeout, env, ...; see swebench.yaml). With Apptainer the
-    commands run as your user, not as root as in Docker: --fakeroot (mini's default) fails on bre in old images (see
-    generator/GENERATOR_CLUSTER.md). --workdir keeps the container's /tmp on disk and --home gives it a home folder on disk:
+    commands run as your user, not as root as in Docker: --fakeroot (mini's default) fails on bre in old images. --workdir keeps the container's /tmp on disk and --home gives it a home folder on disk:
     without it, on bre $HOME was a small in-memory filesystem, and Go's build cache there filled it ("no space left on
     device"), which made the gold patch of gin-gonic__gin-1805 fail (job 34047). --cleanenv keeps the host's
     variables out of the commands.
